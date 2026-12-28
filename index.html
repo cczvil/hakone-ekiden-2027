@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>第103回 箱根驿传 2027｜中文官方风格完全观赛手册</title>
+  <meta name="description" content="对标日本官网视觉与体验的 2027 年第 103 回箱根驿传中文完全观赛手册：全屏起跑主视觉、每秒倒计时、3D 真实地形与和风双引擎地图、21 校背心短裤绶带图鉴、动态排名走势与历代优胜金牌表。" />
+  <meta property="og:title" content="第103回 箱根驿传 2027｜中文完全观赛手册" />
+  <meta property="og:description" content="3D 地形追踪 + 21 校队服绶带名鉴 + 历代优胜金牌表 + 北京时间 07:00 同步伴看。" />
+  <meta name="theme-color" content="#D70016" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="箱根驿传" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- ========== 官网风悬浮顶栏：左红白方印 + 居中白底胶囊导航 + 右鲜红攻略块 ========== -->
+  <header class="site-header no-poster">
+    <div class="header-inner">
+      <a href="#overview" class="hakone-logo" data-go-tab="overview" aria-label="返回首页">
+        <span class="logo-grid">
+          <span>箱</span><span>根</span>
+          <span>駅</span><span>伝</span>
+        </span>
+      </a>
+
+      <div class="floating-nav-pill">
+        <nav class="desktop-nav" role="tablist" aria-label="主频道导航">
+          <button class="nav-tab active" data-tab="overview" role="tab" aria-selected="true" type="button">总览</button>
+          <button class="nav-tab" data-tab="map" role="tab" aria-selected="false" type="button">3D 地图</button>
+          <button class="nav-tab" data-tab="rankings" role="tab" aria-selected="false" type="button">走势与冠军</button>
+          <button class="nav-tab" data-tab="teams" role="tab" aria-selected="false" type="button">21 校名鉴</button>
+          <button class="nav-tab" data-tab="guide" role="tab" aria-selected="false" type="button">观赛攻略</button>
+        </nav>
+        <div class="pill-utils">
+          <button id="my-team-header-btn" class="my-team-pill" type="button" title="点击查看或选择我的主队">
+            <span class="my-team-dot" id="my-team-dot" aria-hidden="true"></span>
+            <span id="my-team-label">选主队</span>
+          </button>
+          <button id="toggle-poster-btn" class="pill-mini-btn" type="button" aria-pressed="false">截图版</button>
+        </div>
+        <button class="header-cta-red" data-go-tab="guide" type="button">
+          <span>观赛日历与<br />时间表</span>
+          <span class="circle-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 截图版退出条 -->
+  <div class="poster-bar only-poster">
+    <span>精简截图模式 · 适合小红书配图 · hakone.zwtravel.lol</span>
+    <button id="exit-poster-btn" class="btn btn-red btn-sm" type="button">返回完整版</button>
+  </div>
+
+  <!-- 添加到手机桌面轻提示条（可关闭，记入 localStorage） -->
+  <div id="a2hs-banner" class="a2hs-banner no-poster" role="region" aria-label="添加到手机桌面提示">
+    <div class="a2hs-inner">
+      <img src="./assets/icon-180.png" alt="箱根驿传桌面图标" class="a2hs-icon" />
+      <div class="a2hs-text">
+        <strong>把手册放到手机桌面</strong>
+        <span>直播当天不用翻收藏夹，点一下像 App 一样秒开</span>
+      </div>
+      <div class="a2hs-actions">
+        <button id="a2hs-open-btn" class="btn btn-red btn-sm" type="button">查看 2 步教程</button>
+        <button id="a2hs-dismiss-btn" class="a2hs-close" type="button" aria-label="关闭桌面添加提示">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数据报错提示 -->
+  <div id="data-error-banner" class="error-banner" hidden role="alert"></div>
+
+  <main>
+    <!-- ==================== 频道 1：总览与入坑（日本官网级主视觉大片） ==================== -->
+    <section id="tab-overview" class="tab-panel active" role="tabpanel" aria-label="总览与入坑">
+      <!-- 全屏大手町起跑主视觉 Hero（对标 hakone-ekiden.jp 官网） -->
+      <div class="hero-visual">
+        <img class="hero-bg-img" src="./assets/hero-start.jpg" alt="东京大手町箱根驿传冬日清晨起跑氛围画面" />
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-overlay-content">
+          <div class="hero-kicker">第 <span class="hero-num">103</span> 回</div>
+          <h1 class="hero-main-title">东京箱根间往复大学驿传竞走</h1>
+          <div class="hero-countdown-area">
+            <div id="hero-cd-label" class="hero-cd-label">距往路正式起跑还有</div>
+            <div class="countdown-boxes" aria-live="polite">
+              <div class="cd-box"><span id="cd-days" class="cd-num tnum">04</span><span class="cd-unit">日</span></div>
+              <div class="cd-box"><span id="cd-hours" class="cd-num tnum">18</span><span class="cd-unit">时</span></div>
+              <div class="cd-box"><span id="cd-mins" class="cd-num tnum">00</span><span class="cd-unit">分</span></div>
+              <div class="cd-box"><span id="cd-secs" class="cd-num tnum">00</span><span class="cd-unit">秒</span></div>
+            </div>
+            <p class="hero-start-note">2027 年 1 月 2 日（往路）· 1 月 3 日（复路）｜北京时间 <strong>07:00</strong> 起跑（日本时间 08:00）</p>
+          </div>
+          <div class="hero-cta-pair">
+            <button class="btn-outline-pill" data-go-tab="teams" type="button">21 校队服名鉴 ↓</button>
+            <button id="hero-map-cta" class="btn-runner-red" data-go-tab="map" type="button">
+              <span>进入 3D 实时追踪地图</span>
+              <span id="hero-runner-slot" class="cta-runner-slot" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 日テレ NTV 风：深炭黑底 21 校竖排彩色绶带横廊 -->
+      <section class="ntv-teams-band" aria-label="第103回21支出场队伍">
+        <div class="ntv-band-inner">
+          <div class="ntv-band-head">
+            <h2>第 103 回箱根驿传 出场队伍（点击绶带看档案）</h2>
+            <span class="ntv-watermark" aria-hidden="true">Teams</span>
+          </div>
+          <div class="ntv-carousel-wrap">
+            <button id="ntv-prev-btn" class="ntv-arrow left" type="button" aria-label="向左滑动队伍">←</button>
+            <div id="ntv-tasuki-track" class="ntv-tasuki-track"></div>
+            <button id="ntv-next-btn" class="ntv-arrow right" type="button" aria-label="向右滑动队伍">→</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 官方风 Topics：三大争冠主线（左标题 + 右红标 Pickup 列表） -->
+      <div class="page-wrap">
+        <div class="official-topics">
+          <div class="topics-left">
+            <span class="red-dot-label"><span class="dot"></span>Topics &amp; Stories</span>
+            <h2 class="official-h2">本届三大<br />争冠主线</h2>
+            <button class="circle-link-btn" data-go-tab="teams" type="button">
+              <span>查看全部 21 校名鉴</span>
+              <span class="circle-arrow-red" aria-hidden="true">→</span>
+            </button>
+          </div>
+          <div class="topics-right">
+            <article class="pickup-row" data-open-team="waseda">
+              <div class="pickup-meta"><span class="pickup-badge">Pickup</span><span class="tnum">早稻田大学 · 臙脂</span></div>
+              <h3>冲击时隔 16 年、史上首次二度「大学驿传三冠王」</h3>
+              <p>出云、全日本双破大会纪录夺冠，拥有「山之名侦探」工藤慎作、山口竣平与超级一年级军团。</p>
+              <span class="row-arrow" aria-hidden="true">→</span>
+            </article>
+            <article class="pickup-row" data-open-team="aoyama">
+              <div class="pickup-meta"><span class="pickup-badge">Pickup</span><span class="tnum">青山学院大学 · 鲜绿</span></div>
+              <h3>原晋监督谢幕战：冲击史无前例二度四连霸</h3>
+              <p>16 人万米均速 28:09.86 稳居顶尖，最大悬念是黑田朝日毕业后由谁镇守 5 区登山。</p>
+              <span class="row-arrow" aria-hidden="true">→</span>
+            </article>
+            <article class="pickup-row plain" data-open-team="kokugakuin">
+              <div class="pickup-meta"><span class="plain-date tnum">国学院大学 · 黑边玫红</span></div>
+              <h3>告别「三连亚」，主将野中恒亨领衔冲击队史首冠</h3>
+              <p>连续斩获上届箱根、本季出云和全日本三项亚军，阵容均衡完整，16 人均速 28:25.74。</p>
+              <span class="row-arrow" aria-hidden="true">→</span>
+            </article>
+            <article class="pickup-row plain" data-open-team="chuo">
+              <div class="pickup-meta"><span class="plain-date tnum">中央大学 · 真红</span></div>
+              <h3>注册全队万米均速 28:02.00 傲视群雄的平路猛虎</h3>
+              <p>多位 27 分台王牌压阵，若在平路前半段拉开优势并稳住山区起伏，极有可能搅局争冠。</p>
+              <span class="row-arrow" aria-hidden="true">→</span>
+            </article>
+          </div>
+        </div>
+
+        <!-- 《强风吹拂》现实对照（配箱根芦之湖冬季摄影大片） -->
+        <div class="section-spacer">
+          <div class="kaze-feature-banner">
+            <img src="./assets/scene-hakone.jpg" alt="冬日清晨箱根芦之湖红鸟居与富士山" />
+            <div class="kaze-banner-scrim"></div>
+            <div class="kaze-banner-copy">
+              <span class="red-dot-label light"><span class="dot"></span>Anime → Reality</span>
+              <h2>《强风吹拂》照进现实 · 箱根名场面地图</h2>
+              <p>从东京大手町到箱根芦之湖 217.1 km，把动漫里最热血的瞬间直接对应到真实路段。</p>
+            </div>
+          </div>
+          <div id="strong-wind-grid" class="kaze-grid"></div>
+        </div>
+
+        <!-- 3 题选出 2027 本命主队御守 -->
+        <div id="quiz-section" class="section-spacer">
+          <div class="official-sec-head">
+            <div>
+              <span class="red-dot-label"><span class="dot"></span>Find Your Team</span>
+              <h2 class="official-h2">3 题选出你的 2027 本命主队</h2>
+            </div>
+            <span class="sec-note">选中后全站地图、走势图、21 校名鉴自动高亮你的主队</span>
+          </div>
+          <div class="quiz-layout">
+            <div id="quiz-questions" class="quiz-questions"></div>
+            <aside id="quiz-result" class="omamori-card" aria-live="polite"></aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 频道 2：3D 真实地形地图 & 和风手绘双引擎伴看台 ==================== -->
+    <section id="tab-map" class="tab-panel" role="tabpanel" aria-label="3D真实地形地图与伴看台" hidden>
+      <div class="page-wrap">
+        <div class="official-sec-head map-controls-bar">
+          <div>
+            <span class="red-dot-label"><span class="dot"></span>Course &amp; Live Tracking</span>
+            <h2 class="official-h2">全路线 3D 地形 &amp; 和风双引擎伴看台</h2>
+          </div>
+          <div class="map-switch-group">
+            <div class="segmented-control" role="tablist" aria-label="地图引擎切换">
+              <button id="engine-3d-btn" class="seg-btn active" type="button">3D 真实地形</button>
+              <button id="engine-svg-btn" class="seg-btn" type="button">和风插画图</button>
+            </div>
+            <div class="segmented-control" role="tablist" aria-label="往路复路切换">
+              <button class="day-tab active" data-day="outbound" type="button">往路 1–5区</button>
+              <button class="day-tab" data-day="inbound" type="button">复路 6–10区</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 深炭实时战况条 -->
+        <div class="pro-ticker" aria-live="polite">
+          <div class="pro-ticker-left">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span id="ticker-mode-text" class="ticker-mode">演练预览</span>
+            <strong id="ticker-leg-text">1区 · 大手町起点</strong>
+            <span id="ticker-km-text" class="pro-pill tnum">0.0 km</span>
+            <span id="ticker-time-text" class="pro-pill tnum">07:00 CST</span>
+            <span id="ticker-elev-text" class="pro-pill tnum">海拔 5 m</span>
+          </div>
+          <div id="ticker-top3" class="ticker-top3"></div>
+        </div>
+
+        <!-- 桌面双栏：左 65% 双引擎地图+海拔+滑块，右 35% 伴看详情台 -->
+        <div class="map-workbench">
+          <div class="map-main-col">
+            <div class="map-frame">
+              <!-- 3D 镜头视角条（仅 3D 模式显示） -->
+              <div id="cam-presets-bar" class="cam-presets-bar">
+                <span class="cam-label">3D 镜头视角</span>
+                <button class="cam-btn active" data-cam="overview" type="button">全景俯瞰</button>
+                <button class="cam-btn" data-cam="follow" type="button">追随领跑</button>
+                <button class="cam-btn" data-cam="mountain5" type="button">5区箱根绝壁</button>
+                <button class="cam-btn" data-cam="shonan3" type="button">湘南海岸</button>
+                <span id="map3d-status" class="map3d-status">正在初始化地形…</span>
+              </div>
+
+              <!-- 引擎 A：MapLibre GL JS 真实 3D 地形地图 -->
+              <div id="map3d-wrapper" class="map3d-wrapper">
+                <div id="hakone-map-3d" class="hakone-map-3d" aria-label="第103回箱根驿传 3D 真实地形地图"></div>
+              </div>
+
+              <!-- 引擎 B：内置和风手绘 SVG 地图（离线/无 WebGL 自动降级兜底） -->
+              <div id="mapsvg-wrapper" class="mapsvg-wrapper" hidden>
+                <svg id="hakone-map-svg" viewBox="0 0 960 540" role="img" aria-label="第103回箱根驿传和风手绘路线图">
+                  <defs>
+                    <linearGradient id="sea-grad" x1="0" y1="0" x2="0.2" y2="1">
+                      <stop offset="0%" stop-color="#D5E5EE" />
+                      <stop offset="60%" stop-color="#BDD7E5" />
+                      <stop offset="100%" stop-color="#A6C5D6" />
+                    </linearGradient>
+                    <linearGradient id="land-grad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#F7F2E6" />
+                      <stop offset="100%" stop-color="#E7DEC9" />
+                    </linearGradient>
+                    <linearGradient id="mt-fuji-grad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#457197" />
+                      <stop offset="100%" stop-color="#224D74" />
+                    </linearGradient>
+                    <linearGradient id="hakone-mt-grad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#2D6A60" stop-opacity="0.46" />
+                      <stop offset="100%" stop-color="#0F5C55" stop-opacity="0.14" />
+                    </linearGradient>
+                  </defs>
+                  <rect x="0" y="0" width="960" height="540" fill="url(#sea-grad)" />
+                  <g fill="none" stroke="#85ACC2" stroke-width="1.3" stroke-linecap="round" opacity="0.58">
+                    <path d="M255 452 q16 -7 32 0 t32 0 t32 0" />
+                    <path d="M405 478 q18 -8 36 0 t36 0" />
+                    <path d="M540 438 q15 -6 30 0 t30 0 t30 0" />
+                    <path d="M720 398 q14 -6 28 0 t28 0" />
+                  </g>
+                  <path d="M0,0 L960,0 L960,82 C912,102 868,128 842,165 C822,195 820,235 804,268 C790,295 758,312 728,325 C700,337 680,350 658,340 C632,328 600,334 562,340 C518,347 478,348 430,356 C384,364 335,382 288,412 C250,437 224,475 202,540 L0,540 Z"
+                    fill="url(#land-grad)" stroke="#C6B89A" stroke-width="2" />
+                  <g transform="translate(86, 58)">
+                    <path d="M-20,120 Q58,92 104,22 Q118,8 134,22 Q180,92 258,120 Z" fill="url(#mt-fuji-grad)" opacity="0.9" />
+                    <path d="M104,22 Q118,8 134,22 Q152,50 166,68 Q154,60 144,70 Q134,58 122,72 Q110,59 98,69 Q89,58 76,66 Q90,48 104,22 Z" fill="#FDFBF7" />
+                    <text x="118" y="138" text-anchor="middle" font-size="12" fill="#224D74" font-family="serif" letter-spacing="2">富士山</text>
+                  </g>
+                  <g class="hakone-mountains">
+                    <path d="M25,392 Q85,295 148,325 Q215,245 288,320 Q340,368 382,390 L25,405 Z" fill="url(#hakone-mt-grad)" />
+                    <text x="166" y="294" text-anchor="middle" font-size="11.5" fill="#0F5C55" font-weight="700" letter-spacing="1.5">箱根连山</text>
+                  </g>
+                  <path d="M112,356 C100,378 96,412 108,432 C122,448 148,432 158,402 C164,380 144,352 126,350 C120,349 116,352 112,356 Z" fill="#7FAEC2" stroke="#4D8299" stroke-width="1.6" />
+                  <g transform="translate(152, 396)" aria-hidden="true">
+                    <path d="M-8,-10 L8,-10 M-6,-6 L6,-6 M-4,-10 L-4,2 M4,-10 L4,2" stroke="#D70016" stroke-width="2" stroke-linecap="round" />
+                  </g>
+                  <text x="530" y="452" text-anchor="middle" font-size="18" fill="#46728A" opacity="0.62" font-family="serif" letter-spacing="10">相 模 湾</text>
+                  <text x="515" y="405" text-anchor="middle" font-size="10.8" fill="#224D74" opacity="0.88">国道 134 号 · 湘南海岸线</text>
+                  <g fill="none" stroke="#FDFBF7" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.88">
+                    <path d="M792,116 C780,156 760,192 732,226" />
+                    <path d="M732,226 C704,262 664,266 632,298 C610,320 598,328 574,334" />
+                    <path d="M574,334 C536,345 480,348 418,354" />
+                    <path d="M418,354 C368,360 326,368 286,386" />
+                    <path d="M286,386 C262,396 244,412 224,404 C204,396 202,364 182,364 C164,364 166,396 146,406 C136,411 128,410 120,405" />
+                  </g>
+                  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path id="leg-path-1" data-route-index="1" class="route-path" d="M792,116 C780,156 760,192 732,226" />
+                    <path id="leg-path-2" data-route-index="2" class="route-path" d="M732,226 C704,262 664,266 632,298 C610,320 598,328 574,334" />
+                    <path id="leg-path-3" data-route-index="3" class="route-path" d="M574,334 C536,345 480,348 418,354" />
+                    <path id="leg-path-4" data-route-index="4" class="route-path" d="M418,354 C368,360 326,368 286,386" />
+                    <path id="leg-path-5" data-route-index="5" class="route-path" d="M286,386 C262,396 244,412 224,404 C204,396 202,364 182,364 C164,364 166,396 146,406 C136,411 128,410 120,405" />
+                  </g>
+                  <g id="map-leg-badges"></g>
+                  <g class="map-nodes">
+                    <g class="station-node clickable" data-node-key="otemachi" role="button" tabindex="0" transform="translate(792, 116)">
+                      <circle r="14" fill="transparent" />
+                      <circle r="7" class="node-core" fill="#D70016" stroke="#FFFFFF" stroke-width="2.5" />
+                      <text x="-14" y="4" text-anchor="end" class="station-label strong">大手町</text>
+                      <text id="label-otemachi-sub" x="-14" y="18" text-anchor="end" class="station-sub">往路起点（07:00 CST）</text>
+                    </g>
+                    <g class="station-node clickable" data-node-key="tsurumi" role="button" tabindex="0" transform="translate(732, 226)">
+                      <circle r="14" fill="transparent" />
+                      <circle r="6.2" class="node-core" fill="#0F5C55" stroke="#FFFFFF" stroke-width="2.2" />
+                      <text x="12" y="4" text-anchor="start" class="station-label">鹤见中继所</text>
+                    </g>
+                    <g class="station-node clickable" data-node-key="totsuka" role="button" tabindex="0" transform="translate(574, 334)">
+                      <circle r="14" fill="transparent" />
+                      <circle r="6.2" class="node-core" fill="#0F5C55" stroke="#FFFFFF" stroke-width="2.2" />
+                      <text x="0" y="-13" text-anchor="middle" class="station-label">户冢中继所</text>
+                      <text x="0" y="20" text-anchor="middle" class="station-sub">权太坂 · 游行寺坂</text>
+                    </g>
+                    <g class="station-node clickable" data-node-key="hiratsuka" role="button" tabindex="0" transform="translate(418, 354)">
+                      <circle r="14" fill="transparent" />
+                      <circle r="6.2" class="node-core" fill="#0F5C55" stroke="#FFFFFF" stroke-width="2.2" />
+                      <text x="0" y="-13" text-anchor="middle" class="station-label">平塚中继所</text>
+                      <text x="0" y="20" text-anchor="middle" class="station-sub">海岸公园</text>
+                    </g>
+                    <g class="station-node clickable" data-node-key="odawara" role="button" tabindex="0" transform="translate(286, 386)">
+                      <circle r="14" fill="transparent" />
+                      <circle r="6.2" class="node-core" fill="#0F5C55" stroke="#FFFFFF" stroke-width="2.2" />
+                      <text x="4" y="22" text-anchor="start" class="station-label">小田原中继所</text>
+                    </g>
+                    <g class="station-node clickable" data-node-key="peak" role="button" tabindex="0" transform="translate(182, 364)">
+                      <circle r="14" fill="transparent" />
+                      <path d="M0,-7 L6,5 L-6,5 Z" class="node-core" fill="#D70016" stroke="#FFFFFF" stroke-width="1.3" />
+                      <text x="0" y="-12" text-anchor="middle" class="station-sub highlight">最高点 874m</text>
+                    </g>
+                    <g class="station-node clickable" data-node-key="ashinoko" role="button" tabindex="0" transform="translate(120, 405)">
+                      <circle r="14" fill="transparent" />
+                      <circle r="7" class="node-core" fill="#D70016" stroke="#FFFFFF" stroke-width="2.5" />
+                      <text x="-8" y="22" text-anchor="middle" class="station-label strong">芦之湖</text>
+                      <text id="label-ashinoko-sub" x="-8" y="36" text-anchor="middle" class="station-sub">往路终点（约12:20）</text>
+                    </g>
+                  </g>
+                  <g id="map-runners-layer">
+                    <circle id="runner-dot-3" r="5" fill="#00995D" stroke="#FFFFFF" stroke-width="1.8" opacity="0.88" />
+                    <circle id="runner-dot-2" r="6" fill="#D6336C" stroke="#FFFFFF" stroke-width="2" opacity="0.94" />
+                    <circle id="runner-pulse-1" r="15" fill="#6E1423" opacity="0.22" class="pulse-ring" />
+                    <circle id="runner-dot-1" r="8.5" fill="#6E1423" stroke="#FFFFFF" stroke-width="2.6" />
+                    <g id="runner-callout" transform="translate(792, 116)">
+                      <rect x="-56" y="-44" width="112" height="27" rx="6" fill="#1A1D21" opacity="0.94" />
+                      <path d="M-5,-17 L0,-11 L5,-17 Z" fill="#1A1D21" opacity="0.94" />
+                      <text id="runner-callout-text" x="0" y="-26" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">领跑：早稻田</text>
+                    </g>
+                  </g>
+                  <g transform="translate(28, 34)">
+                    <text id="map-day-title" x="0" y="0" font-size="19" font-weight="800" fill="#1A1D21">往路路线图（1区 → 5区）</text>
+                    <text id="map-day-sub" x="0" y="19" font-size="11.2" fill="#52606A">大手町 → 鹤见 → 户冢 → 平塚 → 小田原 → 芦之湖 · 107.5 km</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- 联动海拔剖面 -->
+              <div class="elevation-panel">
+                <div class="elevation-head">
+                  <span class="elev-title">联动海拔剖面图（0 – 900 m）</span>
+                  <span class="elev-hint">3D 路线与海拔曲线严格同步 · 点击区间联动跳转</span>
+                </div>
+                <svg id="elevation-svg" viewBox="0 0 960 185" role="img" aria-label="箱根驿传联动海拔剖面图"></svg>
+              </div>
+            </div>
+
+            <!-- 演练模拟滑块 -->
+            <div class="sim-controls no-poster">
+              <div class="sim-header">
+                <div class="sim-mode-group">
+                  <button id="mode-live-btn" class="chip-btn" type="button">实时赛况模式</button>
+                  <button id="mode-sim-btn" class="chip-btn active" type="button">演练模拟滑块</button>
+                </div>
+                <div class="sim-play-group">
+                  <button id="play-sim-btn" class="btn btn-red btn-sm" type="button">▶ 自动演练</button>
+                  <span id="sim-clock-readout" class="sim-clock tnum">07:00</span>
+                </div>
+              </div>
+              <div class="slider-row">
+                <span class="slider-bound tnum">07:00 起跑</span>
+                <input id="sim-slider" type="range" min="0" max="320" step="1" value="0" aria-label="模拟比赛时间（北京时间07:00起经过分钟数）" />
+                <span id="sim-end-bound" class="slider-bound tnum">12:20 预计完赛</span>
+              </div>
+              <p class="sim-footnote">
+                <strong>开源致敬 &amp; 定位说明：</strong>3D 地形交互思路参考开源项目 <code>nagix/hakone-ekiden</code>，采用免 Key 的 MapLibre GL JS + OpenFreeMap + Terrarium DEM。直播当天以「日本速报定点通过时间校准 + 配速平滑插值」推进领跑标记。
+              </p>
+            </div>
+          </div>
+
+          <!-- 右侧伴看侧栏 -->
+          <aside class="companion-sidebar">
+            <div class="companion-tabs" id="leg-pills" role="tablist" aria-label="选择具体区间"></div>
+            <div id="focused-landmark-box" class="landmark-focus-card" hidden></div>
+            <article id="leg-detail-card" class="companion-detail" aria-live="polite"></article>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 频道 3：动态排名走势 & 历代优胜校金牌表 ==================== -->
+    <section id="tab-rankings" class="tab-panel" role="tabpanel" aria-label="动态排名走势与历代冠军" hidden>
+      <!-- Sportsnavi 风金色富士山奔跑横幅 -->
+      <div class="gold-fuji-banner">
+        <img src="./assets/banner-fuji.jpg" alt="浮世绘风格金底富士山与箱根驿传跑者" />
+        <div class="gold-banner-text">
+          <span class="gold-ed-badge">第 103 回</span>
+          <h2>箱根驿传 · 走势与荣耀</h2>
+          <small>HAKONE EKIDEN 2027 · RANKINGS &amp; CHAMPIONS</small>
+        </div>
+      </div>
+
+      <div class="page-wrap">
+        <div class="official-sec-head">
+          <div>
+            <span class="red-dot-label"><span class="dot"></span>Moving Chart</span>
+            <h2 class="official-h2">各中继所动态排名推移图</h2>
+          </div>
+          <div class="segmented-control">
+            <button class="rank-ed-tab active" data-edition="102" type="button">第102回复盘</button>
+            <button class="rank-ed-tab" data-edition="103" type="button">第103回实时</button>
+          </div>
+        </div>
+
+        <div class="official-panel">
+          <div class="panel-head-dark">
+            <div>
+              <h3 id="rankings-title">第102回（2026）往路真实排名推移</h3>
+              <p id="rankings-subtitle">经典复盘示范 · 数据源自日本公开官方通过记录</p>
+            </div>
+            <div class="rankings-actions">
+              <button id="replay-rankings-btn" class="btn btn-red btn-sm" type="button">▶ 逐区回放大逆转</button>
+              <button id="clear-rank-focus-btn" class="btn btn-ghost-light btn-sm" type="button">显示全部</button>
+            </div>
+          </div>
+          <div id="rankings-team-chips" class="rankings-chips"></div>
+          <div class="rankings-canvas-wrap">
+            <svg id="rankings-svg" viewBox="0 0 960 400" role="img" aria-label="箱根驿传排名推移折线图"></svg>
+            <div id="rankings-pending-overlay" class="rankings-pending" hidden>
+              <strong>第 103 回往路实时走势 · 待开赛</strong>
+              <p>将于 2027 年 1 月 2 日北京时间 07:00 开赛后实时点亮。</p>
+              <button id="switch-to-102-btn" class="btn btn-red btn-sm" type="button">先看第102回经典复盘</button>
+            </div>
+          </div>
+          <div id="rankings-story-strip" class="rankings-story-strip" aria-live="polite"></div>
+        </div>
+
+        <!-- 读卖风「历代优胜校」金牌/银牌对照表（99–102回） -->
+        <div class="section-spacer">
+          <div class="official-sec-head">
+            <div>
+              <span class="red-dot-label"><span class="dot"></span>Hall of Champions</span>
+              <h2 class="official-h2">历代优胜校（第 99–102 回）</h2>
+            </div>
+            <span class="sec-note">官方权威完赛纪录</span>
+          </div>
+          <div class="table-wrap champ-table-wrap">
+            <table class="champ-table">
+              <thead>
+                <tr>
+                  <th>届 / 年</th>
+                  <th>综合优胜校 / 综合纪录</th>
+                  <th>往路 / 复路纪录</th>
+                  <th>往复路各自冠军</th>
+                </tr>
+              </thead>
+              <tbody id="past-champions-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 第102回前10名 -->
+        <div class="section-spacer">
+          <div class="official-sec-head">
+            <div>
+              <span class="red-dot-label"><span class="dot"></span>Top 10 Split</span>
+              <h2 class="official-h2">第 102 回（2026）前 10 名往复路对比</h2>
+            </div>
+          </div>
+          <div class="table-wrap champ-table-wrap">
+            <table class="pro-table">
+              <thead>
+                <tr>
+                  <th>综合排名</th>
+                  <th>大学</th>
+                  <th class="num">往路名次</th>
+                  <th class="num">复路名次</th>
+                  <th>关键评价</th>
+                </tr>
+              </thead>
+              <tbody id="top10-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 频道 4：21校官方风队服名鉴 & 10区间对阵 ==================== -->
+    <section id="tab-teams" class="tab-panel" role="tabpanel" aria-label="21校队服名鉴与对阵矩阵" hidden>
+      <div class="page-wrap">
+        <div class="official-sec-head">
+          <div>
+            <span class="red-dot-label"><span class="dot"></span>College Uniforms &amp; Entries</span>
+            <h2 class="official-h2">出场大学 21 校队服名鉴与 10 区间对阵</h2>
+          </div>
+          <div class="segmented-control">
+            <button class="teams-view-tab active" data-teams-view="wall" type="button">队服与绶带名鉴</button>
+            <button class="teams-view-tab" data-teams-view="matrix" type="button">10 区间对阵矩阵</button>
+          </div>
+        </div>
+
+        <div class="teams-toolbar">
+          <div class="filter-group">
+            <button class="chip-btn active" data-filter="all" type="button">全部 (21)</button>
+            <button class="chip-btn" data-filter="seed" type="button">种子校 (10)</button>
+            <button class="chip-btn" data-filter="qualifier" type="button">预选赛 (10)</button>
+            <button class="chip-btn" data-filter="open" type="button">公开组 (1)</button>
+          </div>
+          <input id="team-search" class="search-input" type="search" placeholder="搜索校名、绶带色或选手…" aria-label="搜索参赛大学或选手" />
+        </div>
+
+        <!-- 视图 A：背心+短裤+竖排汉字绶带墙 -->
+        <div id="teams-wall-view">
+          <div id="teams-grid" class="uniform-grid"></div>
+        </div>
+
+        <!-- 视图 B：10区间对阵矩阵 -->
+        <div id="teams-matrix-view" hidden>
+          <div class="official-panel">
+            <div class="panel-head-dark compact">
+              <div>
+                <h3>第 103 回 10 区间出战对阵矩阵</h3>
+                <p id="matrix-status-desc">区间初步名单将于 2026 年 12 月 29 日公布后导入。</p>
+              </div>
+              <div class="matrix-day-btns">
+                <button class="btn btn-ghost-light btn-sm active" data-matrix-day="outbound" type="button">往路 1–5区</button>
+                <button class="btn btn-ghost-light btn-sm" data-matrix-day="inbound" type="button">复路 6–10区</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="pro-table matrix-table">
+                <thead id="matrix-thead"></thead>
+                <tbody id="matrix-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 频道 5：中国观众实战攻略 ==================== -->
+    <section id="tab-guide" class="tab-panel" role="tabpanel" aria-label="中国观众实战攻略" hidden>
+      <div class="page-wrap">
+        <div class="guide-hero-banner">
+          <img src="./assets/scene-hakone.jpg" alt="冬日箱根芦之湖与富士山" />
+          <div class="guide-hero-scrim"></div>
+          <div class="guide-hero-inner">
+            <span class="red-dot-label light"><span class="dot"></span>Spectator Guide</span>
+            <h2>中国观众云观赛 &amp; 现场追赛完全攻略</h2>
+            <p>所有时间已换算为北京时间，帮你精准卡点、少踩坑。</p>
+            <div class="guide-hero-actions">
+              <button id="download-ics-btn" class="btn btn-red" type="button">📅 一键导出观赛日历 (.ics)</button>
+              <button id="guide-a2hs-btn" class="btn btn-outline-light" type="button">📲 放到手机桌面</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-spacer">
+          <div class="official-sec-head">
+            <div>
+              <span class="red-dot-label"><span class="dot"></span>Golden Moments</span>
+              <h2 class="official-h2">赖床党必蹲的 3 个黄金时段</h2>
+            </div>
+          </div>
+          <div id="golden-slots-grid" class="golden-grid"></div>
+        </div>
+
+        <div class="guide-dual-grid section-spacer">
+          <div class="official-panel">
+            <div class="panel-head-dark compact"><div><h3>在家云观赛渠道与伴看</h3></div></div>
+            <div id="online-channels-list" class="guide-list"></div>
+          </div>
+          <div class="official-panel">
+            <div class="panel-head-dark compact"><div><h3>赴日现场观赛避坑速查</h3></div></div>
+            <div id="onsite-tips-list" class="guide-list"></div>
+          </div>
+        </div>
+
+        <div class="section-spacer">
+          <div class="official-sec-head">
+            <div>
+              <span class="red-dot-label"><span class="dot"></span>Timeline</span>
+              <h2 class="official-h2">第 103 回关键时间总表（北京 / 日本对照）</h2>
+            </div>
+          </div>
+          <div class="table-wrap champ-table-wrap">
+            <table class="pro-table">
+              <thead><tr><th>日期</th><th>北京时间</th><th>日本时间</th><th>重要节点</th></tr></thead>
+              <tbody>
+                <tr><td class="tnum">2026-12-29</td><td class="tnum">约下午</td><td class="tnum">同日公布</td><td>21 队正式公布 1–10 区初步区间出战名单</td></tr>
+                <tr><td class="tnum">2027-01-02</td><td class="tnum">约 05:50</td><td class="tnum">06:50</td><td>往路「当日变更」揭晓</td></tr>
+                <tr><td class="tnum">2027-01-02</td><td class="tnum">07:00 – 12:20</td><td class="tnum">08:00 – 13:20</td><td>往路正赛（1–5区，大手町 → 芦之湖，107.5 km）</td></tr>
+                <tr><td class="tnum">2027-01-03</td><td class="tnum">约 05:50</td><td class="tnum">06:50</td><td>复路「当日变更」揭晓</td></tr>
+                <tr><td class="tnum">2027-01-03</td><td class="tnum">07:00 – 12:25</td><td class="tnum">08:00 – 13:25</td><td>复路正赛（6–10区，芦之湖 → 大手町，109.6 km）</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-spacer">
+          <div class="official-sec-head">
+            <div>
+              <span class="red-dot-label"><span class="dot"></span>Glossary</span>
+              <h2 class="official-h2">箱根驿传高频观赛黑话词典</h2>
+            </div>
+          </div>
+          <div id="glossary-grid" class="glossary-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 隐藏式站长校准面板（?admin=1 或页脚） -->
+    <section id="admin-panel" class="admin-panel no-poster" hidden aria-label="站长手动校准面板">
+      <div class="admin-head">
+        <div>
+          <h3>站长手动校准兜底面板</h3>
+          <p>实时抓取受阻或需秒级修正时使用，支持本地预览、复制和下载 <code>live-status.json</code>。</p>
+        </div>
+        <button id="close-admin-btn" class="btn btn-outline btn-sm" type="button">收起</button>
+      </div>
+      <form id="admin-form" class="admin-form">
+        <label><span>赛事状态</span><select name="mode"><option value="live">live（进行中）</option><option value="pre_race">pre_race（赛前）</option><option value="finished">finished（已完赛）</option></select></label>
+        <label><span>赛程日</span><select name="day" id="admin-day"><option value="outbound">往路（1–5区）</option><option value="inbound">复路（6–10区）</option></select></label>
+        <label><span>当前区间</span><select name="leg" id="admin-leg"></select></label>
+        <label><span>快捷定点</span><select name="checkpointSelect" id="admin-checkpoint-select"></select></label>
+        <label><span>累计公里 (km)</span><input name="km" id="admin-km" type="number" step="0.1" min="0" max="109.6" required /></label>
+        <label><span>通过时间 (CST)</span><input name="timeCst" id="admin-time" type="text" placeholder="09:12" required /></label>
+        <label><span>第1名</span><select name="top1" id="admin-top1"></select></label>
+        <label><span>第2名</span><select name="top2" id="admin-top2"></select></label>
+        <label><span>第2名差</span><input name="gap2" type="text" value="+0:18" /></label>
+        <label><span>第3名</span><select name="top3" id="admin-top3"></select></label>
+        <label><span>第3名差</span><input name="gap3" type="text" value="+0:45" /></label>
+        <label class="span-2"><span>战况简述</span><input name="note" type="text" placeholder="例如：早稻田翻过权太坂" /></label>
+        <div class="admin-actions span-2">
+          <button type="submit" class="btn btn-red btn-sm">预览到地图</button>
+          <button id="copy-json-btn" type="button" class="btn btn-outline btn-sm">复制 JSON</button>
+          <button id="download-json-btn" type="button" class="btn btn-outline btn-sm">下载 JSON</button>
+          <span id="admin-feedback" class="admin-feedback" role="status"></span>
+        </div>
+      </form>
+      <pre id="admin-json-preview" class="json-preview"></pre>
+    </section>
+  </main>
+
+  <!-- 球队深度档案抽屉 -->
+  <div id="team-drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="team-drawer" class="team-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawer-team-name">
+    <div id="drawer-ribbon" class="drawer-ribbon"></div>
+    <div class="drawer-inner">
+      <div class="drawer-head">
+        <div>
+          <span id="drawer-rank" class="drawer-badge"></span>
+          <h2 id="drawer-team-name"></h2>
+          <div id="drawer-jp-name" class="drawer-jp"></div>
+        </div>
+        <button id="close-drawer-btn" class="drawer-close" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div id="drawer-uniform-showcase" class="drawer-uniform-showcase"></div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </div>
+  </aside>
+
+  <!-- 右下角悬浮圆形观赛徽章浮球（复刻 hakone-ekiden.jp 官网小细节） -->
+  <button id="floating-guide-badge" class="floating-badge no-poster" data-go-tab="guide" type="button" aria-label="安心观赛攻略与日历">
+    <span class="fb-top">安心 · 轻松</span>
+    <span class="fb-icon" aria-hidden="true">📣</span>
+    <span class="fb-main">箱根观赛</span>
+  </button>
+
+  <!-- 添加到手机桌面 2 步图文弹窗 -->
+  <div id="a2hs-modal-backdrop" class="drawer-backdrop" hidden></div>
+  <div id="a2hs-modal" class="a2hs-modal" hidden role="dialog" aria-modal="true" aria-labelledby="a2hs-modal-title">
+    <div class="a2hs-modal-head">
+      <div class="a2hs-modal-brand">
+        <img src="./assets/icon-180.png" alt="箱根驿传图标" />
+        <div>
+          <h3 id="a2hs-modal-title">把观赛手册放到手机桌面</h3>
+          <small>不用下载 App，不占手机内存</small>
+        </div>
+      </div>
+      <button id="a2hs-modal-close" class="drawer-close" type="button" aria-label="关闭教程弹窗">✕</button>
+    </div>
+    <div class="a2hs-steps-grid">
+      <div class="a2hs-step-card">
+        <div class="a2hs-os-badge">iPhone（Safari）</div>
+        <ol>
+          <li>点屏幕底部正中的 <strong>「分享 ⬆️」</strong> 按钮</li>
+          <li>菜单往下滑，点 <strong>「添加到主屏幕」</strong> → 右上角「添加」</li>
+        </ol>
+      </div>
+      <div class="a2hs-step-card">
+        <div class="a2hs-os-badge android">安卓（Chrome / 系统浏览器）</div>
+        <ol>
+          <li>点浏览器右上角的 <strong>「⋮」</strong> 菜单</li>
+          <li>选择 <strong>「添加到主屏幕」</strong> 或 <strong>「安装应用」</strong></li>
+        </ol>
+      </div>
+    </div>
+    <p class="a2hs-tip-note">小提示：如果是在微信、小红书或抖音里直接打开的，先点右上角「在默认浏览器打开」，再按上面两步添加即可。</p>
+  </div>
+
+  <!-- 手机底部大拇指 5 Tab 导航 -->
+  <nav class="mobile-bottom-nav no-poster" role="tablist" aria-label="手机端导航">
+    <button class="mb-tab active" data-tab="overview" type="button"><span class="mb-icon">◉</span><span>总览</span></button>
+    <button class="mb-tab" data-tab="map" type="button"><span class="mb-icon">◈</span><span>地图</span></button>
+    <button class="mb-tab" data-tab="rankings" type="button"><span class="mb-icon">∿</span><span>走势</span></button>
+    <button class="mb-tab" data-tab="teams" type="button"><span class="mb-icon">⛨</span><span>21校</span></button>
+    <button class="mb-tab" data-tab="guide" type="button"><span class="mb-icon">▤</span><span>攻略</span></button>
+  </nav>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p><strong>数据与声明：</strong>本页为民间中文观赛手册，非官方站点。第 99–102 回历代冠军、往复路记录及 21 校信息整理自公开权威报道；3D 地形思路致敬开源项目 <code>nagix/hakone-ekiden</code>。未公布的 2027 区间出战名单不作臆测。</p>
+      <div class="footer-links">
+        <span>规划域名：hakone.zwtravel.lol</span>
+        <button id="open-admin-btn" class="link-btn no-poster" type="button">站长校准入口</button>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

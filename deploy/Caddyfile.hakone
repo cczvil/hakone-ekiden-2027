@@ -1,0 +1,13 @@
+# 将下面这段追加到你已有 Google Cloud VPS 的 Caddyfile 中即可复用同一台机器与 HTTPS 证书
+hakone.zwtravel.lol {
+  encode zstd gzip
+
+  # 若直接使用 Docker Nginx（假设容器端口映射到 127.0.0.1:8083）
+  reverse_proxy 127.0.0.1:8083
+
+  # 或不使用 Nginx 容器，直接用 Caddy 托管静态目录（二选一）：
+  # root * /srv/hakone-ekiden-2027
+  # file_server
+  # @live path /data/live-status.json
+  # header @live Cache-Control "no-store, max-age=0"
+}

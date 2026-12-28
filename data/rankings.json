@@ -1,0 +1,108 @@
+{
+  "edition102": {
+    "label": "第102回（2026）往路真实排名推移",
+    "subtitle": "经典复盘示范 · 数据源自日本公开官方通过记录（点击学校胶囊可高亮追踪）",
+    "nodes": [
+      {
+        "leg": 1,
+        "label": "1区·鹤见",
+        "headline": "国学院青木瑠郁破纪录率先交接",
+        "comment": "国学院大学以 1:00:28 刷新 1 区区间纪录抢占头名，中央大学紧随其后排第 2，青山学院大学开局仅第 16 位，埋下大逆转伏笔。"
+      },
+      {
+        "leg": 2,
+        "label": "2区·户冢",
+        "headline": "城西大学基姆泰破纪录登顶",
+        "comment": "花之 2 区王牌大混战！城西大学帕特里克·基姆泰以 1:05:09 刷新区间纪录冲上第 1；早稻田升至第 3，青山学院追至第 11。"
+      },
+      {
+        "leg": 3,
+        "label": "3区·平塚",
+        "headline": "湘南海岸逆转，中央大学重返第 1",
+        "comment": "中央大学本间飒跑出 1:00:08 区间赏夺回榜首，城西守住第 2，驹泽升至第 3，青山学院稳步爬升至第 8。"
+      },
+      {
+        "leg": 4,
+        "label": "4区·小田原",
+        "headline": "早稻田迫近第 2，山脚风暴将至",
+        "comment": "中央大学死守领跑，早稻田一年级铃木琉胤狂飙 1:00:01 拿下区间赏升至第 2，国学院回到第 3，青山学院已悄然杀入第 5。"
+      },
+      {
+        "leg": 5,
+        "label": "5区·芦之湖",
+        "headline": "青山学院 16→1 绝地翻盘夺往路冠",
+        "comment": "青山学院王牌黑田朝日以 1:07:16 刷新 5 区纪录（金栗四三杯 MVP），从第 5 一举逆转登顶芦之湖！早稻田第 2，中央第 3，国学院第 4。"
+      }
+    ],
+    "series": [
+      { "teamId": "aoyama", "name": "青山学院大学", "shortName": "青学大", "color": "#00A651", "ranks": [16, 11, 8, 5, 1] },
+      { "teamId": "waseda", "name": "早稻田大学", "shortName": "早稻田", "color": "#8E1728", "ranks": [7, 3, 4, 2, 2] },
+      { "teamId": "chuo", "name": "中央大学", "shortName": "中央大", "color": "#D91E2A", "ranks": [2, 2, 1, 1, 3] },
+      { "teamId": "kokugakuin", "name": "国学院大学", "shortName": "国学院", "color": "#6A3460", "ranks": [1, 6, 5, 3, 4] },
+      { "teamId": "josai", "name": "城西大学", "shortName": "城西大", "color": "#D4A800", "ranks": [6, 1, 2, 4, 5] },
+      { "teamId": "juntendo", "name": "顺天堂大学", "shortName": "顺天堂", "color": "#C62828", "ranks": [9, 8, 6, 6, 6] },
+      { "teamId": "komazawa", "name": "驹泽大学", "shortName": "驹泽大", "color": "#8C72B8", "ranks": [5, 4, 3, 7, 7] },
+      { "teamId": "soka", "name": "创价大学", "shortName": "创价大", "color": "#1565C0", "ranks": [14, 7, 7, 8, 8] }
+    ],
+    "finalTop10": [
+      { "overall": 1, "teamId": "aoyama", "name": "青山学院大学", "outbound": 1, "inbound": 1, "highlight": "往复双冠 · 三连霸达成" },
+      { "overall": 2, "teamId": "kokugakuin", "name": "国学院大学", "outbound": 4, "inbound": 2, "highlight": "复路强力追至总亚军" },
+      { "overall": 3, "teamId": "juntendo", "name": "顺天堂大学", "outbound": 6, "inbound": 4, "highlight": "稳健上升摘得季军" },
+      { "overall": 4, "teamId": "waseda", "name": "早稻田大学", "outbound": 2, "inbound": 9, "highlight": "往路亚军，复路微滑" },
+      { "overall": 5, "teamId": "chuo", "name": "中央大学", "outbound": 3, "inbound": 6, "highlight": "中盘领跑，守住前五" },
+      { "overall": 6, "teamId": "komazawa", "name": "驹泽大学", "outbound": 7, "inbound": 3, "highlight": "10区破纪录冲至第六" },
+      { "overall": 7, "teamId": "josai", "name": "城西大学", "outbound": 5, "inbound": 8, "highlight": "2区登顶，稳守种子" },
+      { "overall": 8, "teamId": "soka", "name": "创价大学", "outbound": 8, "inbound": 14, "highlight": "6区区间赏，保种子" },
+      { "overall": 9, "teamId": "teikyo", "name": "帝京大学", "outbound": 17, "inbound": 5, "highlight": "往路17→复路第5大逆袭" },
+      { "overall": 10, "teamId": "nihon", "name": "日本大学", "outbound": 9, "inbound": 17, "highlight": "压线守住最后种子席" }
+    ]
+  },
+  "pastChampions": [
+    {
+      "edition": 102,
+      "year": 2026,
+      "overall": { "teamId": "aoyama", "name": "青山学院大学", "time": "10:37:34" },
+      "outbound": { "teamId": "aoyama", "name": "青山学院大学", "time": "05:18:08" },
+      "inbound": { "teamId": "aoyama", "name": "青山学院大学", "time": "05:19:26" },
+      "note": "往复双冠 · 大会新三连霸"
+    },
+    {
+      "edition": 101,
+      "year": 2025,
+      "overall": { "teamId": "aoyama", "name": "青山学院大学", "time": "10:41:19" },
+      "outbound": { "teamId": "aoyama", "name": "青山学院大学", "time": "05:20:01" },
+      "inbound": { "teamId": "komazawa", "name": "驹泽大学", "time": "05:20:50" },
+      "overallSplit": { "outbound": "05:20:01", "inbound": "05:21:18" },
+      "note": "青学二连霸，驹泽夺复路冠"
+    },
+    {
+      "edition": 100,
+      "year": 2024,
+      "overall": { "teamId": "aoyama", "name": "青山学院大学", "time": "10:41:25" },
+      "outbound": { "teamId": "aoyama", "name": "青山学院大学", "time": "05:18:13" },
+      "inbound": { "teamId": "aoyama", "name": "青山学院大学", "time": "05:23:12" },
+      "note": "百回纪念大会完全制霸"
+    },
+    {
+      "edition": 99,
+      "year": 2023,
+      "overall": { "teamId": "komazawa", "name": "驹泽大学", "time": "10:47:11" },
+      "outbound": { "teamId": "komazawa", "name": "驹泽大学", "time": "05:23:10" },
+      "inbound": { "teamId": "komazawa", "name": "驹泽大学", "time": "05:24:01" },
+      "note": "驹泽大学达成三冠王"
+    }
+  ],
+  "edition103": {
+    "status": "pending",
+    "label": "第103回（2027）往路实时排名推移",
+    "subtitle": "将于 2027 年 1 月 2 日北京时间 07:00 开赛后随各中继所速报点亮。",
+    "nodes": [
+      { "leg": 1, "label": "1区·鹤见", "headline": "待开赛", "comment": "" },
+      { "leg": 2, "label": "2区·户冢", "headline": "待开赛", "comment": "" },
+      { "leg": 3, "label": "3区·平塚", "headline": "待开赛", "comment": "" },
+      { "leg": 4, "label": "4区·小田原", "headline": "待开赛", "comment": "" },
+      { "leg": 5, "label": "5区·芦之湖", "headline": "待开赛", "comment": "" }
+    ],
+    "series": []
+  }
+}

@@ -1,0 +1,994 @@
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js";
+import { Hakone3DMap } from "./js/map3d.js";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const MY_TEAM_KEY = "hakone2027_my_team";
+const A2HS_DISMISSED_KEY = "hakone2027_a2hs_dismissed";
+let deferredInstallPrompt = null;
+
+const NODE_INFO = {
+  otemachi: { name: "大手町（读卖新闻社前）", outboundLeg: 1, inboundLeg: 10, elevation: "5 m", timeOut: "07:00（起跑）", timeIn: "约 12:24（终点）", tip: "箱根驿传圣地起终点。1 月 2 日清晨 21 校齐发，次日在此迎接最后一棒归来。" },
+  tsurumi: { name: "鹤见中继所", outboundLeg: 1, inboundLeg: 9, elevation: "4 m", timeOut: "约 08:01", timeIn: "约 11:11", tip: "往路首次交接站；复路是最揪心的提前起跑高发地。" },
+  totsuka: { name: "户冢中继所", outboundLeg: 2, inboundLeg: 8, elevation: "68 m", timeOut: "约 09:07", timeIn: "约 10:03", tip: "紧接往路「花之 2 区」权太坂与户冢之壁，复路「游行寺坂」终局。" },
+  hiratsuka: { name: "平塚中继所（湘南海岸公园）", outboundLeg: 3, inboundLeg: 7, elevation: "6 m", timeOut: "约 10:08", timeIn: "约 08:59", tip: "毗邻相模湾与国道 134 号，晴日可远眺富士山，冬季海风凛冽。" },
+  odawara: { name: "小田原中继所（铃广前）", outboundLeg: 4, inboundLeg: 6, elevation: "28 m", timeOut: "约 11:09", timeIn: "约 07:57", tip: "箱根登山战起跑线与下山战终点门户。" },
+  peak: { name: "国道 1 号最高点（874 m）", outboundLeg: 5, inboundLeg: 6, elevation: "874 m", timeOut: "约 12:05", timeIn: "约 07:14", tip: "全线最高海拔点！气温常接近 0°C，5 区翻越于此，6 区从此俯冲直下。" },
+  ashinoko: { name: "箱根·芦之湖", outboundLeg: 5, inboundLeg: 6, elevation: "725 m", timeOut: "约 12:20（终点）", timeIn: "07:00（起点）", tip: "湖畔红鸟居与富士山构成箱根最经典画面，往路冠军在此诞生。" },
+};
+
+const QUIZ_QUESTIONS = [
+  { id: "vibe", title: "1. 你看箱根驿传最想看哪种剧情？", options: [
+    { key: "dynasty", label: "王朝连霸与名帅谢幕" },
+    { key: "triple", label: "青春风暴冲刺三冠王" },
+    { key: "underdog", label: "三连亚后悲愿首冠逆袭" },
+    { key: "comeback", label: "跌入预选赛后王者归来" },
+  ]},
+  { id: "moment", title: "2. 最戳中你的燃点是什么？", options: [
+    { key: "mountain", label: "5区爬山绝地翻盘" },
+    { key: "speed", label: "平路万米极速碾压" },
+    { key: "bond", label: "全员均衡稳守团队羁绊" },
+    { key: "story", label: "经典传统与热血情怀" },
+  ]},
+  { id: "color", title: "3. 第一眼最喜欢的绶带色系？", options: [
+    { key: "green", label: "清爽鲜绿 / 松叶绿" },
+    { key: "red", label: "古典酒红 / 真红" },
+    { key: "purple", label: "雅致古代紫 / 藤色" },
+    { key: "blue", label: "深邃铁绀 / 东海蓝" },
+  ]},
+];
+
+const state = {
+  course: null, teams: [], teamMap: new Map(), liveStatus: null, rankings: null, entries: null, routeGeo: null,
+  activeTab: "overview",
+  mapEngine: "3d", // "3d" | "svg"
+  map3d: null,
+  myTeamId: localStorage.getItem(MY_TEAM_KEY) || "",
+  quizAnswers: { vibe: "triple", moment: "mountain", color: "red" },
+  day: "outbound", activeLegNum: 1, focusedNodeKey: null,
+  viewMode: "sim", simMinutes: 0, simPlaying: false, simTimer: null,
+  pollTimer: null, countdownTimer: null,
+  rankEdition: "102", rankFocusTeamId: null, rankRevealCount: 5, rankReplayTimer: null,
+  teamsView: "wall", matrixDay: "outbound", filterGroup: "all", searchQuery: "",
+  posterMode: false,
+};
+
+const $ = (id) => document.getElementById(id);
+function el(tag, attrs = {}, text = null) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+  if (text !== null) n.textContent = text;
+  return n;
+}
+function escapeHtml(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function tasukiBg(t) {
+  if (!t) return "#64748B";
+  if (t.style === "split" && t.secondary) return `linear-gradient(135deg,${t.primary} 50%,${t.secondary} 50%)`;
+  if (t.style === "stripe" && t.secondary) return `repeating-linear-gradient(90deg,${t.primary} 0 12px,${t.secondary} 12px 22px)`;
+  if (t.style === "border" && t.secondary) return `linear-gradient(180deg,${t.secondary} 0 22%,${t.primary} 22% 78%,${t.secondary} 78% 100%)`;
+  return t.primary;
+}
+function fmtCst(min) {
+  const base = 7 * 60 + Math.round(min);
+  return `${String(Math.floor(base / 60) % 24).padStart(2, "0")}:${String(base % 60).padStart(2, "0")}`;
+}
+const dayLegs = (d) => state.course.legs.filter((l) => l.day === d);
+const dayMeta = (d) => state.course.dates[d];
+function legByKm(d, km) {
+  const legs = dayLegs(d);
+  const c = Math.max(0, Math.min(km, dayMeta(d).totalDistanceKm));
+  return legs.find((l) => c >= l.startKm && c <= l.endKm + 0.001) || legs[legs.length - 1];
+}
+function kmFromMin(d, min) {
+  const legs = dayLegs(d);
+  if (min <= 0) return 0;
+  const last = legs[legs.length - 1];
+  if (min >= last.endTimeMin) return dayMeta(d).totalDistanceKm;
+  for (const l of legs) {
+    if (min >= l.startTimeMin && min <= l.endTimeMin) return l.startKm + ((min - l.startTimeMin) / Math.max(1, l.endTimeMin - l.startTimeMin)) * l.distanceKm;
+  }
+  return 0;
+}
+function minFromKm(d, km) {
+  const c = Math.max(0, Math.min(km, dayMeta(d).totalDistanceKm));
+  for (const l of dayLegs(d)) {
+    if (c >= l.startKm && c <= l.endKm + 0.001) return l.startTimeMin + ((c - l.startKm) / Math.max(0.1, l.distanceKm)) * (l.endTimeMin - l.startTimeMin);
+  }
+  return 320;
+}
+function interpElev(d, km) {
+  const pts = [];
+  for (const l of dayLegs(d)) for (const p of l.elevationProfile) if (!pts.length || p[0] > pts[pts.length - 1][0]) pts.push(p);
+  if (km <= pts[0][0]) return pts[0][1];
+  if (km >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    if (km >= x1 && km <= x2) return Math.round(y1 + ((km - x1) / Math.max(0.001, x2 - x1)) * (y2 - y1));
+  }
+  return 0;
+}
+function nearestLandmark(leg, km) {
+  return leg.landmarks.reduce((best, lm) => (Math.abs(lm.km - km) < Math.abs(best.km - km) ? lm : best), leg.landmarks[0]);
+}
+function svgPointForKm(d, km) {
+  const seg = state.course.routePaths[d].find((s) => km >= s.startKm && km <= s.endKm + 0.001) || state.course.routePaths[d].slice(-1)[0];
+  const p = document.getElementById(seg.pathId);
+  if (!p) return { x: 792, y: 116 };
+  const local = (km - seg.startKm) / Math.max(0.001, seg.endKm - seg.startKm);
+  const pt = p.getPointAtLength(Math.max(0, Math.min(1, seg.reverse ? 1 - local : local)) * p.getTotalLength());
+  return { x: pt.x, y: pt.y };
+}
+
+/* ========== 频道切换 ========== */
+function switchTab(tab, updateHash = true) {
+  if (!["overview", "map", "rankings", "teams", "guide"].includes(tab)) tab = "overview";
+  state.activeTab = tab;
+  document.querySelectorAll(".tab-panel").forEach((p) => { const a = p.id === `tab-${tab}`; p.hidden = !a; p.classList.toggle("active", a); });
+  document.querySelectorAll(".nav-tab, .mb-tab").forEach((b) => { const a = b.dataset.tab === tab; b.classList.toggle("active", a); b.setAttribute("aria-selected", String(a)); });
+  if (updateHash) history.replaceState(null, "", `#${tab}`);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (tab === "map") {
+    requestAnimationFrame(() => {
+      renderMapSvgBadges();
+      updateRunnersAndTicker();
+      if (state.mapEngine === "3d") ensure3DMap();
+    });
+  }
+  if (tab === "rankings") renderRankingsChart();
+}
+
+/* ========== 3D / 和风双引擎切换 ========== */
+function setMapEngine(engine, statusMsg = "") {
+  state.mapEngine = engine;
+  const is3d = engine === "3d";
+  $("engine-3d-btn").classList.toggle("active", is3d);
+  $("engine-svg-btn").classList.toggle("active", !is3d);
+  $("map3d-wrapper").hidden = !is3d;
+  $("cam-presets-bar").hidden = !is3d;
+  $("mapsvg-wrapper").hidden = is3d;
+  if (statusMsg) $("map3d-status").textContent = statusMsg;
+  if (is3d) {
+    ensure3DMap();
+  } else {
+    requestAnimationFrame(() => {
+      renderMapSvgBadges();
+      updateRunnersAndTicker();
+    });
+  }
+}
+
+async function ensure3DMap() {
+  if (!state.routeGeo) return;
+  if (!state.map3d) {
+    state.map3d = new Hakone3DMap("hakone-map-3d", state.routeGeo, {
+      onSelectLeg: (leg) => selectLeg(leg),
+      onSelectNode: (key) => focusLandmarkNode(key),
+      onReady: () => {
+        $("map3d-status").textContent = "3D 地形就绪 · 可拖拽旋转缩放";
+        const cur = currentRunnerState();
+        state.map3d.updateActiveLegStyle(state.day, state.activeLegNum);
+        state.map3d.updateRunners(cur.day, cur.km, state.course.routePaths, cur.topTeams, state.teamMap);
+      },
+      onError: (err) => {
+        console.warn("3D 地图降级至和风 SVG 视图:", err?.message || err);
+        setMapEngine("svg");
+        const hint = document.querySelector(".elev-hint");
+        if (hint) hint.textContent = "当前网络未连入 3D 瓦片服务，已自动切换为高清和风手绘路线图";
+      },
+    });
+  }
+  if (!state.map3d.ready) {
+    $("map3d-status").textContent = "正在加载 3D 地形…";
+    await state.map3d.init();
+  } else {
+    state.map3d.resize();
+  }
+}
+
+/* ========== 我的主队 ========== */
+function setMyTeam(id) {
+  if (!state.teamMap.has(id)) return;
+  state.myTeamId = id;
+  localStorage.setItem(MY_TEAM_KEY, id);
+  syncMyTeamUI();
+  renderNtvBand();
+  renderTeams();
+  renderMatrix();
+  renderRankingsTeamChips();
+  renderRankingsChart();
+  renderTop10Table();
+  renderQuizResult();
+}
+function syncMyTeamUI() {
+  const t = state.teamMap.get(state.myTeamId);
+  $("my-team-label").textContent = t ? t.shortName : "选主队";
+  $("my-team-dot").style.background = t ? (t.uniform?.tasukiBg || t.tasuki.primary) : "#C59B43";
+}
+
+/* ========== 频道1：倒计时、NTV 横向绶带条、强风、御守 ========== */
+function updateCountdown() {
+  const now = Date.now();
+  const target = Date.parse("2027-01-02T07:00:00+08:00");
+  const inbound = Date.parse("2027-01-03T07:00:00+08:00");
+  let diff = target - now;
+  if (diff > 0) {
+    $("hero-cd-label").textContent = "距往路正式起跑还有";
+  } else if (now < inbound) {
+    diff = inbound - now;
+    $("hero-cd-label").textContent = "距复路正式起跑还有";
+  } else {
+    diff = 0;
+    $("hero-cd-label").textContent = "第 103 回箱根驿传正在进行 / 已圆满落幕";
+  }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  $("cd-days").textContent = String(d).padStart(2, "0");
+  $("cd-hours").textContent = String(h).padStart(2, "0");
+  $("cd-mins").textContent = String(m).padStart(2, "0");
+  $("cd-secs").textContent = String(s).padStart(2, "0");
+}
+
+function renderNtvBand() {
+  const track = $("ntv-tasuki-track");
+  track.innerHTML = state.teams.map((t) => renderVerticalTasukiCard(t, t.id === state.myTeamId)).join("");
+  track.querySelectorAll("[data-open-team]").forEach((btn) => {
+    btn.addEventListener("click", () => openTeamDrawer(btn.dataset.openTeam));
+  });
+}
+
+function renderStrongWindLinks() {
+  $("strong-wind-grid").innerHTML = (state.course.strongWindLinks || []).map((item) => `
+    <article class="kaze-card">
+      <span class="kaze-tag">${escapeHtml(item.tag)}</span>
+      <h3>${escapeHtml(item.title)}</h3>
+      <p class="kaze-anime"><strong>动漫：</strong>${escapeHtml(item.anime)}</p>
+      <p class="kaze-real"><strong>现实：</strong>${escapeHtml(item.reality)}</p>
+      <button class="kaze-jump" data-jump-day="${escapeHtml(item.targetDay)}" data-jump-leg="${item.targetLeg}" type="button">去地图看 ${item.targetLeg}区 →</button>
+    </article>
+  `).join("");
+  $("strong-wind-grid").querySelectorAll(".kaze-jump").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.day = btn.dataset.jumpDay;
+      state.activeLegNum = Number(btn.dataset.jumpLeg);
+      syncDayTabs();
+      switchTab("map");
+      selectLeg(state.activeLegNum);
+    });
+  });
+}
+
+function computeQuizRec() {
+  const { vibe, moment, color } = state.quizAnswers;
+  const sc = { aoyama: 0, waseda: 0, kokugakuin: 0, toyo: 0, chuo: 0, komazawa: 0, tokai: 0, soka: 0 };
+  if (vibe === "dynasty") sc.aoyama += 4;
+  if (vibe === "triple") sc.waseda += 4;
+  if (vibe === "underdog") sc.kokugakuin += 4;
+  if (vibe === "comeback") { sc.toyo += 3; sc.tokai += 2; }
+  if (moment === "mountain") { sc.waseda += 2; sc.aoyama += 2; sc.soka += 2; }
+  if (moment === "speed") { sc.chuo += 3; sc.waseda += 2; }
+  if (moment === "bond") { sc.kokugakuin += 3; sc.komazawa += 2; }
+  if (moment === "story") { sc.toyo += 2; sc.komazawa += 2; }
+  if (color === "green") sc.aoyama += 3;
+  if (color === "red") { sc.waseda += 2; sc.chuo += 2; }
+  if (color === "purple") { sc.kokugakuin += 2; sc.komazawa += 2; }
+  if (color === "blue") { sc.toyo += 2; sc.tokai += 2; }
+  const id = Object.entries(sc).sort((a, b) => b[1] - a[1])[0][0];
+  const reasons = {
+    aoyama: "你喜欢王者气质与谢幕传奇，原晋监督最后一战冲击四连霸。",
+    waseda: "你钟爱热血青春风暴，早稻田超级一年级剑指三冠王。",
+    kokugakuin: "你偏爱坚持与厚度，连续三亚的国学院喊出「只要第一」。",
+    toyo: "你欣赏逆境回归，东洋「铁绀」21 年首战预选赛强势头名归来。",
+    chuo: "你爱看纯粹速度，中央大学均速 28:02.00 傲视群雄。",
+    komazawa: "你懂传统底蕴，藤色驹泽年轻军团蓄势待发。",
+    tokai: "你喜欢黑马复苏，东海蓝三本柱重返正赛。",
+    soka: "你关注稳步上升的力量，创价全日本季军下山犀利。",
+  };
+  return { team: state.teamMap.get(id), reason: reasons[id] };
+}
+
+function renderQuizQuestions() {
+  $("quiz-questions").innerHTML = QUIZ_QUESTIONS.map((q) => `
+    <div class="quiz-q">
+      <div class="quiz-q-title">${escapeHtml(q.title)}</div>
+      <div class="quiz-options">
+        ${q.options.map((o) => `<button class="quiz-opt ${state.quizAnswers[q.id] === o.key ? "selected" : ""}" data-qid="${q.id}" data-key="${o.key}" type="button">${escapeHtml(o.label)}</button>`).join("")}
+      </div>
+    </div>
+  `).join("");
+  $("quiz-questions").querySelectorAll(".quiz-opt").forEach((btn) => {
+    btn.addEventListener("click", () => { state.quizAnswers[btn.dataset.qid] = btn.dataset.key; renderQuizQuestions(); renderQuizResult(); });
+  });
+}
+
+function renderQuizResult() {
+  const { team, reason } = computeQuizRec();
+  if (!team) return;
+  const isMine = state.myTeamId === team.id;
+  $("quiz-result").innerHTML = `
+    <div class="omamori-ribbon" style="background:${escapeHtml(tasukiBg(team.tasuki))}"></div>
+    <div class="omamori-body">
+      <span class="omamori-kicker">2027 推荐本命主队 · 御守卡</span>
+      <div class="omamori-uniform-row">
+        ${renderUniformSvg(team, { size: "md" })}
+        <div>
+          <h3 class="omamori-school">${escapeHtml(team.name)}</h3>
+          <div class="omamori-jp">${escapeHtml(team.jpName)}</div>
+          ${team.avg10k ? `<span class="avg-pill tnum">10000m 均速 ${escapeHtml(team.avg10k)}</span>` : ""}
+        </div>
+      </div>
+      <p class="omamori-reason">${escapeHtml(reason)}</p>
+      <div class="omamori-actions">
+        <button id="set-quiz-my-team-btn" class="btn btn-red btn-sm" type="button">${isMine ? "✓ 已设为我的主队" : "设为我的主队"}</button>
+        <button id="open-quiz-drawer-btn" class="btn btn-outline btn-sm" type="button">查看完整档案</button>
+      </div>
+    </div>
+  `;
+  $("set-quiz-my-team-btn").addEventListener("click", () => setMyTeam(team.id));
+  $("open-quiz-drawer-btn").addEventListener("click", () => openTeamDrawer(team.id));
+}
+
+/* ========== 频道2：地图联动 ========== */
+function focusLandmarkNode(key) {
+  const info = NODE_INFO[key];
+  if (!info) return;
+  state.focusedNodeKey = key;
+  state.activeLegNum = state.day === "outbound" ? info.outboundLeg : info.inboundLeg;
+  renderMapSvgBadges();
+  renderLegPillsAndDetail();
+  if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, state.activeLegNum);
+  renderElevationChart(currentRunnerState().km);
+}
+
+function renderFocusedLandmark() {
+  const box = $("focused-landmark-box");
+  if (!state.focusedNodeKey || !NODE_INFO[state.focusedNodeKey]) { box.hidden = true; return; }
+  const info = NODE_INFO[state.focusedNodeKey];
+  box.hidden = false;
+  box.innerHTML = `<div class="landmark-focus-head"><span>📍 ${escapeHtml(info.name)}</span><span class="tnum">${escapeHtml(info.elevation)} · ${escapeHtml(state.day === "outbound" ? info.timeOut : info.timeIn)}</span></div><div>${escapeHtml(info.tip)}</div>`;
+}
+
+function renderMapSvgBadges() {
+  const meta = dayMeta(state.day);
+  if (state.day === "outbound") {
+    $("map-day-title").textContent = "往路路线图（1区 → 5区）";
+    $("map-day-sub").textContent = `${meta.from} → 鹤见 → 户冢 → 平塚 → 小田原 → ${meta.to} · ${meta.totalDistanceKm} km`;
+    $("label-otemachi-sub").textContent = "往路起点（07:00 CST）";
+    $("label-ashinoko-sub").textContent = "往路终点（约12:20）";
+    $("sim-end-bound").textContent = "12:20 预计完赛";
+  } else {
+    $("map-day-title").textContent = "复路路线图（6区 → 10区）";
+    $("map-day-sub").textContent = `${meta.from} → 小田原 → 平塚 → 户冢 → 鹤见 → ${meta.to} · ${meta.totalDistanceKm} km`;
+    $("label-otemachi-sub").textContent = "复路终点（约12:24）";
+    $("label-ashinoko-sub").textContent = "复路起点（07:00）";
+    $("sim-end-bound").textContent = "12:24 预计完赛";
+  }
+  const container = $("map-leg-badges");
+  container.innerHTML = "";
+  const offs = { "leg-path-1": [24, -4], "leg-path-2": [22, -10], "leg-path-3": [0, -18], "leg-path-4": [0, -18], "leg-path-5": [26, 24] };
+  for (const seg of state.course.routePaths[state.day]) {
+    const p = document.getElementById(seg.pathId);
+    if (!p || p.getTotalLength() === 0) continue;
+    const mid = p.getPointAtLength(p.getTotalLength() * 0.5);
+    const [dx, dy] = offs[seg.pathId] || [0, -14];
+    const legObj = state.course.legs.find((l) => l.leg === seg.leg);
+    const isAct = seg.leg === state.activeLegNum;
+    const g = el("g", { class: "leg-badge", transform: `translate(${(mid.x + dx).toFixed(1)},${(mid.y + dy).toFixed(1)})` });
+    g.appendChild(el("rect", { x: -22, y: -11, width: 44, height: 22, rx: 11, fill: isAct ? "#D70016" : "#1A1D21", stroke: "#FFFFFF", "stroke-width": 1.8 }));
+    g.appendChild(el("text", { x: 0, y: 4, "text-anchor": "middle", "font-size": 11.5, "font-weight": 700, fill: "#FFFFFF" }, legObj.name));
+    g.addEventListener("click", () => { state.focusedNodeKey = null; selectLeg(seg.leg); });
+    container.appendChild(g);
+    p.classList.toggle("is-active", isAct);
+    p.onclick = () => { state.focusedNodeKey = null; selectLeg(seg.leg); };
+  }
+  document.querySelectorAll(".station-node.clickable").forEach((n) => n.classList.toggle("is-focused", n.dataset.nodeKey === state.focusedNodeKey));
+  renderFocusedLandmark();
+}
+
+function renderElevationChart(curKm) {
+  const svg = $("elevation-svg");
+  svg.innerHTML = "";
+  const W = 960, H = 185, padL = 46, padR = 24, padT = 22, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxKm = dayMeta(state.day).totalDistanceKm, maxElev = 940;
+  const xOf = (km) => padL + (km / maxKm) * plotW;
+  const yOf = (ev) => padT + plotH - (ev / maxElev) * plotH;
+
+  for (const t of [0, 300, 600, 874]) {
+    const y = yOf(t);
+    svg.appendChild(el("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: t === 874 ? "#D70016" : "#E5E7EB", "stroke-width": 1, "stroke-dasharray": t === 0 ? "" : "4 4", opacity: t === 874 ? 0.6 : 1 }));
+    svg.appendChild(el("text", { x: padL - 6, y: y + 4, "text-anchor": "end", "font-size": 12, "font-weight": t === 874 ? 700 : 500, fill: t === 874 ? "#D70016" : "#64748B" }, `${t}m`));
+  }
+  for (const l of dayLegs(state.day)) {
+    const x1 = xOf(l.startKm), x2 = xOf(l.endKm), act = l.leg === state.activeLegNum;
+    svg.appendChild(el("rect", { x: x1, y: padT, width: x2 - x1, height: plotH, fill: act ? "#D70016" : "#0F5C55", opacity: act ? 0.08 : 0.015, class: "elev-segment-hit" })).addEventListener("click", () => selectLeg(l.leg));
+    if (l.startKm > 0) svg.appendChild(el("line", { x1, y1: padT, x2: x1, y2: padT + plotH, stroke: "#CBD5E1", "stroke-width": 1, "stroke-dasharray": "3 3" }));
+    svg.appendChild(el("text", { x: (x1 + x2) / 2, y: H - 9, "text-anchor": "middle", "font-size": 12.8, "font-weight": act ? 700 : 600, fill: act ? "#D70016" : "#475569", class: "elev-segment-hit" }, `${l.name} · ${l.distanceKm}km`)).addEventListener("click", () => selectLeg(l.leg));
+    const pts = l.elevationProfile.map(([km, ev]) => `${xOf(km).toFixed(1)},${yOf(ev).toFixed(1)}`);
+    const base = (padT + plotH).toFixed(1);
+    svg.appendChild(el("polygon", { points: `${xOf(l.elevationProfile[0][0]).toFixed(1)},${base} ${pts.join(" ")} ${xOf(l.elevationProfile[l.elevationProfile.length - 1][0]).toFixed(1)},${base}`, fill: act ? "#D70016" : "#0F5C55", opacity: act ? 0.22 : 0.12 }));
+    svg.appendChild(el("polyline", { points: pts.join(" "), fill: "none", stroke: act ? "#D70016" : "#0F5C55", "stroke-width": act ? 2.8 : 2 }));
+  }
+  const peakKm = state.day === "outbound" ? 103.0 : 4.5;
+  svg.appendChild(el("text", { x: state.day === "outbound" ? xOf(peakKm) - 6 : xOf(peakKm) + 8, y: yOf(874) - 7, "text-anchor": state.day === "outbound" ? "end" : "start", "font-size": 12, "font-weight": 700, fill: "#D70016" }, "最高点 874m"));
+  const cKm = Math.max(0, Math.min(curKm, maxKm));
+  const leadId = currentRunnerState().topTeams?.[0]?.teamId;
+  const col = state.teamMap.get(leadId)?.uniform?.tasukiBg || state.teamMap.get(leadId)?.tasuki?.primary || "#6E1423";
+  svg.appendChild(el("line", { x1: xOf(cKm), y1: padT, x2: xOf(cKm), y2: padT + plotH, stroke: col, "stroke-width": 1.8, "stroke-dasharray": "3 2" }));
+  svg.appendChild(el("circle", { cx: xOf(cKm), cy: yOf(interpElev(state.day, cKm)), r: 6.5, fill: col, stroke: "#FFF", "stroke-width": 2.2 }));
+}
+
+function currentRunnerState() {
+  const topDef = state.liveStatus?.topTeams?.length ? state.liveStatus.topTeams : [
+    { rank: 1, teamId: "waseda", name: "早稻田大学", gap: "演练" },
+    { rank: 2, teamId: "kokugakuin", name: "国学院大学", gap: "+0:18" },
+    { rank: 3, teamId: "aoyama", name: "青山学院大学", gap: "+0:42" },
+  ];
+  if (state.viewMode === "live" && state.liveStatus && state.liveStatus.mode !== "pre_race") {
+    const ld = state.liveStatus.day || "outbound";
+    const maxD = dayMeta(ld).totalDistanceKm;
+    let km = state.liveStatus.mode === "finished" ? maxD : Number(state.liveStatus.km || 0);
+    if (state.liveStatus.mode === "live" && state.liveStatus.timestamp) {
+      const diff = (Date.now() - Date.parse(state.liveStatus.timestamp)) / 60000;
+      if (diff > 0 && diff < 45) km = Math.min(maxD, km + Math.min(diff, 18) / Number(state.liveStatus.paceMinPerKm || 2.95));
+    }
+    return { day: ld, km, timeCst: state.liveStatus.timeCst || fmtCst(minFromKm(ld, km)), modeLabel: state.liveStatus.mode === "finished" ? "比赛结束" : "定点校准", topTeams: topDef };
+  }
+  return { day: state.day, km: kmFromMin(state.day, state.simMinutes), timeCst: fmtCst(state.simMinutes), modeLabel: state.viewMode === "live" ? "赛前待机" : "演练预览", topTeams: topDef };
+}
+
+function updateRunnersAndTicker() {
+  const cur = currentRunnerState();
+  const leg = legByKm(cur.day, cur.km);
+  const ev = interpElev(cur.day, cur.km);
+  const lm = nearestLandmark(leg, cur.km);
+  const top3 = cur.topTeams;
+
+  // 同步 SVG 光标
+  if (!$("mapsvg-wrapper").hidden) {
+    const p1 = svgPointForKm(cur.day, cur.km);
+    const p2 = svgPointForKm(cur.day, Math.max(0, cur.km - (cur.km > 1 ? 1.8 : 0)));
+    const p3 = svgPointForKm(cur.day, Math.max(0, cur.km - (cur.km > 2 ? 3.4 : 0)));
+    const c1 = state.teamMap.get(top3[0]?.teamId)?.tasuki?.primary || "#6E1423";
+    $("runner-dot-1").setAttribute("cx", p1.x.toFixed(1)); $("runner-dot-1").setAttribute("cy", p1.y.toFixed(1)); $("runner-dot-1").setAttribute("fill", c1);
+    $("runner-pulse-1").setAttribute("cx", p1.x.toFixed(1)); $("runner-pulse-1").setAttribute("cy", p1.y.toFixed(1)); $("runner-pulse-1").setAttribute("fill", c1);
+    $("runner-dot-2").setAttribute("cx", p2.x.toFixed(1)); $("runner-dot-2").setAttribute("cy", p2.y.toFixed(1)); $("runner-dot-2").setAttribute("fill", state.teamMap.get(top3[1]?.teamId)?.tasuki?.primary || "#D6336C"); $("runner-dot-2").style.opacity = cur.km > 0.6 ? "0.94" : "0";
+    $("runner-dot-3").setAttribute("cx", p3.x.toFixed(1)); $("runner-dot-3").setAttribute("cy", p3.y.toFixed(1)); $("runner-dot-3").setAttribute("fill", state.teamMap.get(top3[2]?.teamId)?.tasuki?.primary || "#00995D"); $("runner-dot-3").style.opacity = cur.km > 1.2 ? "0.88" : "0";
+    const cx = Math.max(80, Math.min(880, p1.x));
+    const cy = p1.y < 86 ? p1.y + 66 : (p1.x < 150 ? p1.y - 12 : p1.y - 10);
+    $("runner-callout").setAttribute("transform", `translate(${cx.toFixed(1)},${cy.toFixed(1)})`);
+    $("runner-callout-text").textContent = `领跑：${state.teamMap.get(top3[0]?.teamId)?.shortName || top3[0]?.name || "集团"}`;
+  }
+
+  // 同步 3D 地图
+  if (state.map3d?.ready) {
+    state.map3d.updateRunners(cur.day, cur.km, state.course.routePaths, top3, state.teamMap);
+  }
+
+  $("ticker-mode-text").textContent = cur.modeLabel;
+  $("ticker-leg-text").textContent = `${leg.name} · 近${lm.name}`;
+  $("ticker-km-text").textContent = `${cur.km.toFixed(1)} km`;
+  $("ticker-time-text").textContent = `${cur.timeCst} CST`;
+  $("ticker-elev-text").textContent = `海拔 ${ev} m`;
+  $("ticker-top3").innerHTML = top3.slice(0, 3).map((item, idx) => {
+    const t = state.teamMap.get(item.teamId);
+    const col = t?.uniform?.tasukiBg || t?.tasuki?.primary || "#64748B";
+    return `<span class="top3-chip"><span class="top3-rank" style="background:${escapeHtml(col)};color:${escapeHtml(t?.tasuki?.textOnColor || "#FFF")}">${idx + 1}</span><span>${escapeHtml(t?.shortName || item.name)}</span>${item.gap ? `<span class="top3-gap tnum">${escapeHtml(item.gap)}</span>` : ""}</span>`;
+  }).join("");
+  $("sim-clock-readout").textContent = cur.timeCst;
+  renderElevationChart(cur.km);
+}
+
+function renderLegPillsAndDetail() {
+  const legs = dayLegs(state.day);
+  if (!legs.some((l) => l.leg === state.activeLegNum)) state.activeLegNum = legs[0].leg;
+  $("leg-pills").innerHTML = legs.map((l) => `<button class="leg-pill ${l.leg === state.activeLegNum ? "active" : ""}" data-leg="${l.leg}" type="button"><span>${escapeHtml(l.name)}</span><small class="tnum">${l.distanceKm}km</small></button>`).join("");
+  $("leg-pills").querySelectorAll(".leg-pill").forEach((b) => b.addEventListener("click", () => { state.focusedNodeKey = null; selectLeg(Number(b.dataset.leg)); }));
+
+  const leg = state.course.legs.find((l) => l.leg === state.activeLegNum);
+  const stars = "★".repeat(leg.difficulty) + "☆".repeat(5 - leg.difficulty);
+  $("leg-detail-card").innerHTML = `
+    <div class="leg-head"><span class="leg-number">${escapeHtml(leg.name)}</span><span class="leg-nick">${escapeHtml(leg.nickname)}</span></div>
+    <div class="leg-route-line">${escapeHtml(leg.from)} → ${escapeHtml(leg.to)}</div>
+    <p class="leg-summary">${escapeHtml(leg.summary)}</p>
+    <div class="leg-stats-row">
+      <div class="stat-box"><span>距离</span><strong class="tnum">${leg.distanceKm} km</strong></div>
+      <div class="stat-box"><span>预计（北京）</span><strong class="tnum">${leg.startTimeCst}–${leg.endTimeCst}</strong></div>
+      <div class="stat-box"><span>难度</span><strong>${stars}</strong></div>
+    </div>
+    <div class="record-box"><div><strong>第102回区间赏：</strong>${escapeHtml(leg.record102.runner)}（${escapeHtml(leg.record102.team)}）</div><div class="tnum"><strong>${escapeHtml(leg.record102.time)}</strong> · <span style="color:var(--red)">${escapeHtml(leg.record102.note)}</span></div></div>
+    <ul class="landmarks-list">
+      ${leg.landmarks.map((lm) => `<li class="landmark-item"><span class="lm-time tnum">${escapeHtml(lm.timeCst)}</span><div><div class="lm-head"><span class="lm-name">${escapeHtml(lm.name)}</span><span class="lm-meta tnum">${lm.legKm}km · ${lm.elevation}m</span></div><div class="lm-tip">${escapeHtml(lm.tip)}</div></div></li>`).join("")}
+    </ul>
+  `;
+}
+
+function selectLeg(num) {
+  const leg = state.course.legs.find((l) => l.leg === num);
+  if (!leg) return;
+  if (leg.day !== state.day) { state.day = leg.day; syncDayTabs(); }
+  state.activeLegNum = num;
+  if (state.viewMode === "sim") { state.simMinutes = leg.startTimeMin; $("sim-slider").value = String(state.simMinutes); }
+  if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, state.activeLegNum);
+  renderMapSvgBadges();
+  renderLegPillsAndDetail();
+  updateRunnersAndTicker();
+}
+function syncDayTabs() {
+  document.querySelectorAll(".day-tab").forEach((b) => b.classList.toggle("active", b.dataset.day === state.day));
+}
+function setViewMode(m) {
+  state.viewMode = m;
+  $("mode-live-btn").classList.toggle("active", m === "live");
+  $("mode-sim-btn").classList.toggle("active", m === "sim");
+  if (m === "live") { stopSim(); }
+  updateRunnersAndTicker();
+}
+function stopSim() { state.simPlaying = false; if (state.simTimer) { clearInterval(state.simTimer); state.simTimer = null; } $("play-sim-btn").textContent = "▶ 自动演练"; }
+function toggleSim() {
+  if (state.simPlaying) return stopSim();
+  setViewMode("sim");
+  if (state.simMinutes >= 318) state.simMinutes = 0;
+  state.simPlaying = true;
+  $("play-sim-btn").textContent = "⏸ 暂停演练";
+  state.simTimer = setInterval(() => {
+    state.simMinutes = Math.min(320, state.simMinutes + 2);
+    $("sim-slider").value = String(state.simMinutes);
+    const l = legByKm(state.day, kmFromMin(state.day, state.simMinutes));
+    if (l.leg !== state.activeLegNum) { state.activeLegNum = l.leg; if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, l.leg); renderMapSvgBadges(); renderLegPillsAndDetail(); }
+    updateRunnersAndTicker();
+    if (state.simMinutes >= 320) stopSim();
+  }, 150);
+}
+
+/* ========== 频道3：动态排名走势 & 读卖风历代优胜金牌表 ========== */
+const curRankData = () => (state.rankEdition === "103" ? state.rankings.edition103 : state.rankings.edition102);
+
+function renderRankingsTeamChips() {
+  const data = curRankData();
+  const c = $("rankings-team-chips");
+  if (!data.series?.length) { c.innerHTML = ""; return; }
+  c.innerHTML = data.series.map((s) => `<button class="rank-team-chip ${state.rankFocusTeamId === s.teamId ? "active" : ""} ${state.myTeamId === s.teamId ? "is-my-team" : ""}" data-rank-team="${escapeHtml(s.teamId)}" type="button"><span class="dot" style="background:${escapeHtml(s.color)}"></span><span>${escapeHtml(s.shortName)}${state.myTeamId === s.teamId ? " ★" : ""}</span></button>`).join("");
+  c.querySelectorAll("[data-rank-team]").forEach((b) => b.addEventListener("click", () => {
+    state.rankFocusTeamId = state.rankFocusTeamId === b.dataset.rankTeam ? null : b.dataset.rankTeam;
+    renderRankingsTeamChips(); renderRankingsChart();
+  }));
+}
+
+function renderRankingsChart() {
+  const data = curRankData();
+  $("rankings-title").textContent = data.label;
+  $("rankings-subtitle").textContent = data.subtitle;
+  const pending = state.rankEdition === "103" && data.status === "pending";
+  $("rankings-pending-overlay").hidden = !pending;
+  $("replay-rankings-btn").disabled = pending;
+
+  const svg = $("rankings-svg"); svg.innerHTML = "";
+  const W = 960, H = 400, padL = 56, padR = 112, padT = 44, padB = 46;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const nodes = data.nodes || [];
+  const xOf = (i) => padL + (i / Math.max(1, nodes.length - 1)) * plotW;
+  const yOf = (r) => padT + ((r - 1) / 17) * plotH;
+
+  for (const r of [1, 5, 10, 15, 18]) {
+    svg.appendChild(el("line", { x1: padL, y1: yOf(r), x2: W - padR, y2: yOf(r), stroke: r === 10 ? "#D70016" : "#E5E7EB", "stroke-width": r === 10 ? 1.8 : 1, "stroke-dasharray": r === 10 ? "6 4" : "" }));
+    svg.appendChild(el("text", { x: padL - 10, y: yOf(r) + 4, "text-anchor": "end", "font-size": 12, "font-weight": r === 10 ? 700 : 500, fill: r === 10 ? "#D70016" : "#64748B" }, `第${r}`));
+  }
+  svg.appendChild(el("text", { x: W - padR - 4, y: yOf(10) - 6, "text-anchor": "end", "font-size": 11.5, "font-weight": 700, fill: "#D70016" }, "前10种子安全线"));
+  nodes.forEach((n, i) => {
+    svg.appendChild(el("line", { x1: xOf(i), y1: padT, x2: xOf(i), y2: padT + plotH, stroke: "#F1F5F9" }));
+    svg.appendChild(el("text", { x: xOf(i), y: H - 16, "text-anchor": "middle", "font-size": 12.5, "font-weight": i < state.rankRevealCount ? 700 : 500, fill: i < state.rankRevealCount ? "#1A1D21" : "#94A3B8" }, n.label));
+  });
+  if (!data.series?.length) return;
+  const focus = state.rankFocusTeamId || (state.myTeamId && data.series.some((s) => s.teamId === state.myTeamId) ? state.myTeamId : null);
+  const rev = Math.max(1, Math.min(state.rankRevealCount, nodes.length));
+  [...data.series].sort((a, b) => (a.teamId === focus ? 1 : b.teamId === focus ? -1 : 0)).forEach((s) => {
+    const isF = !focus || s.teamId === focus;
+    const pts = s.ranks.slice(0, rev).map((r, i) => `${xOf(i).toFixed(1)},${yOf(r).toFixed(1)}`);
+    svg.appendChild(el("polyline", { points: pts.join(" "), fill: "none", stroke: s.color, "stroke-width": s.teamId === focus ? 4.5 : (isF ? 2.6 : 1.8), "stroke-linejoin": "round", opacity: isF ? 0.95 : 0.16, class: "rank-line" }))
+      .addEventListener("click", () => { state.rankFocusTeamId = state.rankFocusTeamId === s.teamId ? null : s.teamId; renderRankingsTeamChips(); renderRankingsChart(); });
+    s.ranks.slice(0, rev).forEach((r, i) => {
+      svg.appendChild(el("circle", { cx: xOf(i), cy: yOf(r), r: s.teamId === focus ? 6 : 4, fill: s.color, stroke: "#FFF", "stroke-width": 1.6, opacity: isF ? 1 : 0.2 }));
+      if (s.teamId === focus) svg.appendChild(el("text", { x: xOf(i), y: yOf(r) - 10, "text-anchor": "middle", "font-size": 11.5, "font-weight": 700, fill: s.color }, `${r}`));
+    });
+    const lr = s.ranks[rev - 1];
+    svg.appendChild(el("text", { x: xOf(rev - 1) + 12, y: yOf(lr) + 4, "font-size": s.teamId === focus ? 13 : 11.5, "font-weight": 700, fill: s.color, opacity: isF ? 1 : 0.24 }, `${s.shortName} #${lr}`));
+  });
+  const cn = nodes[rev - 1];
+  $("rankings-story-strip").innerHTML = cn ? `<div><strong>${escapeHtml(cn.label)}：</strong>${escapeHtml(cn.headline)}</div><div style="color:var(--ink-muted)">${escapeHtml(cn.comment)}</div>` : "";
+}
+
+function replayRankings() {
+  if (state.rankReplayTimer) { clearInterval(state.rankReplayTimer); state.rankReplayTimer = null; }
+  state.rankEdition = "102"; state.rankRevealCount = 1; renderRankingsChart();
+  state.rankReplayTimer = setInterval(() => {
+    state.rankRevealCount += 1; renderRankingsChart();
+    if (state.rankRevealCount >= 5) { clearInterval(state.rankReplayTimer); state.rankReplayTimer = null; }
+  }, 1100);
+}
+
+function renderPastChampions() {
+  $("past-champions-body").innerHTML = (state.rankings.pastChampions || []).map((c) => `
+    <tr>
+      <td><span class="champ-ed tnum">${c.edition}回</span><span class="champ-year tnum">${c.year}年</span></td>
+      <td>
+        <div class="medal-row">
+          <span class="medal gold">总</span>
+          <div>
+            <button class="champ-school" data-open-team="${escapeHtml(c.overall.teamId)}" type="button">${escapeHtml(c.overall.name)}</button>
+            <span class="champ-time tnum">${escapeHtml(c.overall.time)}</span>
+          </div>
+        </div>
+      </td>
+      <td class="split-line tnum">往 ${escapeHtml(c.overallSplit?.outbound || c.outbound.time)}<br/>复 ${escapeHtml(c.overallSplit?.inbound || c.inbound.time)}</td>
+      <td>
+        <div class="champ-sub-pair">
+          <div class="sub-item"><span class="medal silver">往</span><span>${escapeHtml(c.outbound.name)} <small class="tnum" style="color:var(--ink-muted)">${escapeHtml(c.outbound.time)}</small></span></div>
+          <div class="sub-item"><span class="medal silver">复</span><span>${escapeHtml(c.inbound.name)} <small class="tnum" style="color:var(--ink-muted)">${escapeHtml(c.inbound.time)}</small></span></div>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+  $("past-champions-body").querySelectorAll("[data-open-team]").forEach((b) => b.addEventListener("click", () => openTeamDrawer(b.dataset.openTeam)));
+}
+
+function renderTop10Table() {
+  $("top10-table-body").innerHTML = (state.rankings.edition102.finalTop10 || []).map((row) => {
+    const t = state.teamMap.get(row.teamId);
+    return `<tr class="${state.myTeamId === row.teamId ? "is-my-team-row" : ""}"><td><span class="rank-badge-num ${row.overall <= 3 ? "top3" : ""}">${row.overall}</span></td><td><button class="team-inline" data-open-team="${escapeHtml(row.teamId)}" type="button"><span class="team-color-bar" style="background:${escapeHtml(tasukiBg(t?.tasuki))}"></span><span>${escapeHtml(row.name)}${state.myTeamId === row.teamId ? " ★" : ""}</span></button></td><td class="num">${row.outbound}</td><td class="num">${row.inbound}</td><td style="color:var(--ink-muted)">${escapeHtml(row.highlight)}</td></tr>`;
+  }).join("");
+  $("top10-table-body").querySelectorAll("[data-open-team]").forEach((b) => b.addEventListener("click", () => openTeamDrawer(b.dataset.openTeam)));
+}
+
+/* ========== 频道4：21校背心+短裤+竖排绶带名鉴 & 矩阵 ========== */
+function filteredTeams() {
+  const q = state.searchQuery.trim().toLowerCase();
+  return state.teams.filter((t) => {
+    if (state.filterGroup !== "all" && t.group !== state.filterGroup) return false;
+    if (!q) return true;
+    const pTxt = (t.keyPlayers || []).map((p) => `${p.name} ${p.note}`).join(" ");
+    return `${t.name} ${t.jpName} ${t.shortName} ${t.tasuki.name} ${t.headline} ${t.story} ${pTxt}`.toLowerCase().includes(q);
+  });
+}
+
+function renderTeams() {
+  const list = filteredTeams();
+  if (!list.length) { $("teams-grid").innerHTML = `<div class="empty-state">没有找到符合「${escapeHtml(state.searchQuery)}」的队伍。</div>`; return; }
+  $("teams-grid").innerHTML = list.map((t) => {
+    const isMine = state.myTeamId === t.id;
+    const chips = (t.keyPlayers || []).slice(0, 3).map((p) => `<span class="player-chip">${escapeHtml(p.name)}</span>`).join("");
+    return `
+      <article class="uniform-card ${isMine ? "is-my-team" : ""}" data-open-team="${escapeHtml(t.id)}">
+        <div class="uniform-card-top">
+          ${renderUniformSvg(t, { size: "md" })}
+          <div class="uniform-info">
+            <span class="uniform-rank">${escapeHtml(t.rankLabel)}</span>
+            <h3 class="uniform-name">${escapeHtml(t.name)}</h3>
+            <div class="uniform-jp">${escapeHtml(t.jpName)}</div>
+            ${t.avg10k ? `<span class="avg-pill tnum">均速 ${escapeHtml(t.avg10k)}</span>` : ""}
+          </div>
+        </div>
+        <p class="uniform-headline">${escapeHtml(t.headline)}</p>
+        ${chips ? `<div class="player-chip-list">${chips}</div>` : ""}
+        <div class="team-card-foot">
+          <span>点开完整档案 →</span>
+          <button class="fav-star-btn ${isMine ? "active" : ""}" data-fav-team="${escapeHtml(t.id)}" type="button">${isMine ? "★ 主队" : "☆ 设为主队"}</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+  $("teams-grid").querySelectorAll(".fav-star-btn").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); setMyTeam(b.dataset.favTeam); }));
+  $("teams-grid").querySelectorAll(".uniform-card").forEach((c) => c.addEventListener("click", () => openTeamDrawer(c.dataset.openTeam)));
+}
+
+function renderMatrix() {
+  const entries = state.entries || { statusLabel: "待公布", teams: {} };
+  $("matrix-status-desc").textContent = entries.statusLabel;
+  const legs = state.matrixDay === "outbound" ? [1, 2, 3, 4, 5] : [6, 7, 8, 9, 10];
+  $("matrix-thead").innerHTML = `<tr><th>大学 / 队服</th>${legs.map((n) => `<th>${n}区</th>`).join("")}</tr>`;
+  $("matrix-tbody").innerHTML = filteredTeams().map((t) => {
+    const te = entries.teams?.[t.id] || {};
+    return `<tr class="${state.myTeamId === t.id ? "is-my-team-row" : ""}"><td><button class="team-inline" data-open-team="${escapeHtml(t.id)}" type="button">${renderUniformSvg(t, { size: "sm", showTasuki: false })}<span>${escapeHtml(t.shortName)}${state.myTeamId === t.id ? " ★" : ""}</span></button></td>${legs.map((n) => {
+      const it = te[String(n)];
+      return it ? `<td>${escapeHtml(it.runner)}${it.grade ? ` <small>${escapeHtml(it.grade)}</small>` : ""}${it.isChange ? `<span class="change-tag">变更</span>` : ""}</td>` : `<td class="matrix-pending-cell">12/29 待公布</td>`;
+    }).join("")}</tr>`;
+  }).join("");
+  $("matrix-tbody").querySelectorAll("[data-open-team]").forEach((b) => b.addEventListener("click", () => openTeamDrawer(b.dataset.openTeam)));
+}
+
+function openTeamDrawer(id) {
+  const t = state.teamMap.get(id);
+  if (!t) return;
+  const isMine = state.myTeamId === t.id;
+  const te = state.entries?.teams?.[t.id] || {};
+  $("drawer-ribbon").style.background = tasukiBg(t.tasuki);
+  $("drawer-rank").textContent = `${t.groupLabel} · ${t.rankLabel}`;
+  $("drawer-team-name").textContent = t.name;
+  $("drawer-jp-name").textContent = `${t.jpName} · 绶带：${t.tasuki.name}`;
+  $("drawer-uniform-showcase").innerHTML = `
+    ${renderUniformSvg(t, { size: "lg" })}
+    <div style="font-size:13px;color:var(--ink-muted)">
+      <div><strong>队服与绶带特征</strong></div>
+      <div>${escapeHtml(t.tasuki.name)}</div>
+      ${t.avg10k ? `<div class="avg-pill tnum">10000m 均速 ${escapeHtml(t.avg10k)}</div>` : ""}
+    </div>
+  `;
+  const pHtml = t.keyPlayers?.length
+    ? `<ul class="drawer-player-list">${t.keyPlayers.map((p) => `<li><strong>${escapeHtml(p.name)}</strong>${p.grade && p.grade !== "-" ? `（${escapeHtml(p.grade)}）` : ""} — ${escapeHtml(p.note)}</li>`).join("")}</ul>`
+    : `<p style="font-size:13px;color:var(--ink-soft)">重点选手待 12 月 29 日区间名单公布后补充。</p>`;
+  const eGrid = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => {
+    const it = te[String(n)];
+    return `<div class="drawer-entry-cell"><strong>${n}区</strong>${it ? `${escapeHtml(it.runner)}${it.isChange ? `<span class="change-tag">变更</span>` : ""}` : `<span style="color:var(--ink-soft)">12/29待公布</span>`}</div>`;
+  }).join("");
+  $("drawer-body").innerHTML = `
+    <p style="font-weight:700;font-size:15px;margin:0 0 8px;">${escapeHtml(t.headline)}</p>
+    <p style="font-size:13.5px;color:var(--ink-muted);margin:0 0 14px;">${escapeHtml(t.story)}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <button id="drawer-fav-btn" class="btn btn-red btn-sm" type="button">${isMine ? "✓ 已设为我的主队" : "设为我的主队"}</button>
+      <button id="drawer-rank-btn" class="btn btn-outline btn-sm" type="button">看走势图 →</button>
+    </div>
+    <h4>已核实注目选手</h4>${pHtml}
+    <h4>第 103 回 1–10 区出战名单</h4><div class="drawer-entries-grid">${eGrid}</div>
+  `;
+  $("drawer-fav-btn").addEventListener("click", () => { setMyTeam(t.id); openTeamDrawer(t.id); });
+  $("drawer-rank-btn").addEventListener("click", () => { closeTeamDrawer(); state.rankEdition = "102"; state.rankFocusTeamId = t.id; switchTab("rankings"); renderRankingsTeamChips(); renderRankingsChart(); });
+  $("team-drawer-backdrop").hidden = false;
+  $("team-drawer").hidden = false;
+}
+function closeTeamDrawer() { $("team-drawer-backdrop").hidden = true; $("team-drawer").hidden = true; }
+
+/* ========== 频道5：攻略与 .ics ========== */
+function renderGuide() {
+  const wg = state.course.watchGuide || {};
+  $("golden-slots-grid").innerHTML = (wg.goldenSlots || []).map((s) => `<article class="golden-card"><span class="golden-badge">${escapeHtml(s.badge)}</span><div class="golden-time tnum">${escapeHtml(s.timeCst)}</div><div class="golden-day">${escapeHtml(s.dayLabel)} · 北京时间</div><h4>${escapeHtml(s.title)}</h4><p>${escapeHtml(s.reason)}</p></article>`).join("");
+  $("online-channels-list").innerHTML = (wg.onlineChannels || []).map((c) => `<div class="guide-item"><div class="guide-item-head"><strong>${escapeHtml(c.name)}</strong><span class="access-pill">${escapeHtml(c.access)}</span></div><p>${escapeHtml(c.desc)}</p></div>`).join("");
+  $("onsite-tips-list").innerHTML = (wg.onsiteTips || []).map((t) => `<div class="guide-item"><div class="guide-item-head"><strong>${escapeHtml(t.title)}</strong></div><p>${escapeHtml(t.desc)}</p></div>`).join("");
+  $("glossary-grid").innerHTML = state.course.glossary.map((g) => `<article class="glossary-card"><h3>${escapeHtml(g.term)}</h3><p>${escapeHtml(g.desc)}</p></article>`).join("");
+}
+function downloadIcs() {
+  const evs = state.course.watchGuide?.calendarEvents || [];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Hakone2027//zwtravel.lol//CN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:2027箱根驿传观赛日历", "X-WR-TIMEZONE:Asia/Shanghai"];
+  evs.forEach((ev, i) => lines.push("BEGIN:VEVENT", `UID:hakone103-${i}@zwtravel.lol`, "DTSTAMP:20261228T053000Z", `DTSTART;TZID=Asia/Shanghai:${ev.start}`, `DTEND;TZID=Asia/Shanghai:${ev.end}`, `SUMMARY:${ev.title}`, `DESCRIPTION:${ev.desc}`, "BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", `DESCRIPTION:${ev.title}`, "END:VALARM", "END:VEVENT"));
+  lines.push("END:VCALENDAR");
+  const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+  const u = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = u; a.download = "hakone-ekiden-2027-cst.ics"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+}
+
+/* ========== 站长校准面板 ========== */
+function populateAdmin() {
+  const opts = state.teams.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join("");
+  ["admin-top1", "admin-top2", "admin-top3"].forEach((id) => ($(id).innerHTML = opts));
+  $("admin-top1").value = "waseda"; $("admin-top2").value = "kokugakuin"; $("admin-top3").value = "aoyama";
+  syncAdminLegs(); updateAdminPreview();
+}
+function syncAdminLegs() {
+  $("admin-leg").innerHTML = dayLegs($("admin-day").value).map((l) => `<option value="${l.leg}">${escapeHtml(l.name)}（${escapeHtml(l.from)}→${escapeHtml(l.to)}）</option>`).join("");
+  syncAdminCps();
+}
+function syncAdminCps() {
+  const l = state.course.legs.find((x) => x.leg === Number($("admin-leg").value));
+  if (!l) return;
+  $("admin-checkpoint-select").innerHTML = l.landmarks.map((lm, i) => `<option value="${i}">${escapeHtml(lm.name)}（${lm.km} km）</option>`).join("");
+  $("admin-km").value = String(l.landmarks[0].km); $("admin-time").value = l.landmarks[0].timeCst;
+}
+function buildAdminPayload() {
+  const fd = new FormData($("admin-form"));
+  const day = fd.get("day"), legNum = Number(fd.get("leg"));
+  const leg = state.course.legs.find((l) => l.leg === legNum);
+  const cp = leg?.landmarks[Number(fd.get("checkpointSelect") || 0)]?.name || `${leg?.name || ""}路段`;
+  const tc = String(fd.get("timeCst") || "07:00").trim();
+  const t1 = state.teamMap.get(fd.get("top1")), t2 = state.teamMap.get(fd.get("top2")), t3 = state.teamMap.get(fd.get("top3"));
+  return {
+    edition: 103, mode: String(fd.get("mode") || "live"), day, leg: legNum, checkpoint: cp,
+    km: Number(fd.get("km") || 0), paceMinPerKm: legNum === 5 ? 3.4 : legNum === 6 ? 2.75 : 2.95,
+    timestamp: `${dayMeta(day).date}T${tc.length === 5 ? tc : "07:00"}:00+08:00`, timeCst: tc,
+    source: "manual_override", sourceLabel: "站长手动校准",
+    topTeams: [
+      { rank: 1, teamId: t1.id, name: t1.name, gap: "领跑" },
+      { rank: 2, teamId: t2.id, name: t2.name, gap: String(fd.get("gap2") || "+0:18") },
+      { rank: 3, teamId: t3.id, name: t3.name, gap: String(fd.get("gap3") || "+0:45") },
+    ],
+    note: String(fd.get("note") || `${t1.shortName}正经过${cp}附近。`).trim(),
+  };
+}
+const updateAdminPreview = () => { $("admin-json-preview").textContent = JSON.stringify(buildAdminPayload(), null, 2); };
+
+/* ========== 事件绑定 ========== */
+function bindEvents() {
+  document.querySelectorAll("[data-tab],[data-go-tab]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); switchTab(b.dataset.tab || b.dataset.goTab); }));
+  $("my-team-header-btn").addEventListener("click", () => { if (state.myTeamId) openTeamDrawer(state.myTeamId); else { switchTab("overview"); setTimeout(() => $("quiz-section").scrollIntoView({ behavior: "smooth" }), 120); } });
+  document.querySelectorAll(".pickup-row[data-open-team]").forEach((r) => r.addEventListener("click", () => openTeamDrawer(r.dataset.openTeam)));
+  $("ntv-prev-btn").addEventListener("click", () => { $("ntv-tasuki-track").scrollLeft -= 320; });
+  $("ntv-next-btn").addEventListener("click", () => { $("ntv-tasuki-track").scrollLeft += 320; });
+
+  // 地图双引擎 & 镜头预设
+  $("engine-3d-btn").addEventListener("click", () => setMapEngine("3d"));
+  $("engine-svg-btn").addEventListener("click", () => setMapEngine("svg"));
+  document.querySelectorAll(".cam-btn").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".cam-btn").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    if (state.map3d?.ready) state.map3d.flyToPreset(b.dataset.cam);
+  }));
+  document.querySelectorAll(".station-node.clickable").forEach((n) => n.addEventListener("click", () => focusLandmarkNode(n.dataset.nodeKey)));
+  document.querySelectorAll(".day-tab").forEach((b) => b.addEventListener("click", () => {
+    state.day = b.dataset.day; state.activeLegNum = state.day === "outbound" ? 1 : 6; state.focusedNodeKey = null; state.simMinutes = 0; $("sim-slider").value = "0";
+    syncDayTabs(); if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, state.activeLegNum); renderMapSvgBadges(); renderLegPillsAndDetail(); updateRunnersAndTicker();
+  }));
+  $("mode-live-btn").addEventListener("click", () => setViewMode("live"));
+  $("mode-sim-btn").addEventListener("click", () => setViewMode("sim"));
+  $("play-sim-btn").addEventListener("click", toggleSim);
+  $("sim-slider").addEventListener("input", () => {
+    stopSim(); setViewMode("sim"); state.simMinutes = Number($("sim-slider").value);
+    const l = legByKm(state.day, kmFromMin(state.day, state.simMinutes));
+    if (l.leg !== state.activeLegNum) { state.activeLegNum = l.leg; if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, l.leg); renderMapSvgBadges(); renderLegPillsAndDetail(); }
+    updateRunnersAndTicker();
+  });
+
+  // 走势
+  document.querySelectorAll(".rank-ed-tab").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".rank-ed-tab").forEach((x) => x.classList.remove("active")); b.classList.add("active");
+    state.rankEdition = b.dataset.edition; state.rankRevealCount = 5; renderRankingsTeamChips(); renderRankingsChart();
+  }));
+  $("switch-to-102-btn").addEventListener("click", () => { document.querySelectorAll(".rank-ed-tab").forEach((x) => x.classList.toggle("active", x.dataset.edition === "102")); state.rankEdition = "102"; state.rankRevealCount = 5; renderRankingsTeamChips(); renderRankingsChart(); });
+  $("replay-rankings-btn").addEventListener("click", replayRankings);
+  $("clear-rank-focus-btn").addEventListener("click", () => { state.rankFocusTeamId = null; renderRankingsTeamChips(); renderRankingsChart(); });
+
+  // 21校 & 矩阵
+  document.querySelectorAll(".teams-view-tab").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".teams-view-tab").forEach((x) => x.classList.remove("active")); b.classList.add("active");
+    state.teamsView = b.dataset.teamsView;
+    $("teams-wall-view").hidden = state.teamsView !== "wall";
+    $("teams-matrix-view").hidden = state.teamsView !== "matrix";
+    if (state.teamsView === "matrix") renderMatrix();
+  }));
+  document.querySelectorAll("[data-matrix-day]").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-matrix-day]").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.matrixDay = b.dataset.matrixDay; renderMatrix();
+  }));
+  document.querySelectorAll(".filter-group .chip-btn").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".filter-group .chip-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active"); state.filterGroup = b.dataset.filter; renderTeams(); renderMatrix();
+  }));
+  $("team-search").addEventListener("input", () => { state.searchQuery = $("team-search").value; renderTeams(); renderMatrix(); });
+
+  // 抽屉 & 日历 & 截图 & 添加到桌面
+  $("close-drawer-btn").addEventListener("click", closeTeamDrawer);
+  $("team-drawer-backdrop").addEventListener("click", closeTeamDrawer);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!$("team-drawer").hidden) closeTeamDrawer();
+      if (!$("a2hs-modal").hidden) closeA2hsModal();
+    }
+  });
+  $("download-ics-btn").addEventListener("click", downloadIcs);
+  setupA2hs();
+  const togglePoster = (f) => { state.posterMode = typeof f === "boolean" ? f : !state.posterMode; document.body.classList.toggle("poster-mode", state.posterMode); $("toggle-poster-btn").setAttribute("aria-pressed", String(state.posterMode)); };
+  $("toggle-poster-btn").addEventListener("click", () => togglePoster());
+  $("exit-poster-btn").addEventListener("click", () => togglePoster(false));
+
+  // 站长校准
+  $("open-admin-btn").addEventListener("click", () => { $("admin-panel").hidden = false; $("admin-panel").scrollIntoView({ behavior: "smooth" }); });
+  $("close-admin-btn").addEventListener("click", () => { $("admin-panel").hidden = true; });
+  $("admin-day").addEventListener("change", () => { syncAdminLegs(); updateAdminPreview(); });
+  $("admin-leg").addEventListener("change", () => { syncAdminCps(); updateAdminPreview(); });
+  $("admin-checkpoint-select").addEventListener("change", () => { const l = state.course.legs.find((x) => x.leg === Number($("admin-leg").value)); const lm = l?.landmarks[Number($("admin-checkpoint-select").value)]; if (lm) { $("admin-km").value = String(lm.km); $("admin-time").value = lm.timeCst; } updateAdminPreview(); });
+  $("admin-form").addEventListener("input", updateAdminPreview);
+  $("admin-form").addEventListener("submit", (e) => { e.preventDefault(); state.liveStatus = buildAdminPayload(); state.day = state.liveStatus.day; state.activeLegNum = state.liveStatus.leg; syncDayTabs(); switchTab("map"); setViewMode("live"); $("admin-feedback").textContent = "已预览！"; });
+  $("copy-json-btn").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("admin-json-preview").textContent); $("admin-feedback").textContent = "已复制"; } catch { $("admin-feedback").textContent = "请手动复制"; } });
+  $("download-json-btn").addEventListener("click", () => { const blob = new Blob([$("admin-json-preview").textContent + "\n"], { type: "application/json" }); const u = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = u; a.download = "live-status.json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u); });
+}
+
+function openA2hsModal() {
+  $("a2hs-modal-backdrop").hidden = false;
+  $("a2hs-modal").hidden = false;
+}
+function closeA2hsModal() {
+  $("a2hs-modal-backdrop").hidden = true;
+  $("a2hs-modal").hidden = true;
+}
+function setupA2hs() {
+  const banner = $("a2hs-banner");
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const dismissed = localStorage.getItem(A2HS_DISMISSED_KEY) === "1";
+  if (isStandalone || dismissed) {
+    banner.hidden = true;
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const openBtn = $("a2hs-open-btn");
+    if (openBtn) openBtn.textContent = "一键放到桌面";
+  });
+
+  const handleInstallOrGuide = async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice.outcome === "accepted") {
+        banner.hidden = true;
+        localStorage.setItem(A2HS_DISMISSED_KEY, "1");
+      }
+      return;
+    }
+    openA2hsModal();
+  };
+
+  $("a2hs-open-btn").addEventListener("click", handleInstallOrGuide);
+  $("guide-a2hs-btn").addEventListener("click", handleInstallOrGuide);
+  $("a2hs-dismiss-btn").addEventListener("click", () => {
+    banner.hidden = true;
+    localStorage.setItem(A2HS_DISMISSED_KEY, "1");
+  });
+  $("a2hs-modal-close").addEventListener("click", closeA2hsModal);
+  $("a2hs-modal-backdrop").addEventListener("click", closeA2hsModal);
+}
+
+async function pollLive() {
+  try {
+    const r = await fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) return;
+    state.liveStatus = await r.json();
+    if (state.viewMode === "live" && state.activeTab === "map") updateRunnersAndTicker();
+  } catch { /* ignore */ }
+}
+
+async function init() {
+  try {
+    const [courseR, teamsR, liveR, rankR, entriesR, geoR] = await Promise.all([
+      fetch("./data/course.json"),
+      fetch("./data/teams.json"),
+      fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
+      fetch("./data/rankings.json"),
+      fetch("./data/entries.json"),
+      fetch("./data/route-geojson.json"),
+    ]);
+    if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
+    state.course = await courseR.json();
+    state.teams = (await teamsR.json()).teams || [];
+    state.teamMap = new Map(state.teams.map((t) => [t.id, t]));
+    state.liveStatus = await liveR.json();
+    state.rankings = await rankR.json();
+    state.entries = await entriesR.json();
+    state.routeGeo = await geoR.json();
+
+    if (state.liveStatus.mode === "live" || state.liveStatus.mode === "finished") {
+      state.viewMode = "live"; state.day = state.liveStatus.day || "outbound"; state.activeLegNum = state.liveStatus.leg || 1;
+    }
+
+    $("hero-runner-slot").innerHTML = renderRunningIconSvg();
+    syncMyTeamUI();
+    updateCountdown();
+    renderNtvBand();
+    renderStrongWindLinks();
+    renderQuizQuestions();
+    renderQuizResult();
+    renderMapSvgBadges();
+    renderLegPillsAndDetail();
+    renderElevationChart(0);
+    renderRankingsTeamChips();
+    renderRankingsChart();
+    renderPastChampions();
+    renderTop10Table();
+    renderTeams();
+    renderMatrix();
+    renderGuide();
+    populateAdmin();
+    bindEvents();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("admin") === "1") $("admin-panel").hidden = false;
+    if (params.get("poster") === "1") { state.posterMode = true; document.body.classList.add("poster-mode"); $("toggle-poster-btn").setAttribute("aria-pressed", "true"); }
+    const h = window.location.hash.replace("#", "");
+    if (["overview", "map", "rankings", "teams", "guide"].includes(h)) switchTab(h, false);
+
+    state.countdownTimer = setInterval(updateCountdown, 1000);
+    state.pollTimer = setInterval(pollLive, 60000);
+  } catch (err) {
+    $("data-error-banner").hidden = false;
+    $("data-error-banner").textContent = `加载数据失败：${err.message}。请通过 HTTP 服务器访问。`;
+  }
+}
+
+init();

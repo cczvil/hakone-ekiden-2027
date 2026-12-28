@@ -1,0 +1,5 @@
+team,leg,runner,grade,pb,is_change,note
+# 说明：12月29日公布名单后复制本模板填写真实出战人选，team 支持中文/日文/简称/ID
+# team,leg,runner,grade,pb,is_change,note
+# 早稻田大学,5,工藤慎作,4年,,0,示例行（井号开头会被自动忽略）
+# 青山学院大学,6,石川浩辉,2年,,1,当日变更示例

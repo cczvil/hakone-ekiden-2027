@@ -1,0 +1,23 @@
+{
+  "name": "2027 箱根驿传中文观赛手册",
+  "short_name": "箱根驿传",
+  "description": "第103回箱根驿传 3D 地形追踪、21校队服名鉴、动态排名走势与北京时间观赛日历。",
+  "start_url": "./#overview",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#D70016",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./assets/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

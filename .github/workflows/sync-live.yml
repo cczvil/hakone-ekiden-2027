@@ -1,0 +1,107 @@
+name: 同步箱根驿传实时赛况
+
+on:
+  # 比赛日自动定时抓取（2027-01-02 与 2027-01-03 的 UTC 23:00–05:30 = 北京时间 07:00–13:30）
+  schedule:
+    - cron: "*/3 23 1,2 1 *"
+    - cron: "*/3 0-5 2,3 1 *"
+
+  # 手机打开 GitHub App 也能一键手动兜底校准
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "执行方式"
+        type: choice
+        options:
+          - auto
+          - manual
+          - set_pre_race
+          - set_finished
+        default: auto
+      day:
+        description: "手动校准：往路(outbound)或复路(inbound)"
+        type: choice
+        options:
+          - outbound
+          - inbound
+        default: outbound
+      leg:
+        description: "手动校准：区间号 (1-10)"
+        type: string
+        default: "2"
+      checkpoint:
+        description: "手动校准：地标名称"
+        type: string
+        default: "权太坂"
+      km:
+        description: "手动校准：累计公里数"
+        type: string
+        default: "35.5"
+      time_cst:
+        description: "手动校准：北京时间 HH:MM"
+        type: string
+        default: "08:42"
+      top:
+        description: "手动校准：前3校名/ID，逗号分隔"
+        type: string
+        default: "waseda,kokugakuin,aoyama"
+      gaps:
+        description: "手动校准：第2、3名差距，逗号分隔"
+        type: string
+        default: "+0:15,+0:38"
+      note:
+        description: "手动校准：一句话战况"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 执行同步或手动校准
+        env:
+          ACTION: ${{ github.event.inputs.action || 'auto' }}
+          DAY: ${{ github.event.inputs.day }}
+          LEG: ${{ github.event.inputs.leg }}
+          CHECKPOINT: ${{ github.event.inputs.checkpoint }}
+          KM: ${{ github.event.inputs.km }}
+          TIME_CST: ${{ github.event.inputs.time_cst }}
+          TOP: ${{ github.event.inputs.top }}
+          GAPS: ${{ github.event.inputs.gaps }}
+          NOTE: ${{ github.event.inputs.note }}
+        run: |
+          if [ "$ACTION" = "manual" ]; then
+            python3 scripts/sync_live.py --manual \
+              --day "$DAY" --leg "$LEG" --checkpoint "$CHECKPOINT" \
+              --km "$KM" --time-cst "$TIME_CST" --top "$TOP" \
+              --gaps "$GAPS" --note "$NOTE"
+          elif [ "$ACTION" = "set_pre_race" ]; then
+            python3 scripts/sync_live.py --set-mode pre_race
+          elif [ "$ACTION" = "set_finished" ]; then
+            python3 scripts/sync_live.py --set-mode finished
+          else
+            python3 scripts/sync_live.py --auto --keep-last
+          fi
+
+      - name: 有变更时提交 live-status.json
+        run: |
+          if git diff --quiet data/live-status.json; then
+            echo "赛况文件无变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "hakone-sync-bot"
+          git config user.email "bot@zwtravel.lol"
+          git add data/live-status.json
+          git commit -m "chore: update hakone live-status.json"
+          git push

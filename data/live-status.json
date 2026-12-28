@@ -1,0 +1,19 @@
+{
+  "edition": 103,
+  "mode": "pre_race",
+  "day": "outbound",
+  "leg": 1,
+  "checkpoint": "大手町起点",
+  "km": 0.0,
+  "paceMinPerKm": 2.9,
+  "timestamp": "2026-12-28T12:15:00+08:00",
+  "timeCst": "07:00",
+  "source": "pre_race_default",
+  "sourceLabel": "赛前默认状态",
+  "topTeams": [
+    { "rank": 1, "teamId": "waseda", "name": "早稻田大学", "gap": "热门夺冠候选" },
+    { "rank": 2, "teamId": "kokugakuin", "name": "国学院大学", "gap": "连续三亚冲冠" },
+    { "rank": 3, "teamId": "aoyama", "name": "青山学院大学", "gap": "冲击二度四连霸" }
+  ],
+  "note": "尚未开赛。往路将于 2027 年 1 月 2 日北京时间 07:00（日本时间 08:00）起跑；现在可拖动下方时间滑块体验领跑轨迹演练。"
+}
