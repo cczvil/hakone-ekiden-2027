@@ -1,5 +1,6 @@
 import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js";
 import { Hakone3DMap } from "./js/map3d.js";
+import { initNewYearTab } from "./js/newyear.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MY_TEAM_KEY = "hakone2027_my_team";
@@ -50,6 +51,7 @@ const state = {
   rankEdition: "102", rankFocusTeamId: null, rankRevealCount: 5, rankReplayTimer: null,
   teamsView: "wall", matrixDay: "outbound", filterGroup: "all", searchQuery: "",
   posterMode: false,
+  newYearInitialized: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -122,7 +124,7 @@ function svgPointForKm(d, km) {
 
 /* ========== 频道切换 ========== */
 function switchTab(tab, updateHash = true) {
-  if (!["overview", "map", "rankings", "teams", "guide"].includes(tab)) tab = "overview";
+  if (!["overview", "map", "rankings", "teams", "guide", "newyear"].includes(tab)) tab = "overview";
   state.activeTab = tab;
   document.querySelectorAll(".tab-panel").forEach((p) => { const a = p.id === `tab-${tab}`; p.hidden = !a; p.classList.toggle("active", a); });
   document.querySelectorAll(".nav-tab, .mb-tab").forEach((b) => { const a = b.dataset.tab === tab; b.classList.toggle("active", a); b.setAttribute("aria-selected", String(a)); });
@@ -136,6 +138,10 @@ function switchTab(tab, updateHash = true) {
     });
   }
   if (tab === "rankings") renderRankingsChart();
+  if (tab === "newyear" && !state.newYearInitialized) {
+    state.newYearInitialized = true;
+    initNewYearTab($("newyear-root"));
+  }
 }
 
 /* ========== 3D / 和风双引擎切换 ========== */
@@ -879,6 +885,10 @@ function renderGuide() {
   $("golden-slots-grid").innerHTML = (wg.goldenSlots || []).map((s) => `<article class="golden-card"><span class="golden-badge">${escapeHtml(s.badge)}</span><div class="golden-time tnum">${escapeHtml(s.timeCst)}</div><div class="golden-day">${escapeHtml(s.dayLabel)} · 北京时间</div><h4>${escapeHtml(s.title)}</h4><p>${escapeHtml(s.reason)}</p></article>`).join("");
   $("online-channels-list").innerHTML = (wg.onlineChannels || []).map((c) => `<div class="guide-item"><div class="guide-item-head"><strong>${escapeHtml(c.name)}</strong><span class="access-pill">${escapeHtml(c.access)}</span></div><p>${escapeHtml(c.desc)}</p></div>`).join("");
   $("onsite-tips-list").innerHTML = (wg.onsiteTips || []).map((t) => `<div class="guide-item"><div class="guide-item-head"><strong>${escapeHtml(t.title)}</strong></div><p>${escapeHtml(t.desc)}</p></div>`).join("");
+  const rulesEl = $("rules-grid");
+  if (rulesEl) {
+    rulesEl.innerHTML = (wg.rules || []).map((r) => `<article class="rule-card"><span class="rule-tag ${String(r.tag).includes("103回") ? "rule-tag-new" : ""}">${escapeHtml(r.tag)}</span><h3>${escapeHtml(r.title)}</h3><p>${escapeHtml(r.desc)}</p></article>`).join("");
+  }
   const routesEl = $("onsite-routes-list");
   if (routesEl) {
     routesEl.innerHTML = (wg.onsiteRoutes || []).map((r) => `<article class="onsite-route-card"><span class="onsite-route-tag">${escapeHtml(r.tag)}</span><h4>${escapeHtml(r.title)}</h4><p>${escapeHtml(r.desc)}</p></article>`).join("");
@@ -1004,8 +1014,7 @@ function bindEvents() {
   $("toggle-poster-btn").addEventListener("click", () => togglePoster());
   $("exit-poster-btn").addEventListener("click", () => togglePoster(false));
 
-  // 站长校准
-  $("open-admin-btn").addEventListener("click", () => { $("admin-panel").hidden = false; $("admin-panel").scrollIntoView({ behavior: "smooth" }); });
+  // 站长校准（仅 ?admin=1 可见）
   $("close-admin-btn").addEventListener("click", () => { $("admin-panel").hidden = true; });
   $("admin-day").addEventListener("change", () => { syncAdminLegs(); updateAdminPreview(); });
   $("admin-leg").addEventListener("change", () => { syncAdminCps(); updateAdminPreview(); });
@@ -1119,7 +1128,7 @@ async function init() {
     if (params.get("admin") === "1") $("admin-panel").hidden = false;
     if (params.get("poster") === "1") { state.posterMode = true; document.body.classList.add("poster-mode"); $("toggle-poster-btn").setAttribute("aria-pressed", "true"); }
     const h = window.location.hash.replace("#", "");
-    if (["overview", "map", "rankings", "teams", "guide"].includes(h)) switchTab(h, false);
+    if (["overview", "map", "rankings", "teams", "guide", "newyear"].includes(h)) switchTab(h, false);
 
     state.countdownTimer = setInterval(updateCountdown, 1000);
     state.pollTimer = setInterval(pollLive, 60000);

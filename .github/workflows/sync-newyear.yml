@@ -1,0 +1,99 @@
+name: 同步新年驿传预演赛况
+
+on:
+  # 手机打开 GitHub App 即可一键手动预演校准或切换状态
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "执行方式"
+        type: choice
+        options:
+          - manual
+          - set_pre_race
+          - set_live
+          - set_finished
+        default: manual
+      leg:
+        description: "手动校准：区间号 (1-7)"
+        type: string
+        default: "1"
+      checkpoint:
+        description: "手动校准：地标名称（如 高崎、伊势崎、太田、桐生）"
+        type: string
+        default: "群马县厅起点"
+      km:
+        description: "手动校准：累计公里数 (0-100)"
+        type: string
+        default: "0.0"
+      time_cst:
+        description: "手动校准：北京时间 HH:MM"
+        type: string
+        default: "08:15"
+      top:
+        description: "手动校准：前3企业队名/ID，逗号分隔（留空默认取前3支）"
+        type: string
+        default: ""
+      gaps:
+        description: "手动校准：第2、3名差距，逗号分隔"
+        type: string
+        default: "+0:12,+0:28"
+      note:
+        description: "手动校准：一句话战况备注"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 执行新年驿传校准或状态切换
+        env:
+          ACTION: ${{ github.event.inputs.action || 'manual' }}
+          LEG: ${{ github.event.inputs.leg }}
+          CHECKPOINT: ${{ github.event.inputs.checkpoint }}
+          KM: ${{ github.event.inputs.km }}
+          TIME_CST: ${{ github.event.inputs.time_cst }}
+          TOP: ${{ github.event.inputs.top }}
+          GAPS: ${{ github.event.inputs.gaps }}
+          NOTE: ${{ github.event.inputs.note }}
+        run: |
+          if [ "$ACTION" = "set_pre_race" ]; then
+            python3 scripts/sync_newyear.py --set-mode pre_race
+          elif [ "$ACTION" = "set_live" ]; then
+            python3 scripts/sync_newyear.py --set-mode live
+          elif [ "$ACTION" = "set_finished" ]; then
+            python3 scripts/sync_newyear.py --set-mode finished
+          else
+            python3 scripts/sync_newyear.py --manual \
+              --mode live \
+              --leg "$LEG" \
+              --checkpoint "$CHECKPOINT" \
+              --km "$KM" \
+              --time-cst "$TIME_CST" \
+              --top "$TOP" \
+              --gaps "$GAPS" \
+              --note "$NOTE"
+          fi
+
+      - name: 有变更时提交数据文件
+        run: |
+          if git diff --quiet data/newyear-live.json; then
+            echo "新年驿传赛况文件无变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "hakone-sync-bot"
+          git config user.email "bot@zwtravel.lol"
+          git add data/newyear-live.json
+          git commit -m "chore: update newyear ekiden live data"
+          git push

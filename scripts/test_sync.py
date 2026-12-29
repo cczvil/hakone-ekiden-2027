@@ -1,12 +1,15 @@
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
+from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sync_live  # noqa: E402
 import import_entries  # noqa: E402
+import sync_newyear  # noqa: E402
 
 
 class TestSyncLive(unittest.TestCase):
@@ -246,6 +249,18 @@ class TestSyncLive(unittest.TestCase):
         routes = self.course["watchGuide"].get("onsiteRoutes", [])
         self.assertGreaterEqual(len(routes), 4)
 
+        kaze5 = next(x for x in self.course["strongWindLinks"] if x["id"] == "kaze-5")
+        self.assertIn("神童", kaze5["anime"])
+        self.assertNotIn("灰二", kaze5["anime"])
+        kaze10 = next(x for x in self.course["strongWindLinks"] if x["id"] == "kaze-10")
+        self.assertIn("灰二", kaze10["anime"])
+
+        rules = self.course["watchGuide"].get("rules", [])
+        self.assertGreaterEqual(len(rules), 5)
+        rules_text = json.dumps(rules, ensure_ascii=False)
+        self.assertIn("能量胶", rules_text)
+        self.assertIn("05:45", rules_text)
+
     def test_record_top5_weather_and_channels(self) -> None:
         for leg in self.course["legs"]:
             top5 = leg.get("recordTop5", [])
@@ -263,6 +278,154 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn("B站", channels_text)
         self.assertIn("抖音", channels_text)
         self.assertIn("企鹅体育", channels_text)
+
+    def test_newyear_course_and_live_integrity(self) -> None:
+        course = sync_newyear.load_json(sync_newyear.COURSE_PATH)
+        legs = course.get("legs", [])
+        self.assertEqual(len(legs), 7)
+        dist_sum = sum(Decimal(str(l["distanceKm"])) for l in legs)
+        self.assertEqual(dist_sum, Decimal("100.0"))
+        self.assertEqual(Decimal(str(course["totalDistanceKm"])), Decimal("100.0"))
+
+        prev_end = Decimal("0.0")
+        for idx, leg in enumerate(legs, start=1):
+            self.assertEqual(leg["leg"], idx)
+            start_km = Decimal(str(leg["startKm"]))
+            end_km = Decimal(str(leg["endKm"]))
+            dist_km = Decimal(str(leg["distanceKm"]))
+            self.assertEqual(start_km, prev_end, f"第{idx}区 startKm 未与上一区 endKm 衔接")
+            self.assertEqual(end_km - start_km, dist_km, f"第{idx}区里程差不匹配")
+            prev_end = end_km
+        self.assertEqual(prev_end, Decimal("100.0"))
+
+        featured = course.get("featuredTeams", [])
+        alumni = course.get("hakoneAlumni", [])
+        self.assertGreaterEqual(len(featured), 6)
+        self.assertGreaterEqual(len(alumni), 8)
+
+        live = sync_newyear.load_json(sync_newyear.LIVE_PATH)
+        self.assertIn(live.get("mode"), {"pre_race", "live", "finished"})
+        team_ids = {t["id"] for t in featured}
+        top_teams = live.get("topTeams", [])
+        self.assertGreaterEqual(len(top_teams), 1)
+        for item in top_teams:
+            self.assertIn(item.get("teamId"), team_ids)
+
+    def test_sync_newyear_cli_and_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = Path(tmp) / "newyear-live.json"
+            code = sync_newyear.main([
+                "--manual",
+                "--leg", "2",
+                "--checkpoint", "高崎市役所",
+                "--km", "21.5",
+                "--time-cst", "09:16",
+                "--top", "toyota,honda,gmo",
+                "--gaps", "+0:12,+0:28",
+                "--note", "丰田与 Honda 在 2 区交替领跑",
+                "--output", str(out_path),
+            ])
+            self.assertEqual(code, 0)
+            saved = json.loads(out_path.read_text(encoding="utf-8"))
+            self.assertEqual(saved["mode"], "live")
+            self.assertEqual(saved["leg"], 2)
+            self.assertEqual(saved["km"], 21.5)
+            self.assertEqual(saved["timeCst"], "09:16")
+            self.assertEqual([t["teamId"] for t in saved["topTeams"]], ["toyota", "honda", "gmo"])
+            self.assertEqual([t["gap"] for t in saved["topTeams"]], ["领跑", "+0:12", "+0:28"])
+
+            # 验证 --set-mode 正常更新 mode
+            for target_mode in ("finished", "pre_race", "live"):
+                code_mode = sync_newyear.main([
+                    "--set-mode", target_mode,
+                    "--output", str(out_path),
+                ])
+                self.assertEqual(code_mode, 0)
+                updated = json.loads(out_path.read_text(encoding="utf-8"))
+                self.assertEqual(updated["mode"], target_mode)
+
+            # 非法参数校验均应返回 exit 2
+            self.assertEqual(
+                sync_newyear.main(["--manual", "--leg", "8", "--km", "10", "--output", str(out_path)]),
+                2,
+            )
+            self.assertEqual(
+                sync_newyear.main(["--manual", "--leg", "7", "--km", "101", "--output", str(out_path)]),
+                2,
+            )
+            self.assertEqual(
+                sync_newyear.main(["--manual", "--leg", "1", "--km", "5", "--time-cst", "25:00", "--output", str(out_path)]),
+                2,
+            )
+
+    def test_svg_map_required_ids(self) -> None:
+        html = (sync_live.ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="hakone-map-svg"', html)
+
+        required_ids = [
+            "leg-path-1", "leg-path-2", "leg-path-3", "leg-path-4", "leg-path-5",
+            "map-leg-badges", "map-runners-layer",
+            "runner-dot-1", "runner-dot-2", "runner-dot-3", "runner-pulse-1",
+            "runner-callout", "runner-callout-text",
+            "map-day-title", "map-day-sub",
+            "label-otemachi-sub", "label-ashinoko-sub",
+        ]
+        for req_id in required_ids:
+            self.assertIn(f'id="{req_id}"', html, f"index.html 缺少 id={req_id}")
+
+        required_nodes = ["otemachi", "tsurumi", "totsuka", "hiratsuka", "odawara", "peak", "ashinoko"]
+        for node_key in required_nodes:
+            self.assertIn(f'data-node-key="{node_key}"', html, f"index.html 缺少 data-node-key={node_key}")
+
+        self.assertNotIn("birdseye-map.js", html)
+        self.assertNotIn('id="birdseye-credit"', html)
+
+    def test_viewer_copy_and_hidden_admin(self) -> None:
+        html = (sync_live.ROOT / "index.html").read_text(encoding="utf-8")
+        ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
+        ny_course = (sync_live.DATA_DIR / "newyear-course.json").read_text(encoding="utf-8")
+        ny_live = (sync_live.DATA_DIR / "newyear-live.json").read_text(encoding="utf-8")
+
+        self.assertNotIn('id="open-admin-btn"', html)
+        for label, content in [
+            ("index.html", html),
+            ("js/newyear.js", ny_js),
+            ("data/newyear-course.json", ny_course),
+            ("data/newyear-live.json", ny_live),
+        ]:
+            self.assertNotIn("元旦预演", content, f"{label} 不应包含内部文案「元旦预演」")
+            self.assertNotIn("实战预演", content, f"{label} 不应包含内部文案「实战预演」")
+        self.assertIn('data-ny-calib-details ${isAdmin ? "" : "hidden"}', ny_js)
+
+    def test_newyear_route_geojson_integrity(self) -> None:
+        geo = sync_live.load_json(sync_live.DATA_DIR / "newyear-route-geojson.json")
+        self.assertEqual(geo["type"], "FeatureCollection")
+        features = geo.get("features", [])
+        self.assertEqual([f["properties"]["leg"] for f in features], [1, 2, 3, 4, 5, 6, 7])
+        landmarks = geo.get("landmarks", [])
+        self.assertEqual(len(landmarks), 7)
+        for lm in landmarks:
+            lon, lat = lm["coords"]
+            self.assertTrue(138.7 <= lon <= 139.5, f"经度越界: {lm}")
+            self.assertTrue(36.1 <= lat <= 36.6, f"纬度越界: {lm}")
+        self.assertIn("overview", geo.get("cameras", {}))
+        self.assertIn("follow", geo.get("cameras", {}))
+
+    def test_newyear_alumni_portraits_and_colors(self) -> None:
+        course = sync_newyear.load_json(sync_newyear.COURSE_PATH)
+        featured_ids = {t["id"] for t in course.get("featuredTeams", [])}
+        extra_ids = set(course.get("extraCorpColors", {}).keys())
+        for t in course.get("featuredTeams", []):
+            self.assertTrue(t.get("colorDark"), f"{t['id']} 缺少 colorDark")
+            self.assertTrue(t.get("rankBadge"), f"{t['id']} 缺少 rankBadge")
+        for a in course.get("hakoneAlumni", []):
+            self.assertIn(a["corpId"], featured_ids | extra_ids, f"缺少企业色映射: {a['runner']} ({a['corpId']})")
+            self.assertTrue(a.get("almaColor"), f"{a['runner']} 缺少 almaColor")
+            photo = a.get("photo", "")
+            if photo:
+                photo_path = sync_live.ROOT / photo.lstrip("./")
+                self.assertTrue(photo_path.is_file(), f"头像文件不存在: {photo_path}")
+                self.assertGreater(photo_path.stat().st_size, 5000, f"头像文件异常过小: {photo_path}")
 
 
 if __name__ == "__main__":

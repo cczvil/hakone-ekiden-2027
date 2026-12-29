@@ -128,15 +128,16 @@ body.poster-mode .only-poster { display: flex !important; }
 .nav-tab {
   border: none;
   background: transparent;
-  padding: 0 15px;
+  padding: 0 12px;
   height: 100%;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--ink);
   cursor: pointer;
   position: relative;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: color 0.15s ease;
 }
 .nav-tab:hover { color: var(--red); }
@@ -144,12 +145,28 @@ body.poster-mode .only-poster { display: flex !important; }
 .nav-tab.active::after {
   content: "";
   position: absolute;
-  left: 14px;
-  right: 14px;
+  left: 11px;
+  right: 11px;
   bottom: 0;
   height: 3px;
   background: var(--red);
 }
+.nav-tab-ny {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--pine);
+}
+.nav-tab-ny::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  flex-shrink: 0;
+}
+.nav-tab-ny.active { color: var(--red); }
+.nav-tab-ny.active::before { background: var(--red); }
 
 .pill-utils {
   display: flex;
@@ -415,6 +432,53 @@ body.poster-mode .only-poster { display: flex !important; }
 }
 .ntv-arrow.left { left: -6px; }
 .ntv-arrow.right { right: -6px; }
+
+/* ========== 2027 新年驿传轻量入口条 ========== */
+.ny-entry-strip {
+  width: 100%;
+  margin: 0 0 28px;
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid #D9CEB2;
+  border-left: 4px solid var(--gold);
+  background: linear-gradient(90deg, #FAF7EF 0%, #F4F7F6 100%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ny-entry-strip:hover {
+  transform: translateY(-1px);
+  border-color: var(--pine);
+  box-shadow: var(--shadow-sm);
+}
+.ny-entry-badge {
+  flex-shrink: 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--pine);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.ny-entry-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+.ny-entry-arrow {
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pine);
+}
 
 /* ========== 官方风 Topics 列表（对标 hakone-ekiden.jp） ========== */
 .official-topics {
@@ -890,6 +954,14 @@ body.poster-mode .only-poster { display: flex !important; }
 .glossary-card h3 { margin: 0 0 4px; font-size: 15px; color: var(--red); }
 .glossary-card p { margin: 0; font-size: 13px; color: var(--ink-muted); }
 
+/* 赛事核心规则与第 103 回新规 */
+.rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rule-card { background: #FFF; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.rule-tag { align-self: flex-start; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--surface); color: var(--ink-muted); }
+.rule-tag-new { background: var(--red); color: #FFF; }
+.rule-card h3 { margin: 0; font-size: 15px; color: var(--ink); }
+.rule-card p { margin: 0; font-size: 13px; color: var(--ink-muted); line-height: 1.55; }
+
 /* 赴日进阶电车追赛折叠块 */
 .onsite-routes-details {
   background: var(--surface); border: 1px solid var(--border-strong);
@@ -958,6 +1030,8 @@ body.poster-mode .only-poster { display: flex !important; }
   .companion-sidebar { position: static; }
   .official-topics { grid-template-columns: 1fr; gap: 20px; }
   .kaze-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav-tab { padding: 0 9px; font-size: 13px; }
+  .header-cta-red { padding: 0 12px; gap: 6px; }
 }
 @media (max-width: 900px) {
   .uniform-grid, .golden-grid, .weather-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -974,15 +1048,16 @@ body.poster-mode .only-poster { display: flex !important; }
   .hero-visual { min-height: 490px; }
   .cd-num { min-width: 54px; height: 58px; font-size: 28px; }
   .mobile-bottom-nav {
-    display: grid; grid-template-columns: repeat(5, 1fr);
+    display: grid; grid-template-columns: repeat(6, 1fr);
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
     background: var(--charcoal); border-top: 2px solid var(--red);
     padding: 4px 0 calc(4px + env(safe-area-inset-bottom));
   }
   .mb-tab {
     border: none; background: transparent; color: #9CA3AF;
-    font-family: inherit; font-size: 11px; font-weight: 700;
-    display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px; cursor: pointer;
+    font-family: inherit; font-size: 10.5px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 1px; cursor: pointer;
+    white-space: nowrap;
   }
   .mb-icon { font-size: 15px; }
   .mb-tab.active { color: #FFF; }
@@ -992,7 +1067,7 @@ body.poster-mode .only-poster { display: flex !important; }
 }
 @media (max-width: 600px) {
   .page-wrap { padding: 24px 12px 44px; }
-  .uniform-grid, .golden-grid, .weather-grid, .kaze-grid, .glossary-grid, .quiz-options, .admin-form, .onsite-routes-list { grid-template-columns: 1fr; }
+  .uniform-grid, .golden-grid, .weather-grid, .kaze-grid, .glossary-grid, .rules-grid, .quiz-options, .admin-form, .onsite-routes-list { grid-template-columns: 1fr; }
   .hakone-map-3d { height: 340px; }
   .search-input { width: 100%; min-width: 0; }
   .ntv-tasuki-card { flex: 0 0 74px; height: 196px; }
@@ -1007,6 +1082,7 @@ body.poster-mode .only-poster { display: flex !important; }
   .medal-row { gap: 6px; }
   .champ-sub-pair .sub-item { gap: 5px; font-size: 12px; align-items: flex-start; }
   .champ-sub-pair .sub-item small { display: block; }
+  .ny-entry-strip { padding: 10px 12px; gap: 8px; font-size: 12.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

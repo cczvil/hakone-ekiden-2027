@@ -1,0 +1,2565 @@
+/**
+ * 「2027 新年驿传（第71回全日本实业团对抗驿传）」独立前端组件。
+ * 视觉语言对标箱根驿传主站：全幅大片 Hero、深炭黑企业队横廊、宽松留白看点区、
+ * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
+ */
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const STYLE_ID = "ny-styles";
+const POLL_INTERVAL_MS = 60_000;
+const COURSE_URL = "./data/newyear-course.json";
+const LIVE_URL = "./data/newyear-live.json";
+const GEO_URL = "./data/newyear-route-geojson.json";
+
+const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
+const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
+const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+const TERRARIUM_DEM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+
+const MODE_LABELS = {
+  pre_race: "赛前待机",
+  live: "比赛中",
+  finished: "已完赛",
+};
+
+const ALUMNI_FILTERS = [
+  { key: "all", label: "全部明星" },
+  { key: "2026", label: "2026 届应届首秀" },
+  { key: "aoyama", label: "青山学院系" },
+  { key: "komazawa", label: "驹泽系" },
+  { key: "others", label: "早大 · 国学院 · 中央" },
+];
+
+const TOPIC_ITEMS = [
+  {
+    badge: "Pickup",
+    meta: "GMO 互联网集团 · 卫冕冠军",
+    title: "「新山神」黑田朝日迎来元旦实业团首秀",
+    desc: "2026 年破大会纪录（4:44:00）首冠后，GMO 迎回箱根 5 区新纪录保持者黑田朝日，搭档太田苍生直指二连霸。",
+    teamId: "gmo",
+  },
+  {
+    badge: "Pickup",
+    meta: "第 71 回赛制革新",
+    title: "6 区缩至 9.3 km、7 区延至 17.7 km，外籍区间二选一",
+    desc: "第 6 中继所迁至やまひろ群马工厂，国际区间首次改为「4 区或 6 区」自由押注，排兵布阵悬念大增。",
+    leg: 6,
+  },
+  {
+    badge: "",
+    meta: "新设前 10 种子权",
+    title: "终盘 17.7 km 群马县厅决战，前 10 名锁定下届席位",
+    desc: "今年起首度设立种子权，前 10 名直通明年正赛；丰田豪华战舰、旭化成、Logisteed 与 JR 东日本全面混战。",
+    teamId: "toyota",
+  },
+];
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function svgEl(tag, attrs = {}, text = null) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text !== null) node.textContent = text;
+  return node;
+}
+
+function fmtCstFromStart(startTimeCst, addMinutes) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(startTimeCst || "08:15"));
+  const baseMin = m ? Number(m[1]) * 60 + Number(m[2]) : 8 * 60 + 15;
+  const total = baseMin + Math.round(addMinutes);
+  return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function isValidTimeCst(str) {
+  const m = /^(\d{2}):(\d{2})$/.exec(String(str || "").trim());
+  if (!m) return false;
+  const hh = Number(m[1]);
+  const mm = Number(m[2]);
+  return hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59;
+}
+
+function isContainerVisible(el) {
+  if (!el || !el.isConnected) return false;
+  if (document.visibilityState !== "visible") return false;
+  if (el.hidden || el.closest("[hidden]")) return false;
+  return el.offsetParent !== null || el.getClientRects().length > 0;
+}
+
+function haversineKm(a, b) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(b[1] - a[1]);
+  const dLon = toRad(b[0] - a[0]);
+  const s =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a[1])) * Math.cos(toRad(b[1])) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+}
+
+function sampleLineByRatio(coords, ratio) {
+  const clamped = Math.max(0, Math.min(1, ratio));
+  if (!coords?.length) return [139.0604, 36.3907];
+  if (clamped <= 0) return coords[0];
+  if (clamped >= 1) return coords[coords.length - 1];
+  const cum = [0];
+  let total = 0;
+  for (let i = 1; i < coords.length; i++) {
+    total += haversineKm(coords[i - 1], coords[i]);
+    cum.push(total);
+  }
+  const target = clamped * total;
+  for (let i = 1; i < cum.length; i++) {
+    if (target <= cum[i]) {
+      const seg = Math.max(1e-6, cum[i] - cum[i - 1]);
+      const t = (target - cum[i - 1]) / seg;
+      return [
+        coords[i - 1][0] + (coords[i][0] - coords[i - 1][0]) * t,
+        coords[i - 1][1] + (coords[i][1] - coords[i - 1][1]) * t,
+      ];
+    }
+  }
+  return coords[coords.length - 1];
+}
+
+function loadStylesheet(href) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`link[href="${href}"]`)) {
+      resolve();
+      return;
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.onload = resolve;
+    link.onerror = () => reject(new Error("MapLibre CSS 加载失败"));
+    document.head.appendChild(link);
+  });
+}
+
+function loadScript(src, timeoutMs = 6000) {
+  return new Promise((resolve, reject) => {
+    if (window.maplibregl) {
+      resolve(window.maplibregl);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    const timer = setTimeout(() => {
+      script.remove();
+      reject(new Error("MapLibre JS 加载超时"));
+    }, timeoutMs);
+    script.onload = () => {
+      clearTimeout(timer);
+      if (window.maplibregl) resolve(window.maplibregl);
+      else reject(new Error("MapLibre 未就绪"));
+    };
+    script.onerror = () => {
+      clearTimeout(timer);
+      reject(new Error("MapLibre JS 加载失败"));
+    };
+    document.head.appendChild(script);
+  });
+}
+
+function injectStyles() {
+  if (document.getElementById(STYLE_ID)) return;
+  const style = document.createElement("style");
+  style.id = STYLE_ID;
+  style.textContent = `
+.ny-shell { color: var(--ink, #1A1D21); }
+.ny-shell [hidden] { display: none !important; }
+
+/* ========== 1. 全幅大片 Hero（对标箱根首页） ========== */
+.ny-hero-visual {
+  position: relative;
+  min-height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #1A1D21;
+}
+.ny-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  transform: scale(1.01);
+}
+.ny-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 20, 26, 0.42) 0%, rgba(16, 20, 26, 0.62) 55%, rgba(16, 20, 26, 0.84) 100%);
+}
+.ny-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  width: 100%;
+  padding: 96px 24px 64px;
+  text-align: center;
+  color: #FFFFFF;
+}
+.ny-hero-kicker {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+  margin-bottom: 10px;
+}
+.ny-hero-kicker strong {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(28px, 3.8vw, 40px);
+  color: #FFFFFF;
+  line-height: 1;
+}
+.ny-hero-title {
+  margin: 0 0 28px;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(26px, 4.4vw, 46px);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.36);
+}
+.ny-cd-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--gold-light, #DFC278);
+  margin-bottom: 12px;
+}
+.ny-cd-boxes {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ny-cd-box {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.ny-cd-num {
+  min-width: 66px;
+  height: 68px;
+  border-radius: 10px;
+  background: rgba(18, 22, 27, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 34px;
+  font-weight: 800;
+  color: #FFFFFF;
+  font-variant-numeric: tabular-nums;
+}
+.ny-cd-unit {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+}
+.ny-hero-sub {
+  margin: 0 auto 28px;
+  max-width: 680px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.88);
+}
+.ny-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+.ny-cta-outline {
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 12px 24px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: all 0.18s ease;
+}
+.ny-cta-outline:hover { background: rgba(255, 255, 255, 0.2); border-color: #FFFFFF; }
+.ny-cta-red {
+  border: none;
+  background: var(--red, #D70016);
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 12px 28px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(215, 0, 22, 0.35);
+  transition: all 0.18s ease;
+}
+.ny-cta-red:hover { background: var(--red-dark, #B00012); transform: translateY(-1px); }
+
+/* ========== 2. 10 强实业团竖排彩色绶带横廊（对标箱根 .ntv-teams-band） ========== */
+.ny-teams-band {
+  background: var(--charcoal-2, #25282C);
+  color: #FFFFFF;
+  padding: 32px 0 36px;
+  border-top: 3px solid var(--gold, #C59B43);
+  border-bottom: 3px solid var(--gold-light, #DFC278);
+  overflow: hidden;
+}
+.ny-band-inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+}
+.ny-band-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  position: relative;
+}
+.ny-band-head h2 {
+  margin: 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+}
+.ny-band-head p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+}
+.ny-band-watermark {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(32px, 4.4vw, 52px);
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.06);
+  line-height: 0.85;
+  letter-spacing: 0.06em;
+  user-select: none;
+}
+.ny-tasuki-track {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 10px 4px 6px;
+  scrollbar-width: none;
+}
+.ny-tasuki-track::-webkit-scrollbar { display: none; }
+.ny-tasuki-col {
+  flex: 0 0 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.ny-tasuki-ribbon {
+  position: relative;
+  width: 96px;
+  height: 212px;
+  background: linear-gradient(180deg, var(--corp-color, #0066CC) 0%, var(--corp-dark, #003B7A) 100%);
+  border: 6px solid var(--tasuki-border, #FFFFFF);
+  border-radius: 10px;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 8px 4px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.ny-tasuki-ribbon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 32%, rgba(0, 0, 0, 0.10) 100%);
+  pointer-events: none;
+}
+.ny-tasuki-ribbon:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.48);
+}
+.ny-tasuki-ribbon.active {
+  outline: 3px solid #FACC15;
+  outline-offset: 3px;
+  transform: translateY(-6px);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
+}
+.ny-tasuki-vtext {
+  position: relative;
+  z-index: 1;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  color: #FFFFFF;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.ny-tasuki-vtext.is-long { font-size: 16px; letter-spacing: 0.10em; }
+.ny-tasuki-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  line-height: 1.25;
+}
+.ny-tasuki-sname {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+.ny-tasuki-stag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold-light, #DFC278);
+  white-space: nowrap;
+}
+.ny-corp-spotlight {
+  margin-top: 20px;
+  background: linear-gradient(120deg, var(--corp-color, #0066CC) 0%, var(--corp-dark, #161A20) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 14px;
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+}
+.ny-spot-main h3 { margin: 0 0 4px; font-size: 18px; color: #FFFFFF; }
+.ny-spot-main small { color: rgba(255, 255, 255, 0.75); font-size: 12px; margin-left: 8px; }
+.ny-spot-main p { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, 0.92); line-height: 1.55; }
+.ny-spot-actions { display: flex; gap: 8px; }
+.ny-spot-btn {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(0, 0, 0, 0.2);
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 7px 15px;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.ny-spot-btn.primary { background: #FFFFFF; color: var(--corp-dark, #1E2022); border-color: #FFFFFF; }
+.ny-spot-btn:hover { opacity: 0.92; }
+
+/* ========== 3. 宽松留白正文容器 ========== */
+.ny-page-wrap {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 52px 24px 68px;
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+.ny-sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  margin-bottom: 24px;
+}
+.ny-dot-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted, #525B66);
+  margin-bottom: 8px;
+}
+.ny-dot-label .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red, #D70016);
+}
+.ny-dot-label.light { color: rgba(255, 255, 255, 0.9); }
+.ny-h2 {
+  margin: 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--ink, #1A1D21);
+}
+.ny-sec-note { font-size: 13px; color: var(--ink-soft, #7E8792); }
+
+/* A. 三大看点（复刻官方 Topics 双栏） */
+.ny-topics {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+.ny-topics-left p {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-muted, #525B66);
+}
+.ny-topics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ny-pickup-row {
+  position: relative;
+  background: var(--surface, #F7F8FA);
+  border: 1px solid var(--border, #E5E7EB);
+  border-radius: 14px;
+  padding: 20px 54px 20px 22px;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.ny-pickup-row.is-pickup { background: #FDF3F4; border-color: #F4C7CC; }
+.ny-pickup-row:hover { transform: translateX(3px); border-color: var(--red, #D70016); }
+.ny-pickup-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--ink-muted, #525B66);
+  font-weight: 700;
+}
+.ny-pickup-badge {
+  background: var(--red, #D70016);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+.ny-pickup-row h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink, #1A1D21);
+}
+.ny-pickup-row p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-muted, #525B66);
+}
+.ny-row-arrow {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: var(--red, #D70016);
+  font-weight: 700;
+}
+
+/* B. 群马双引擎地图工作台（对标箱根 map-workbench） */
+.ny-seg-control {
+  display: inline-flex;
+  background: var(--surface, #F7F8FA);
+  border: 1px solid var(--border-strong, #CBD5E1);
+  border-radius: 999px;
+  padding: 3px;
+}
+.ny-seg-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-muted, #525B66);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.ny-seg-btn.active { background: var(--charcoal, #1E2022); color: #FFFFFF; }
+
+.ny-ticker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  background: var(--charcoal, #1E2022);
+  color: #FFFFFF;
+  border-radius: 14px;
+  padding: 12px 18px;
+  margin-bottom: 18px;
+}
+.ny-ticker-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.ny-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #FF4D5E;
+  box-shadow: 0 0 0 0 rgba(255, 77, 94, 0.65);
+  animation: nyDotPulse 1.8s infinite;
+}
+@keyframes nyDotPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 77, 94, 0.65); }
+  70% { box-shadow: 0 0 0 8px rgba(255, 77, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 77, 94, 0); }
+}
+.ny-ticker-mode {
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--red, #D70016);
+  color: #FFFFFF;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+.ny-ticker-mode.is-preview { background: var(--gold, #C59B43); color: #1A1D21; }
+.ny-ticker-pill {
+  font-size: 11.5px;
+  color: #E2E8F0;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.ny-ticker-top3 { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.ny-top3-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ny-top3-rank {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #FFFFFF;
+}
+.ny-top3-gap { font-size: 11px; color: #CBD5E1; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.ny-map-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.ny-map-frame {
+  background: var(--white, #FFFFFF);
+  border: 1px solid var(--border, #E5E7EB);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm, 0 2px 10px rgba(26, 29, 33, 0.06));
+}
+.ny-cam-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--surface, #F7F8FA);
+  border-bottom: 1px solid var(--border, #E5E7EB);
+}
+.ny-cam-label { font-size: 11.5px; font-weight: 800; color: var(--ink-muted, #525B66); margin-right: 4px; }
+.ny-cam-btn {
+  border: 1px solid var(--border-strong, #CBD5E1);
+  background: #FFFFFF;
+  color: var(--ink-muted, #525B66);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.ny-cam-btn.active { background: var(--red, #D70016); border-color: var(--red, #D70016); color: #FFFFFF; }
+.ny-3d-status { margin-left: auto; font-size: 11.5px; color: var(--pine, #0F5C55); font-weight: 600; }
+
+.ny-map-3d { width: 100%; height: 440px; background: #DCE7EE; }
+.ny-svg-wrap { width: 100%; background: #FAF8F3; }
+.ny-map-svg { display: block; width: 100%; height: auto; }
+.ny-leg-path {
+  fill: none;
+  stroke: var(--pine, #0F5C55);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.78;
+  cursor: pointer;
+  transition: stroke 0.18s ease, stroke-width 0.18s ease, opacity 0.18s ease;
+}
+.ny-leg-path:hover { opacity: 1; stroke-width: 7; }
+.ny-leg-path.is-active { stroke: var(--red, #D70016); stroke-width: 8; opacity: 1; }
+.ny-leg-badge { cursor: pointer; }
+.ny-runner-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nyRingPulse 2.1s ease-out infinite;
+}
+@keyframes nyRingPulse {
+  0% { transform: scale(0.75); opacity: 0.5; }
+  80% { transform: scale(1.85); opacity: 0; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+
+.ny-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 16px;
+  background: #FEF3C7;
+  border-bottom: 1px solid #F59E0B;
+  color: #92400E;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.ny-controls {
+  padding: 14px 18px 16px;
+  background: var(--surface, #F7F8FA);
+  border-top: 1px solid var(--border, #E5E7EB);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ny-controls-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ny-btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.ny-chip-btn {
+  border: 1px solid var(--border-strong, #CBD5E1);
+  background: #FFFFFF;
+  color: var(--ink-muted, #525B66);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.ny-chip-btn:hover { border-color: var(--red, #D70016); color: var(--red, #D70016); }
+.ny-chip-btn.active { background: var(--charcoal, #1E2022); border-color: var(--charcoal, #1E2022); color: #FFFFFF; }
+.ny-chip-btn.is-red { background: var(--red, #D70016); border-color: var(--red, #D70016); color: #FFFFFF; }
+.ny-chip-btn.is-red:hover { background: var(--red-dark, #B00012); color: #FFFFFF; }
+.ny-sim-clock {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--red, #D70016);
+  font-variant-numeric: tabular-nums;
+}
+.ny-slider-row { display: flex; align-items: center; gap: 10px; }
+.ny-slider-row input[type="range"] { flex: 1; accent-color: var(--red, #D70016); cursor: pointer; }
+.ny-slider-bound { font-size: 11.5px; color: var(--ink-muted, #525B66); white-space: nowrap; }
+.ny-map-footnote { margin: 0; font-size: 12px; color: var(--ink-soft, #7E8792); line-height: 1.5; }
+
+/* 右侧伴看侧栏 */
+.ny-sidebar { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 88px; }
+.ny-leg-pills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.ny-leg-pill {
+  border: 1px solid var(--border-strong, #CBD5E1);
+  background: #FFFFFF;
+  border-radius: 10px;
+  padding: 7px 4px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+.ny-leg-pill strong { display: block; font-size: 12.5px; color: var(--ink, #1A1D21); }
+.ny-leg-pill span { font-size: 10.5px; color: var(--ink-soft, #7E8792); font-variant-numeric: tabular-nums; }
+.ny-leg-pill.active { background: var(--red, #D70016); border-color: var(--red, #D70016); }
+.ny-leg-pill.active strong, .ny-leg-pill.active span { color: #FFFFFF; }
+
+.ny-leg-detail-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border, #E5E7EB);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow-sm, 0 2px 10px rgba(26, 29, 33, 0.05));
+}
+.ny-ld-kicker { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ny-ld-num {
+  background: var(--charcoal, #1E2022);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+.ny-ld-nick {
+  background: var(--red-soft, #FCEAED);
+  color: var(--red, #D70016);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.ny-ld-route {
+  margin: 0;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink, #1A1D21);
+  line-height: 1.3;
+}
+.ny-ld-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ny-stat-box {
+  background: var(--surface, #F7F8FA);
+  border: 1px solid var(--border, #E5E7EB);
+  border-radius: 10px;
+  padding: 9px 10px;
+}
+.ny-stat-box span { display: block; font-size: 10.5px; color: var(--ink-soft, #7E8792); }
+.ny-stat-box strong { display: block; font-size: 13px; color: var(--ink, #1A1D21); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.ny-ld-summary { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--ink-muted, #525B66); }
+.ny-lm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.ny-lm-item {
+  display: grid;
+  grid-template-columns: 46px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: var(--surface, #F7F8FA);
+  font-size: 12.5px;
+}
+.ny-lm-time { font-weight: 800; color: var(--red, #D70016); font-variant-numeric: tabular-nums; }
+.ny-lm-name { color: var(--ink, #1A1D21); font-weight: 600; }
+.ny-lm-km { color: var(--ink-soft, #7E8792); font-variant-numeric: tabular-nums; font-size: 11.5px; }
+
+/* C. 箱根毕业明星横幅 + 优雅画廊 */
+.ny-alumni-banner {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  min-height: 265px;
+  display: flex;
+  align-items: flex-end;
+  background: #1E2022;
+  margin-bottom: 24px;
+}
+.ny-alumni-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+}
+.ny-alumni-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(20, 22, 26, 0.9) 0%, rgba(20, 22, 26, 0.65) 52%, rgba(20, 22, 26, 0.15) 100%);
+}
+.ny-alumni-banner-copy {
+  position: relative;
+  z-index: 2;
+  padding: 32px 34px;
+  max-width: 620px;
+  color: #FFFFFF;
+}
+.ny-alumni-banner-copy h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  color: #FFFFFF;
+}
+.ny-alumni-banner-copy p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.ny-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 22px;
+}
+.ny-filter-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ny-search-input {
+  min-width: 240px;
+  border: 1px solid var(--border-strong, #CBD5E1);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-family: inherit;
+  background: #FFFFFF;
+  color: var(--ink, #1A1D21);
+}
+.ny-alumni-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.ny-alumni-card {
+  background: linear-gradient(180deg, var(--ny-corp-tint, rgba(15, 92, 85, 0.08)) 0%, #FFFFFF 92px);
+  border: 1px solid var(--border, #E5E7EB);
+  border-top: 4px solid var(--ny-team-color, #0066CC);
+  border-radius: 16px;
+  padding: 18px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 3px 12px rgba(26, 29, 33, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.ny-alumni-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(26, 29, 33, 0.10);
+  border-color: var(--ny-team-color, #0066CC);
+}
+.ny-alumni-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ny-avatar-wrap {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  border-radius: 16px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2.5px solid var(--ny-team-color, #0066CC);
+  background: linear-gradient(135deg, var(--ny-team-color, #0066CC) 0%, var(--ny-team-dark, #1E2022) 100%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+}
+.ny-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  display: block;
+}
+.ny-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 24px;
+  font-weight: 900;
+}
+.ny-alumni-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ny-alumni-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ny-runner-name {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink, #1A1D21);
+  line-height: 1.15;
+}
+.ny-grad-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #92400E;
+  white-space: nowrap;
+}
+.ny-grad-badge.is-rookie { background: var(--red-soft, #FCEAED); color: var(--red, #D70016); }
+.ny-alumni-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ny-meta-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #F4F5F7;
+  color: var(--ink-muted, #525B66);
+  border: 1px solid #E5E7EB;
+}
+.ny-meta-tag.is-corp {
+  background: var(--ny-team-color, #0066CC);
+  color: #FFFFFF;
+  border-color: transparent;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+.ny-alma-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--alma-color, #00995D);
+  flex-shrink: 0;
+}
+.ny-alumni-note {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-muted, #525B66);
+}
+.ny-alumni-status {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border, #E5E7EB);
+  font-size: 11.5px;
+  color: var(--ny-team-color, #0F5C55);
+  font-weight: 700;
+}
+
+.ny-empty {
+  grid-column: 1 / -1;
+  padding: 28px;
+  text-align: center;
+  border: 1px dashed var(--border-strong, #CBD5E1);
+  border-radius: 14px;
+  color: var(--ink-muted, #525B66);
+  font-size: 14px;
+}
+
+/* D. 隐藏式站长校准面板 */
+.ny-calib-details {
+  background: var(--surface-warm, #F6F3EC);
+  border: 1.5px solid var(--pine, #0F5C55);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.ny-calib-details summary {
+  padding: 14px 18px;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.ny-calib-hint { font-size: 12px; font-weight: 500; color: var(--ink-muted, #525B66); }
+.ny-calib-body { padding: 16px 18px 20px; border-top: 1px solid var(--border, #E5E7EB); display: flex; flex-direction: column; gap: 12px; }
+.ny-form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ny-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; }
+.ny-field.span-2 { grid-column: span 2; }
+.ny-field input, .ny-field select { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border-strong, #CBD5E1); background: #FFFFFF; font-family: inherit; }
+.ny-calib-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ny-calib-msg { font-size: 12.5px; color: var(--pine, #0F5C55); font-weight: 700; }
+.ny-calib-msg.is-err { color: var(--red, #D70016); }
+.ny-json-preview { margin: 0; padding: 12px; background: var(--charcoal, #1E2022); color: #E5E7EB; border-radius: 8px; font-size: 12px; overflow-x: auto; max-height: 220px; }
+
+/* E. 资料来源精简折叠 */
+.ny-source-details {
+  border: 1px solid var(--border, #E5E7EB);
+  border-radius: 12px;
+  background: var(--surface, #F7F8FA);
+  padding: 12px 18px;
+  font-size: 12.5px;
+  color: var(--ink-muted, #525B66);
+}
+.ny-source-details summary { cursor: pointer; font-weight: 700; color: var(--ink, #1A1D21); }
+.ny-source-details p { margin: 8px 0 0; line-height: 1.7; }
+
+/* MapLibre marker */
+.ny-ml-pin {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.ny-ml-pin .dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--pine, #0F5C55);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.ny-ml-pin .dot.is-start { background: var(--red, #D70016); width: 13px; height: 13px; }
+.ny-ml-pin .txt {
+  background: rgba(255, 255, 255, 0.94);
+  color: #1A1D21;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+}
+
+.ny-error-card {
+  max-width: 720px;
+  margin: 40px auto;
+  background: #FEF2F2;
+  border: 1px solid #FCA5A5;
+  color: #991B1B;
+  border-radius: 14px;
+  padding: 24px;
+}
+
+@media (max-width: 1080px) {
+  .ny-tasuki-track { justify-content: flex-start; gap: 12px; }
+  .ny-map-workbench { grid-template-columns: 1fr; }
+  .ny-sidebar { position: static; }
+  .ny-topics { grid-template-columns: 1fr; gap: 20px; }
+  .ny-alumni-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .ny-hero-visual { min-height: 440px; }
+  .ny-hero-content { padding: 72px 16px 46px; }
+  .ny-cd-num { min-width: 52px; height: 56px; font-size: 26px; }
+  .ny-page-wrap { padding: 34px 14px 48px; gap: 44px; }
+  .ny-band-inner { padding: 0 14px; }
+  .ny-tasuki-col { flex: 0 0 80px; }
+  .ny-tasuki-ribbon { width: 80px; height: 186px; border-width: 5px; }
+  .ny-tasuki-vtext { font-size: 17px; }
+  .ny-tasuki-vtext.is-long { font-size: 14px; }
+  .ny-map-3d { height: 330px; }
+  .ny-alumni-banner { min-height: 190px; }
+  .ny-alumni-banner-copy { padding: 22px 20px; }
+  .ny-alumni-grid { grid-template-columns: 1fr; }
+  .ny-search-input { width: 100%; min-width: 0; }
+  .ny-form-grid { grid-template-columns: 1fr; }
+  .ny-field.span-2 { grid-column: span 1; }
+  .ny-leg-pills { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+`;
+  document.head.appendChild(style);
+}
+
+function buildFallbackLive(course) {
+  const firstTeams = (course.featuredTeams || []).slice(0, 3);
+  return {
+    edition: course.edition || 71,
+    mode: "pre_race",
+    leg: 1,
+    checkpoint: course.legs?.[0]?.from || "群马县厅起点",
+    km: 0.0,
+    paceMinPerKm: 2.9,
+    timestamp: `${course.date || "2027-01-01"}T${course.startTimeCst || "08:15"}:00+08:00`,
+    timeCst: course.startTimeCst || "08:15",
+    source: "pre_race",
+    sourceLabel: "赛前待机",
+    topTeams: firstTeams.map((t, i) => ({
+      rank: i + 1,
+      teamId: t.id,
+      name: t.name,
+      gap: i === 0 ? "待起跑" : "",
+    })),
+    note: "2027 年 1 月 1 日北京时间 08:15（日本时间 09:15）群马县厅鸣枪起跑。",
+  };
+}
+
+/**
+ * 基于真实 WGS-84 经纬度（newyear-route-geojson.json）等角投影生成群马县矢量路线图。
+ */
+function buildRealProjectedSvg(geo, course) {
+  const W = 960;
+  const H = 480;
+  const lonMin = 138.72;
+  const lonMax = 139.46;
+  const latMin = 36.19;
+  const latMax = 36.60;
+  const padX = 56;
+  const padY = 44;
+
+  const proj = ([lon, lat]) => {
+    const x = padX + ((lon - lonMin) / (lonMax - lonMin)) * (W - padX * 2);
+    const y = padY + ((latMax - lat) / (latMax - latMin)) * (H - padY * 2);
+    return [x, y];
+  };
+
+  const toPathD = (coords) =>
+    coords.map((pt, i) => {
+      const [x, y] = proj(pt);
+      return `${i ? "L" : "M"} ${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
+
+  const riverD = geo.geography?.toneRiver ? toPathD(geo.geography.toneRiver) : "";
+  const mountainsHtml = (geo.geography?.mountains || []).map((m) => {
+    const [x, y] = proj(m.coords);
+    return `
+      <g transform="translate(${x.toFixed(1)},${y.toFixed(1)})" opacity="0.72">
+        <path d="M -38,24 Q -10,-22 0,-26 Q 10,-22 38,24 Z" fill="#C4D4CE"></path>
+        <path d="M -12,-10 Q 0,-26 12,-10 L 5,-4 L 0,-9 L -5,-4 Z" fill="#FAF8F3" opacity="0.88"></path>
+        <text x="0" y="39" text-anchor="middle" font-size="11.5" font-weight="700" fill="#466059">${escapeHtml(m.name)}</text>
+        <text x="0" y="52" text-anchor="middle" font-size="9.5" fill="#64748B">${escapeHtml(m.elev || "")}</text>
+      </g>`;
+  }).join("");
+
+  const pathsHtml = (geo.features || []).map((f) => {
+    const legNum = f.properties.leg;
+    const d = toPathD(f.geometry.coordinates);
+    const legObj = (course.legs || []).find((l) => l.leg === legNum);
+    const title = legObj ? `${legObj.name}：${legObj.from} → ${legObj.to}` : `${legNum}区`;
+    return `
+      <path d="${d}" fill="none" stroke="#FFFFFF" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"></path>
+      <path id="ny-leg-path-${legNum}" class="ny-leg-path" data-ny-leg="${legNum}" d="${d}"><title>${escapeHtml(title)}</title></path>`;
+  }).join("");
+
+  const labelOffsets = {
+    prefecture: { dx: -14, dy: 4, anchor: "end" },
+    takasaki: { dx: -12, dy: 18, anchor: "end" },
+    isesaki: { dx: 0, dy: 24, anchor: "middle" },
+    mitsubishi: { dx: 0, dy: 24, anchor: "middle" },
+    ota: { dx: 14, dy: 4, anchor: "start" },
+    kiryu: { dx: 12, dy: -10, anchor: "start" },
+    yamahiro: { dx: 0, dy: -16, anchor: "middle" },
+  };
+
+  const nodesHtml = (geo.landmarks || []).map((lm) => {
+    const [x, y] = proj(lm.coords);
+    const off = labelOffsets[lm.key] || { dx: 0, dy: -12, anchor: "middle" };
+    const isStart = lm.key === "prefecture";
+    return `
+      <g>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isStart ? 7.5 : 5.5}" fill="${isStart ? "#D70016" : "#FFFFFF"}" stroke="${isStart ? "#FFFFFF" : "#0F5C55"}" stroke-width="2.5"></circle>
+        <text x="${(x + off.dx).toFixed(1)}" y="${(y + off.dy).toFixed(1)}" text-anchor="${off.anchor}" font-size="${isStart ? 13 : 11.5}" font-weight="${isStart ? 800 : 700}" fill="#1A1D21" paint-order="stroke" stroke="#FAF8F3" stroke-width="3.5">${escapeHtml(lm.name)}</text>
+      </g>`;
+  }).join("");
+
+  const [sx, sy] = proj(geo.landmarks?.[0]?.coords || [139.0604, 36.3907]);
+  return {
+    proj,
+    svgMarkup: `
+    <svg class="ny-map-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="2027年新年驿传 群马县真实经纬度路线矢量图">
+      <defs>
+        <linearGradient id="ny-geo-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#EAF1EE"></stop>
+          <stop offset="55%" stop-color="#F7F5EF"></stop>
+          <stop offset="100%" stop-color="#EFEBE0"></stop>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="${W}" height="${H}" fill="url(#ny-geo-bg)"></rect>
+      <g opacity="0.22" stroke="#94A3B8" stroke-width="0.9" stroke-dasharray="4 6">
+        <line x1="${padX}" y1="${proj([139.0, 36.3])[1].toFixed(1)}" x2="${W - padX}" y2="${proj([139.0, 36.3])[1].toFixed(1)}"></line>
+        <line x1="${padX}" y1="${proj([139.0, 36.4])[1].toFixed(1)}" x2="${W - padX}" y2="${proj([139.0, 36.4])[1].toFixed(1)}"></line>
+        <line x1="${proj([139.0, 36.3])[0].toFixed(1)}" y1="${padY}" x2="${proj([139.0, 36.3])[0].toFixed(1)}" y2="${H - padY}"></line>
+        <line x1="${proj([139.2, 36.3])[0].toFixed(1)}" y1="${padY}" x2="${proj([139.2, 36.3])[0].toFixed(1)}" y2="${H - padY}"></line>
+        <line x1="${proj([139.4, 36.3])[0].toFixed(1)}" y1="${padY}" x2="${proj([139.4, 36.3])[0].toFixed(1)}" y2="${H - padY}"></line>
+      </g>
+      ${riverD ? `<path d="${riverD}" fill="none" stroke="#8FBAD1" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.48"></path><path d="${riverD}" fill="none" stroke="#5393B5" stroke-width="1.8" stroke-dasharray="6 5" opacity="0.7"></path><text x="${proj([139.09, 36.29])[0].toFixed(1)}" y="${proj([139.09, 36.29])[1].toFixed(1)}" font-size="10.5" font-weight="700" fill="#2F6F94" paint-order="stroke" stroke="#F7F5EF" stroke-width="3">利根川</text>` : ""}
+      ${mountainsHtml}
+      <g transform="translate(28, 34)">
+        <text x="0" y="0" font-size="18" font-weight="800" fill="#1A1D21">群马县 7 区 100.0 km 真实坐标环线</text>
+        <text x="0" y="18" font-size="11.5" fill="#525B66">逆时针行进：群马县厅 → 高崎 → 伊势崎 → 太田 → 桐生 → やまひろ → 群马县厅</text>
+      </g>
+      <g id="ny-paths-layer">${pathsHtml}</g>
+      <g id="ny-cities-layer">${nodesHtml}</g>
+      <g id="ny-leg-badges"></g>
+      <g id="ny-runners-layer">
+        <circle id="ny-runner-pulse-1" class="ny-runner-pulse" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="14" fill="#D70016" opacity="0.45"></circle>
+        <circle id="ny-runner-dot-3" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="5.5" fill="#0F5C55" stroke="#FFFFFF" stroke-width="2" opacity="0"></circle>
+        <circle id="ny-runner-dot-2" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="6.2" fill="#C59B43" stroke="#FFFFFF" stroke-width="2" opacity="0"></circle>
+        <circle id="ny-runner-dot-1" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="7.8" fill="#D70016" stroke="#FFFFFF" stroke-width="2.5"></circle>
+        <g id="ny-runner-callout" transform="translate(${sx.toFixed(1)},${(sy - 18).toFixed(1)})">
+          <rect x="-62" y="-26" width="124" height="23" rx="11.5" fill="#1E2022" stroke="#FFFFFF" stroke-width="1.5"></rect>
+          <path d="M -5,-3 L 0,4 L 5,-3 Z" fill="#1E2022"></path>
+          <text id="ny-runner-callout-text" x="0" y="-10.5" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">待起跑</text>
+        </g>
+      </g>
+      <g transform="translate(${W - 220}, ${H - 22})" font-size="11" fill="#525B66">
+        <line x1="0" y1="0" x2="20" y2="0" stroke="#D70016" stroke-width="5" stroke-linecap="round"></line>
+        <text x="26" y="4">当前区间</text>
+        <line x1="94" y1="0" x2="114" y2="0" stroke="#0F5C55" stroke-width="5" stroke-linecap="round"></line>
+        <text x="120" y="4">其余区间</text>
+      </g>
+    </svg>`,
+  };
+}
+
+export async function initNewYearTab(containerEl) {
+  if (!containerEl || !(containerEl instanceof Element)) return;
+  injectStyles();
+
+  if (containerEl.dataset.nyInitialized === "1") {
+    if (typeof containerEl.__nyRefresh === "function") containerEl.__nyRefresh();
+    return;
+  }
+  containerEl.dataset.nyInitialized = "loading";
+  containerEl.innerHTML = `<div class="ny-page-wrap"><div style="text-align:center;color:var(--ink-muted,#525B66);padding:48px 0;">正在加载「2027 新年驿传」数据…</div></div>`;
+
+  let course;
+  let live;
+  let geo;
+  try {
+    const [courseRes, liveRes, geoRes] = await Promise.all([
+      fetch(COURSE_URL, { cache: "no-store" }),
+      fetch(`${LIVE_URL}?t=${Date.now()}`, { cache: "no-store" }),
+      fetch(GEO_URL, { cache: "no-store" }),
+    ]);
+    if (!courseRes.ok) throw new Error(`赛道配置读取失败（HTTP ${courseRes.status}）`);
+    if (!geoRes.ok) throw new Error(`群马坐标数据读取失败（HTTP ${geoRes.status}）`);
+    course = await courseRes.json();
+    geo = await geoRes.json();
+    live = liveRes.ok ? await liveRes.json() : buildFallbackLive(course);
+  } catch (err) {
+    containerEl.dataset.nyInitialized = "";
+    containerEl.innerHTML = `
+      <div class="ny-error-card" role="alert">
+        <h3>暂时无法读取新年驿传数据</h3>
+        <p>${escapeHtml(err?.message || "网络异常或数据文件未就绪。")}</p>
+        <button type="button" class="ny-chip-btn is-red" data-ny-retry>重新加载</button>
+      </div>`;
+    containerEl.querySelector("[data-ny-retry]")?.addEventListener("click", () => initNewYearTab(containerEl));
+    return;
+  }
+
+  containerEl.dataset.nyInitialized = "1";
+
+  const legs = Array.isArray(course.legs) ? course.legs : [];
+  const featuredTeams = Array.isArray(course.featuredTeams) ? course.featuredTeams : [];
+  const teamMap = new Map(featuredTeams.map((t) => [t.id, t]));
+  const extraCorp = course.extraCorpColors || {};
+  const alumni = Array.isArray(course.hakoneAlumni) ? course.hakoneAlumni : [];
+
+  function hexToRgba(hex, alpha) {
+    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex || "").trim());
+    if (!m) return `rgba(0, 102, 204, ${alpha})`;
+    return `rgba(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}, ${alpha})`;
+  }
+  function corpStyleOf(corpId) {
+    const t = teamMap.get(corpId);
+    if (t) {
+      return {
+        color: t.color || "#0066CC",
+        dark: t.colorDark || "#003B7A",
+        tint: hexToRgba(t.color || "#0066CC", 0.11),
+      };
+    }
+    const ex = extraCorp[corpId];
+    if (ex) {
+      return {
+        color: ex.color || "#0055A4",
+        dark: ex.colorDark || "#003266",
+        tint: ex.tint || hexToRgba(ex.color || "#0055A4", 0.11),
+      };
+    }
+    return { color: "#0F5C55", dark: "#093B36", tint: "rgba(15, 92, 85, 0.10)" };
+  }
+  function renderCorpSingletIcon(team) {
+    const accent = team.accent || "#FFFFFF";
+    const shortMarks = {
+      gmo: "GMO",
+      logisteed: "LG",
+      toyota: "TY",
+      jr_east: "JR",
+      honda: "H",
+      asahi: "旭",
+      fujitsu: "FJ",
+      subaru: "SB",
+    };
+    const mark = shortMarks[team.id] || String(team.shortName || "").slice(0, 2);
+    const fs = mark.length >= 3 ? 11.5 : (mark.length === 2 ? 14 : 18);
+    return `
+      <svg class="ny-corp-singlet" viewBox="0 0 60 64" aria-hidden="true">
+        <path d="M10 6 H22 Q30 18 38 6 H50 V23 C45 27 45 39 50 43 V57 H10 V43 C15 39 15 27 10 23 Z"
+          fill="rgba(255,255,255,0.20)" stroke="rgba(255,255,255,0.92)" stroke-width="2" stroke-linejoin="round" />
+        <path d="M10 38 L50 26 V33 L10 45 Z" fill="${escapeHtml(accent)}" opacity="0.48" />
+        <text x="30" y="37" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#FFFFFF" letter-spacing="0.4">${escapeHtml(mark)}</text>
+      </svg>`;
+  }
+  const totalKm = Number(course.totalDistanceKm || 100.0);
+  const totalEndMin = legs.length ? Number(legs[legs.length - 1].endTimeMin || 284) : 284;
+  const startTimeCst = course.startTimeCst || "08:15";
+  const startIso = `${course.date || "2027-01-01"}T${startTimeCst}:00+08:00`;
+  const isAdmin = new URLSearchParams(window.location.search).get("admin") === "1";
+  const projected = buildRealProjectedSvg(geo, course);
+
+  const state = {
+    live,
+    previewLive: null,
+    activeLeg: Number(live?.leg || legs[0]?.leg || 1),
+    viewMode: live?.mode && live.mode !== "pre_race" ? "live" : "sim",
+    mapEngine: "3d", // "3d" | "svg"
+    simMin: 0,
+    simPlaying: false,
+    simTimer: null,
+    pollTimer: null,
+    countdownTimer: null,
+    selectedCorpId: "",
+    alumniFilter: "all",
+    searchQuery: "",
+    displayKm: Number(live?.km || 0),
+    animFrame: null,
+    map3d: null,
+    map3dReady: false,
+    map3dInitStarted: false,
+    lastLeadLngLat: geo.landmarks?.[0]?.coords || [139.0604, 36.3907],
+    runnerMarkers: [],
+  };
+
+  function effectiveLive() {
+    return state.previewLive || state.live;
+  }
+
+  function legByKm(km) {
+    const clamped = Math.max(0, Math.min(km, totalKm));
+    return legs.find((l) => clamped >= l.startKm && clamped <= l.endKm + 0.001) || legs[legs.length - 1];
+  }
+
+  function kmFromMin(min) {
+    if (!legs.length || min <= 0) return 0;
+    const last = legs[legs.length - 1];
+    if (min >= last.endTimeMin) return totalKm;
+    for (const l of legs) {
+      if (min >= l.startTimeMin && min <= l.endTimeMin) {
+        const span = Math.max(1, l.endTimeMin - l.startTimeMin);
+        return l.startKm + ((min - l.startTimeMin) / span) * l.distanceKm;
+      }
+    }
+    return 0;
+  }
+
+  function nearestLandmark(leg, km) {
+    if (!leg?.landmarks?.length) return { name: leg?.from || "起点", km: leg?.startKm || 0 };
+    return leg.landmarks.reduce(
+      (best, lm) => (Math.abs(lm.km - km) < Math.abs(best.km - km) ? lm : best),
+      leg.landmarks[0]
+    );
+  }
+
+  function lngLatForKm(km) {
+    const clamped = Math.max(0, Math.min(km, totalKm));
+    const feat = (geo.features || []).find(
+      (ft) => clamped >= ft.properties.startKm && clamped <= ft.properties.endKm + 0.001
+    ) || geo.features?.[geo.features.length - 1];
+    if (!feat) return [139.0604, 36.3907];
+    const span = Math.max(0.001, feat.properties.endKm - feat.properties.startKm);
+    return sampleLineByRatio(feat.geometry.coordinates, (clamped - feat.properties.startKm) / span);
+  }
+
+  function pointForKm(km) {
+    const [x, y] = projected.proj(lngLatForKm(km));
+    return { x, y };
+  }
+
+  function currentTrackState() {
+    const lv = effectiveLive();
+    const defaultTop = featuredTeams.slice(0, 3).map((t, i) => ({
+      rank: i + 1,
+      teamId: t.id,
+      name: t.name,
+      gap: i === 0 ? "待起跑" : "",
+    }));
+    const topTeams = lv?.topTeams?.length ? lv.topTeams : defaultTop;
+
+    if (state.previewLive) {
+      return {
+        km: Number(lv.km || 0),
+        timeCst: lv.timeCst || startTimeCst,
+        modeLabel: "本地预览",
+        isPreview: true,
+        topTeams,
+        note: lv.note || "",
+      };
+    }
+
+    if (state.viewMode === "live" && lv && lv.mode !== "pre_race") {
+      let km = lv.mode === "finished" ? totalKm : Number(lv.km || 0);
+      if (lv.mode === "live" && lv.timestamp) {
+        const diffMin = (Date.now() - Date.parse(lv.timestamp)) / 60000;
+        if (diffMin > 0 && diffMin < 45) {
+          km = Math.min(totalKm, km + Math.min(diffMin, 15) / Number(lv.paceMinPerKm || 2.9));
+        }
+      }
+      return {
+        km,
+        timeCst: lv.timeCst || startTimeCst,
+        modeLabel: lv.mode === "finished" ? "已完赛" : "实时赛况",
+        isPreview: false,
+        topTeams,
+        note: lv.note || "",
+      };
+    }
+
+    return {
+      km: kmFromMin(state.simMin),
+      timeCst: fmtCstFromStart(startTimeCst, state.simMin),
+      modeLabel: state.viewMode === "live" ? "赛前待机" : "演练模拟",
+      isPreview: false,
+      topTeams,
+      note: lv?.note || "",
+    };
+  }
+
+  const root = document.createElement("div");
+  root.className = "ny-shell";
+  root.innerHTML = `
+    <!-- 1. 全幅群马日出 Hero -->
+    <section class="ny-hero-visual">
+      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
+      <div class="ny-hero-scrim" aria-hidden="true"></div>
+      <div class="ny-hero-content">
+        <div class="ny-hero-kicker">第 <strong>71</strong> 回 · 2027 年 1 月 1 日</div>
+        <h1 class="ny-hero-title">全日本实业团对抗驿传（新年驿传）</h1>
+        <div class="ny-cd-label" data-ny-cd-label>距 2027-01-01 鸣枪起跑还有</div>
+        <div class="ny-cd-boxes" aria-live="polite">
+          <div class="ny-cd-box"><span class="ny-cd-num" data-ny-cd-d>00</span><span class="ny-cd-unit">日</span></div>
+          <div class="ny-cd-box"><span class="ny-cd-num" data-ny-cd-h>00</span><span class="ny-cd-unit">时</span></div>
+          <div class="ny-cd-box"><span class="ny-cd-num" data-ny-cd-m>00</span><span class="ny-cd-unit">分</span></div>
+          <div class="ny-cd-box"><span class="ny-cd-num" data-ny-cd-s>00</span><span class="ny-cd-unit">秒</span></div>
+        </div>
+        <p class="ny-hero-sub">北京时间 <strong>${escapeHtml(startTimeCst)}</strong> 起跑（日本时间 ${escapeHtml(course.startTimeJst || "09:15")}）｜群马县厅起终点 · 7 区 100.0 km<br />${escapeHtml(course.purposeNote || "")}</p>
+        <div class="ny-hero-ctas">
+          <button type="button" class="ny-cta-outline" data-ny-scroll="#ny-alumni-section">查看箱根毕业明星 ↓</button>
+          <button type="button" class="ny-cta-red" data-ny-scroll="#ny-map-section">进入群马真实赛道地图 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 10 强实业团竖排彩色绶带横廊（对标箱根 21 校绶带墙） -->
+    <section class="ny-teams-band" aria-label="重点争冠实业团队伍">
+      <div class="ny-band-inner">
+        <div class="ny-band-head">
+          <div>
+            <h2>第 71 回重点关注实业团（点击绶带看亮点）</h2>
+            <p>按各队专属配色打造竖排绶带，覆盖全部 12 位箱根毕业明星所在企业</p>
+          </div>
+          <span class="ny-band-watermark" aria-hidden="true">Corporate</span>
+        </div>
+        <div class="ny-tasuki-track" data-ny-corp-track>
+          ${featuredTeams.map((t) => {
+            const label = t.tasukiLabel || t.shortName || t.name;
+            const isLong = label.length >= 5;
+            return `
+            <div class="ny-tasuki-col">
+              <button type="button" class="ny-tasuki-ribbon"
+                style="--corp-color:${escapeHtml(t.color || "#0066CC")};--corp-dark:${escapeHtml(t.colorDark || "#003B7A")};--tasuki-border:${escapeHtml(t.tasukiBorder || "#FFFFFF")}"
+                data-ny-corp="${escapeHtml(t.id)}"
+                aria-label="查看${escapeHtml(t.name)}看点">
+                <span class="ny-tasuki-vtext ${isLong ? "is-long" : ""}">${escapeHtml(label)}</span>
+              </button>
+              <div class="ny-tasuki-caption">
+                <span class="ny-tasuki-sname">${escapeHtml(t.shortName || t.name)}</span>
+                <span class="ny-tasuki-stag">${escapeHtml(t.shortTag || t.rankBadge || "")}</span>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="ny-corp-spotlight" data-ny-corp-spotlight hidden></div>
+      </div>
+    </section>
+
+    <!-- 3. 宽松留白正文 -->
+    <div class="ny-page-wrap">
+      <!-- A. 三大核心看点 -->
+      <section class="ny-topics">
+        <div class="ny-topics-left">
+          <span class="ny-dot-label"><span class="dot"></span>Topics &amp; Stories</span>
+          <h2 class="ny-h2">本届三大<br />核心看点</h2>
+          <p>元旦 37 支地区突围强队齐聚群马。新赛道改制、国际区间变阵与新设前 10 种子权，让今年看点密度拉满。</p>
+        </div>
+        <div class="ny-topics-list">
+          ${TOPIC_ITEMS.map((item, idx) => `
+            <article class="ny-pickup-row ${item.badge ? "is-pickup" : ""}" data-ny-topic="${idx}">
+              <div class="ny-pickup-meta">
+                ${item.badge ? `<span class="ny-pickup-badge">${escapeHtml(item.badge)}</span>` : ""}
+                <span>${escapeHtml(item.meta)}</span>
+              </div>
+              <h3>${escapeHtml(item.title)}</h3>
+              <p>${escapeHtml(item.desc)}</p>
+              <span class="ny-row-arrow" aria-hidden="true">→</span>
+            </article>
+          `).join("")}
+        </div>
+      </section>
+
+      <!-- B. 群马 100 km 双引擎真实赛道伴看台 -->
+      <section id="ny-map-section">
+        <div class="ny-sec-head">
+          <div>
+            <span class="ny-dot-label"><span class="dot"></span>Gunma Course</span>
+            <h2 class="ny-h2">群马 100 km 真实赛道伴看台</h2>
+          </div>
+          <div class="ny-seg-control" role="tablist" aria-label="群马地图引擎切换">
+            <button type="button" class="ny-seg-btn active" data-ny-engine="3d">3D 真实地形</button>
+            <button type="button" class="ny-seg-btn" data-ny-engine="svg">群马矢量路线图</button>
+          </div>
+        </div>
+
+        <section class="ny-ticker" aria-live="polite">
+          <div class="ny-ticker-left">
+            <span class="ny-pulse"></span>
+            <span class="ny-ticker-mode" data-ny-tk-mode>演练模拟</span>
+            <strong data-ny-tk-leg>1区 · 近起点</strong>
+            <span class="ny-ticker-pill" data-ny-tk-km>0.0 km</span>
+            <span class="ny-ticker-pill" data-ny-tk-time>${escapeHtml(startTimeCst)} CST</span>
+          </div>
+          <div class="ny-ticker-top3" data-ny-tk-top3></div>
+        </section>
+
+        <div class="ny-map-workbench">
+          <div class="ny-map-frame">
+            <div class="ny-cam-bar" data-ny-cam-bar>
+              <span class="ny-cam-label">3D 视角</span>
+              <button type="button" class="ny-cam-btn active" data-ny-cam="overview">群马全景</button>
+              <button type="button" class="ny-cam-btn" data-ny-cam="follow">追随领跑</button>
+              <button type="button" class="ny-cam-btn" data-ny-cam="start">群马县厅起终点</button>
+              <button type="button" class="ny-cam-btn" data-ny-cam="kiryu">桐生赤城山麓</button>
+              <span class="ny-3d-status" data-ny-3d-status>等待加载 3D 地形…</span>
+            </div>
+            <div class="ny-preview-bar" data-ny-preview-bar hidden>
+              <span>当前显示本地预览数据（未改动线上文件）</span>
+              <button type="button" class="ny-chip-btn" data-ny-exit-preview>退出预览</button>
+            </div>
+            <div data-ny-3d-wrap>
+              <div id="ny-map-3d" class="ny-map-3d" aria-label="2027新年驿传群马3D真实地形地图"></div>
+            </div>
+            <div class="ny-svg-wrap" data-ny-svg-wrap hidden>${projected.svgMarkup}</div>
+            <div class="ny-controls">
+              <div class="ny-controls-top">
+                <div class="ny-btn-group">
+                  <button type="button" class="ny-chip-btn" data-ny-mode="live">实时赛况</button>
+                  <button type="button" class="ny-chip-btn" data-ny-mode="sim">演练模拟</button>
+                  <button type="button" class="ny-chip-btn is-red" data-ny-play>▶ 自动演练</button>
+                </div>
+                <span class="ny-sim-clock" data-ny-clock>${escapeHtml(startTimeCst)}</span>
+              </div>
+              <div class="ny-slider-row">
+                <span class="ny-slider-bound">${escapeHtml(startTimeCst)} 起跑</span>
+                <input type="range" min="0" max="${totalEndMin}" step="1" value="0" aria-label="新年驿传演练时间进度" data-ny-slider>
+                <span class="ny-slider-bound">${escapeHtml(fmtCstFromStart(startTimeCst, totalEndMin))} 完赛</span>
+              </div>
+              <p class="ny-map-footnote">路线基于群马县厅、高崎、伊势崎、三菱电机群马工厂（岩松町）、太田、桐生与新中继所やまひろ群马工厂（赤堀鹿岛町）真实 WGS-84 坐标绘制；如遇网络受限或无 WebGL，将自动切换至群马矢量路线图。</p>
+            </div>
+          </div>
+
+          <aside class="ny-sidebar">
+            <div class="ny-leg-pills" data-ny-leg-pills></div>
+            <article class="ny-leg-detail-card" data-ny-leg-detail></article>
+          </aside>
+        </div>
+      </section>
+
+      <!-- C. 箱根毕业明星横幅 + 筛选画廊 -->
+      <section id="ny-alumni-section">
+        <div class="ny-alumni-banner">
+          <img src="./assets/ny-banner-alumni.jpg" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
+          <div class="ny-alumni-scrim" aria-hidden="true"></div>
+          <div class="ny-alumni-banner-copy">
+            <span class="ny-dot-label light"><span class="dot"></span>Hakone → Corporate</span>
+            <h2>箱根毕业明星 · 元旦实业团首秀</h2>
+            <p>去年在箱根赛场闪耀的黑田朝日、盐出翔太、青木瑠郁、山川拓马等毕业生，元旦将在实业团舞台再次同场交锋。</p>
+          </div>
+        </div>
+
+        <div class="ny-filter-bar">
+          <div class="ny-filter-pills" data-ny-alumni-filters>
+            ${ALUMNI_FILTERS.map((f) => `<button type="button" class="ny-chip-btn ${f.key === "all" ? "active" : ""}" data-ny-af="${f.key}">${escapeHtml(f.label)}</button>`).join("")}
+            <button type="button" class="ny-chip-btn is-red" data-ny-clear-corp hidden>清除企业队筛选 ✕</button>
+          </div>
+          <input type="search" class="ny-search-input" placeholder="搜索姓名 / 母校 / 企业队…" aria-label="搜索箱根毕业明星" data-ny-search>
+        </div>
+
+        <div class="ny-alumni-grid" data-ny-alumni-grid></div>
+      </section>
+
+      <!-- D. 隐藏式站长校准（仅 ?admin=1 可见，默认折叠） -->
+      <details class="ny-calib-details" data-ny-calib-details ${isAdmin ? "" : "hidden"}>
+        <summary>
+          <span>🛠️ 站长快捷校准面板</span>
+          <span class="ny-calib-hint">默认折叠 · 支持本地预览 / 复制或下载 newyear-live.json</span>
+        </summary>
+        <div class="ny-calib-body">
+          <div class="ny-form-grid">
+            <label class="ny-field">
+              <span>赛事模式 (mode)</span>
+              <select data-ny-f="mode">
+                <option value="live">live（进行中）</option>
+                <option value="pre_race">pre_race（赛前待机）</option>
+                <option value="finished">finished（已完赛）</option>
+              </select>
+            </label>
+            <label class="ny-field">
+              <span>区间 (leg)</span>
+              <select data-ny-f="leg">${legs.map((l) => `<option value="${l.leg}">${escapeHtml(l.name)}（${l.startKm}–${l.endKm} km）</option>`).join("")}</select>
+            </label>
+            <label class="ny-field">
+              <span>累计公里数 (0–${totalKm})</span>
+              <input type="number" step="0.1" min="0" max="${totalKm}" data-ny-f="km">
+            </label>
+            <label class="ny-field">
+              <span>北京时间 (HH:MM)</span>
+              <input type="text" placeholder="08:51" maxlength="5" data-ny-f="timeCst">
+            </label>
+            <label class="ny-field span-2">
+              <span>地标名称 (checkpoint)</span>
+              <input type="text" list="ny-landmark-datalist" data-ny-f="checkpoint">
+              <datalist id="ny-landmark-datalist" data-ny-lm-datalist></datalist>
+            </label>
+            <label class="ny-field span-2">
+              <span>战况备注 (note)</span>
+              <input type="text" data-ny-f="note">
+            </label>
+            <label class="ny-field">
+              <span>第 1 名</span>
+              <select data-ny-f="top1">${featuredTeams.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join("")}</select>
+            </label>
+            <label class="ny-field">
+              <span>第 2 名</span>
+              <select data-ny-f="top2">${featuredTeams.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join("")}</select>
+            </label>
+            <label class="ny-field">
+              <span>第 2 名差距</span>
+              <input type="text" placeholder="+0:12" data-ny-f="gap2">
+            </label>
+            <label class="ny-field">
+              <span>第 3 名</span>
+              <select data-ny-f="top3">${featuredTeams.map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`).join("")}</select>
+            </label>
+            <label class="ny-field">
+              <span>第 3 名差距</span>
+              <input type="text" placeholder="+0:28" data-ny-f="gap3">
+            </label>
+          </div>
+          <div class="ny-calib-actions">
+            <button type="button" class="ny-chip-btn is-red" data-ny-apply-preview>本地预览到地图</button>
+            <button type="button" class="ny-chip-btn" data-ny-copy-json>复制 JSON</button>
+            <button type="button" class="ny-chip-btn" data-ny-download-json>下载 newyear-live.json</button>
+            <button type="button" class="ny-chip-btn" data-ny-reset-preview>重置为文件数据</button>
+            <span class="ny-calib-msg" data-ny-calib-msg></span>
+          </div>
+          <pre class="ny-json-preview" data-ny-json-preview></pre>
+        </div>
+      </details>
+
+      <!-- E. 资料来源折叠说明 -->
+      ${course.sourceNote ? `
+      <details class="ny-source-details">
+        <summary>数据核实与官方来源说明（TBS / JITA / 月陆 Online / 群马县交通管制）</summary>
+        <p>${escapeHtml(course.sourceNote)}</p>
+      </details>` : ""}
+    </div>
+  `;
+
+  containerEl.innerHTML = "";
+  containerEl.appendChild(root);
+
+  const q = (sel) => root.querySelector(sel);
+
+  /* ========== 企业队横廊聚光卡 ========== */
+  function renderCorpSpotlight() {
+    const spot = q("[data-ny-corp-spotlight]");
+    root.querySelectorAll("[data-ny-corp]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.nyCorp === state.selectedCorpId);
+    });
+    const team = teamMap.get(state.selectedCorpId);
+    if (!team) {
+      spot.hidden = true;
+      return;
+    }
+    const relatedCount = alumni.filter((a) => a.corpId === team.id).length;
+    spot.hidden = false;
+    spot.style.setProperty("--corp-color", team.color || "#0066CC");
+    spot.style.setProperty("--corp-dark", team.colorDark || "#161A20");
+    spot.innerHTML = `
+      <div class="ny-spot-main">
+        <h3>${escapeHtml(team.name)}<small>${escapeHtml(team.jpName || "")}</small></h3>
+        <p>${escapeHtml(team.headline || "")}</p>
+      </div>
+      <div class="ny-spot-actions">
+        ${relatedCount ? `<button type="button" class="ny-spot-btn primary" data-ny-filter-corp="${escapeHtml(team.id)}">查看本队 ${relatedCount} 位箱根明星</button>` : ""}
+        <button type="button" class="ny-spot-btn" data-ny-close-spot>收起</button>
+      </div>`;
+    spot.querySelector("[data-ny-close-spot]")?.addEventListener("click", () => {
+      state.selectedCorpId = "";
+      renderCorpSpotlight();
+    });
+    spot.querySelector("[data-ny-filter-corp]")?.addEventListener("click", () => {
+      state.alumniFilter = "all";
+      state.searchQuery = "";
+      q("[data-ny-search]").value = "";
+      renderAlumniFilters();
+      renderAlumni();
+      q("#ny-alumni-section")?.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  root.querySelectorAll("[data-ny-corp]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.nyCorp;
+      state.selectedCorpId = state.selectedCorpId === id ? "" : id;
+      renderCorpSpotlight();
+      renderAlumniFilters();
+      renderAlumni();
+    });
+  });
+
+  /* ========== 三大看点跳转 ========== */
+  root.querySelectorAll("[data-ny-topic]").forEach((row) => {
+    row.addEventListener("click", () => {
+      const item = TOPIC_ITEMS[Number(row.dataset.nyTopic)];
+      if (!item) return;
+      if (item.leg) {
+        selectLeg(item.leg);
+        q("#ny-map-section")?.scrollIntoView({ behavior: "smooth" });
+      } else if (item.teamId) {
+        state.selectedCorpId = item.teamId;
+        renderCorpSpotlight();
+        renderAlumniFilters();
+        renderAlumni();
+        root.querySelector(".ny-teams-band")?.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  });
+
+  root.querySelectorAll("[data-ny-scroll]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      q(btn.dataset.nyScroll)?.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  /* ========== 双引擎地图：MapLibre 3D + GeoJSON 真实矢量 SVG ========== */
+  function setMapEngine(engine, statusText = "") {
+    state.mapEngine = engine;
+    const is3d = engine === "3d";
+    q("[data-ny-3d-wrap]").hidden = !is3d;
+    q("[data-ny-cam-bar]").hidden = !is3d;
+    q("[data-ny-svg-wrap]").hidden = is3d;
+    root.querySelectorAll("[data-ny-engine]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.nyEngine === engine);
+    });
+    if (is3d) {
+      if (!state.map3dInitStarted) initMap3d();
+      else if (state.map3dReady) state.map3d.resize();
+    } else if (statusText) {
+      q("[data-ny-3d-status]").textContent = statusText;
+    }
+    renderLegBadges();
+    renderTickerAndMap(true);
+  }
+
+  function update3dActiveLeg() {
+    if (!state.map3dReady || !state.map3d.getLayer("ny-route-line")) return;
+    state.map3d.setPaintProperty("ny-route-line", "line-color", [
+      "case",
+      ["==", ["get", "leg"], state.activeLeg],
+      "#D70016",
+      "#0F5C55",
+    ]);
+    state.map3d.setPaintProperty("ny-route-line", "line-width", [
+      "case",
+      ["==", ["get", "leg"], state.activeLeg],
+      7,
+      4.5,
+    ]);
+  }
+
+  function fly3dPreset(preset) {
+    if (!state.map3dReady) return;
+    if (preset === "follow") {
+      state.map3d.flyTo({
+        center: state.lastLeadLngLat,
+        zoom: geo.cameras?.follow?.zoom || 12.6,
+        pitch: geo.cameras?.follow?.pitch || 56,
+        duration: 900,
+      });
+      return;
+    }
+    const cam = geo.cameras?.[preset] || geo.cameras?.overview;
+    if (cam) state.map3d.flyTo({ ...cam, duration: 900 });
+  }
+
+  async function initMap3d() {
+    if (state.map3dInitStarted) return;
+    state.map3dInitStarted = true;
+    const statusEl = q("[data-ny-3d-status]");
+    statusEl.textContent = "正在加载群马 3D 地形…";
+    try {
+      const container = q("#ny-map-3d");
+      if (!container) throw new Error("缺少 3D 地图容器");
+      const testCanvas = document.createElement("canvas");
+      const gl = testCanvas.getContext("webgl") || testCanvas.getContext("experimental-webgl");
+      if (!gl) throw new Error("浏览器不支持 WebGL");
+
+      await Promise.all([loadStylesheet(MAPLIBRE_CSS), loadScript(MAPLIBRE_JS)]);
+      const ml = window.maplibregl;
+      const ov = geo.cameras?.overview || { center: [139.195, 36.338], zoom: 10.6, pitch: 48, bearing: -8 };
+
+      const map = new ml.Map({
+        container,
+        style: OPENFREEMAP_STYLE,
+        center: ov.center,
+        zoom: ov.zoom,
+        pitch: ov.pitch,
+        bearing: ov.bearing,
+        maxPitch: 76,
+        attributionControl: true,
+      });
+      map.addControl(new ml.NavigationControl({ visualizePitch: true }), "top-right");
+
+      const loadTimeout = new Promise((_, reject) => {
+        const t = setTimeout(() => reject(new Error("3D 瓦片加载超时")), 8500);
+        map.once("load", () => clearTimeout(t));
+      });
+      await Promise.race([new Promise((r) => map.once("load", r)), loadTimeout]);
+
+      if (!map.getSource("ny-dem")) {
+        map.addSource("ny-dem", {
+          type: "raster-dem",
+          tiles: [TERRARIUM_DEM],
+          tileSize: 256,
+          encoding: "terrarium",
+          maxzoom: 14,
+        });
+        map.setTerrain({ source: "ny-dem", exaggeration: 1.4 });
+      }
+      map.addSource("ny-route", { type: "geojson", data: geo });
+      map.addLayer({
+        id: "ny-route-casing",
+        type: "line",
+        source: "ny-route",
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: { "line-color": "#FFFFFF", "line-width": 8.5, "line-opacity": 0.92 },
+      });
+      map.addLayer({
+        id: "ny-route-line",
+        type: "line",
+        source: "ny-route",
+        layout: { "line-join": "round", "line-cap": "round" },
+        paint: { "line-color": "#0F5C55", "line-width": 4.5, "line-opacity": 0.95 },
+      });
+      map.on("click", "ny-route-line", (e) => {
+        const legNum = Number(e.features?.[0]?.properties?.leg);
+        if (legNum) selectLeg(legNum);
+      });
+      map.on("mouseenter", "ny-route-line", () => { map.getCanvas().style.cursor = "pointer"; });
+      map.on("mouseleave", "ny-route-line", () => { map.getCanvas().style.cursor = ""; });
+
+      for (const lm of geo.landmarks || []) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ny-ml-pin";
+        btn.innerHTML = `<span class="dot ${lm.key === "prefecture" ? "is-start" : ""}"></span><span class="txt">${escapeHtml(lm.name)}</span>`;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const targetLeg = (geo.features || []).find((ft) => Math.abs(ft.properties.startKm - lm.km) < 0.2)?.properties.leg || 1;
+          selectLeg(targetLeg);
+        });
+        new ml.Marker({ element: btn, anchor: "bottom" }).setLngLat(lm.coords).addTo(map);
+      }
+
+      state.runnerMarkers = [];
+      for (let i = 0; i < 3; i++) {
+        const markerEl = document.createElement("div");
+        markerEl.className = i === 0 ? "ml-runner-lead" : "ml-runner-chase";
+        if (i === 0) markerEl.innerHTML = `<span class="ml-runner-label">领跑</span><span class="ml-runner-core"></span>`;
+        const marker = new ml.Marker({ element: markerEl, anchor: "center" })
+          .setLngLat(state.lastLeadLngLat)
+          .addTo(map);
+        state.runnerMarkers.push({ marker, el: markerEl });
+      }
+
+      state.map3d = map;
+      state.map3dReady = true;
+      statusEl.textContent = "3D 群马地形已就绪";
+      update3dActiveLeg();
+      renderTickerAndMap(true);
+    } catch (err) {
+      statusEl.textContent = `已自动切换矢量图（${err?.message || "离线"}）`;
+      setMapEngine("svg");
+    }
+  }
+
+  function renderLegBadges() {
+    const layer = q("#ny-leg-badges");
+    if (!layer) return;
+    layer.innerHTML = "";
+    for (const f of geo.features || []) {
+      const legNum = f.properties.leg;
+      const pathEl = q(`#ny-leg-path-${legNum}`);
+      if (!pathEl) continue;
+      const isActive = legNum === state.activeLeg;
+      pathEl.classList.toggle("is-active", isActive);
+      const midPt = sampleLineByRatio(f.geometry.coordinates, 0.5);
+      const [mx, my] = projected.proj(midPt);
+      const g = svgEl("g", {
+        class: "ny-leg-badge",
+        transform: `translate(${mx.toFixed(1)},${my.toFixed(1)})`,
+        role: "button",
+        tabindex: "0",
+        "aria-label": `切换至${legNum}区`,
+      });
+      g.appendChild(svgEl("rect", {
+        x: -20, y: -11, width: 40, height: 22, rx: 11,
+        fill: isActive ? "#D70016" : "#1E2022",
+        stroke: "#FFFFFF", "stroke-width": 1.6,
+      }));
+      g.appendChild(svgEl("text", {
+        x: 0, y: 4, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: "#FFFFFF",
+      }, `${legNum}区`));
+      g.addEventListener("click", () => selectLeg(legNum));
+      layer.appendChild(g);
+    }
+  }
+
+  function drawRunnersAtKm(km, topTeams) {
+    const leadLngLat = lngLatForKm(km);
+    const chase2LngLat = lngLatForKm(Math.max(0, km - (km > 1.2 ? 1.8 : 0)));
+    const chase3LngLat = lngLatForKm(Math.max(0, km - (km > 2.4 ? 3.5 : 0)));
+    state.lastLeadLngLat = leadLngLat;
+
+    const c1 = teamMap.get(topTeams[0]?.teamId)?.color || "#D70016";
+    const c2 = teamMap.get(topTeams[1]?.teamId)?.color || "#C59B43";
+    const c3 = teamMap.get(topTeams[2]?.teamId)?.color || "#0F5C55";
+    const leadShort = teamMap.get(topTeams[0]?.teamId)?.shortName || topTeams[0]?.name || "领跑";
+    const txt = km <= 0.1 ? `${leadShort} · 待起跑` : `领跑：${leadShort} · ${km.toFixed(1)}km`;
+
+    // 同步 3D 标记
+    if (state.map3dReady && state.runnerMarkers.length === 3) {
+      state.runnerMarkers[0].marker.setLngLat(leadLngLat);
+      state.runnerMarkers[1].marker.setLngLat(chase2LngLat);
+      state.runnerMarkers[2].marker.setLngLat(chase3LngLat);
+      const labelNode = state.runnerMarkers[0].el.querySelector(".ml-runner-label");
+      const coreNode = state.runnerMarkers[0].el.querySelector(".ml-runner-core");
+      if (labelNode) labelNode.textContent = txt;
+      if (coreNode) coreNode.style.background = c1;
+      state.runnerMarkers[1].el.style.background = c2;
+      state.runnerMarkers[1].el.style.opacity = km > 0.6 ? "0.95" : "0";
+      state.runnerMarkers[2].el.style.background = c3;
+      state.runnerMarkers[2].el.style.opacity = km > 1.2 ? "0.9" : "0";
+    }
+
+    // 同步真实投影 SVG 标记
+    const [x1, y1] = projected.proj(leadLngLat);
+    const [x2, y2] = projected.proj(chase2LngLat);
+    const [x3, y3] = projected.proj(chase3LngLat);
+    const d1 = q("#ny-runner-dot-1");
+    const d2 = q("#ny-runner-dot-2");
+    const d3 = q("#ny-runner-dot-3");
+    const pulse = q("#ny-runner-pulse-1");
+    const callout = q("#ny-runner-callout");
+    const calloutText = q("#ny-runner-callout-text");
+    if (!d1 || !callout || !calloutText) return;
+
+    d1.setAttribute("cx", x1.toFixed(1)); d1.setAttribute("cy", y1.toFixed(1)); d1.setAttribute("fill", c1);
+    pulse.setAttribute("cx", x1.toFixed(1)); pulse.setAttribute("cy", y1.toFixed(1)); pulse.setAttribute("fill", c1);
+    d2.setAttribute("cx", x2.toFixed(1)); d2.setAttribute("cy", y2.toFixed(1)); d2.setAttribute("fill", c2); d2.style.opacity = km > 0.6 ? "0.95" : "0";
+    d3.setAttribute("cx", x3.toFixed(1)); d3.setAttribute("cy", y3.toFixed(1)); d3.setAttribute("fill", c3); d3.style.opacity = km > 1.2 ? "0.9" : "0";
+
+    calloutText.textContent = txt;
+    const width = Math.max(108, Math.min(220, txt.length * 10.5 + 26));
+    const rect = callout.querySelector("rect");
+    if (rect) { rect.setAttribute("x", (-width / 2).toFixed(1)); rect.setAttribute("width", width.toFixed(1)); }
+    const cx = Math.max(width / 2 + 10, Math.min(960 - width / 2 - 10, x1));
+    const cy = y1 < 86 ? y1 + 42 : y1 - 24;
+    callout.setAttribute("transform", `translate(${cx.toFixed(1)},${cy.toFixed(1)})`);
+  }
+
+  function animateRunnersTo(targetKm, topTeams, instant = false) {
+    if (state.animFrame) { cancelAnimationFrame(state.animFrame); state.animFrame = null; }
+    if (instant || Math.abs(targetKm - state.displayKm) < 0.08) {
+      state.displayKm = targetKm;
+      drawRunnersAtKm(targetKm, topTeams);
+      return;
+    }
+    const startKm = state.displayKm;
+    const startTs = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - startTs) / 260);
+      const eased = 1 - Math.pow(1 - t, 3);
+      state.displayKm = startKm + (targetKm - startKm) * eased;
+      drawRunnersAtKm(state.displayKm, topTeams);
+      if (t < 1) state.animFrame = requestAnimationFrame(step);
+      else state.animFrame = null;
+    };
+    state.animFrame = requestAnimationFrame(step);
+  }
+
+  function renderTickerAndMap(instant = false) {
+    const cur = currentTrackState();
+    const leg = legByKm(cur.km) || legs[0];
+    const lm = nearestLandmark(leg, cur.km);
+    q("[data-ny-preview-bar]").hidden = !state.previewLive;
+
+    const tkMode = q("[data-ny-tk-mode]");
+    tkMode.textContent = cur.modeLabel;
+    tkMode.classList.toggle("is-preview", cur.isPreview);
+    q("[data-ny-tk-leg]").textContent = leg ? `${leg.name} · 近${lm.name}` : `近${lm.name}`;
+    q("[data-ny-tk-km]").textContent = `${cur.km.toFixed(1)} km`;
+    q("[data-ny-tk-time]").textContent = `${cur.timeCst} CST`;
+    q("[data-ny-tk-top3]").innerHTML = cur.topTeams.slice(0, 3).map((item, idx) => {
+      const team = teamMap.get(item.teamId);
+      return `<span class="ny-top3-chip"><span class="ny-top3-rank" style="background:${escapeHtml(team?.color || "#475569")}">${idx + 1}</span><span>${escapeHtml(team?.shortName || item.name)}</span>${item.gap ? `<span class="ny-top3-gap">${escapeHtml(item.gap)}</span>` : ""}</span>`;
+    }).join("");
+
+    q("[data-ny-clock]").textContent = cur.timeCst;
+    root.querySelectorAll("[data-ny-mode]").forEach((btn) => {
+      btn.classList.toggle("active", !cur.isPreview && btn.dataset.nyMode === state.viewMode);
+    });
+    animateRunnersTo(cur.km, cur.topTeams, instant);
+  }
+
+  function renderLegSidebar() {
+    q("[data-ny-leg-pills]").innerHTML = legs.map((l) => `
+      <button type="button" class="ny-leg-pill ${l.leg === state.activeLeg ? "active" : ""}" data-ny-leg-pill="${l.leg}">
+        <strong>${escapeHtml(l.name)}</strong>
+        <span>${Number(l.distanceKm).toFixed(1)}km</span>
+      </button>
+    `).join("");
+    q("[data-ny-leg-pills]").querySelectorAll("[data-ny-leg-pill]").forEach((btn) => {
+      btn.addEventListener("click", () => selectLeg(Number(btn.dataset.nyLegPill)));
+    });
+
+    const active = legs.find((l) => l.leg === state.activeLeg) || legs[0];
+    if (!active) return;
+    const lms = Array.isArray(active.landmarks) ? active.landmarks : [];
+    q("[data-ny-leg-detail]").innerHTML = `
+      <div class="ny-ld-kicker">
+        <span class="ny-ld-num">${escapeHtml(active.name)}</span>
+        ${active.nickname ? `<span class="ny-ld-nick">${escapeHtml(active.nickname)}</span>` : ""}
+      </div>
+      <h3 class="ny-ld-route">${escapeHtml(active.from)} → ${escapeHtml(active.to)}</h3>
+      <div class="ny-ld-stats">
+        <div class="ny-stat-box"><span>区间距离</span><strong>${Number(active.distanceKm).toFixed(1)} km</strong></div>
+        <div class="ny-stat-box"><span>累计里程</span><strong>${Number(active.startKm).toFixed(1)}–${Number(active.endKm).toFixed(1)}</strong></div>
+        <div class="ny-stat-box"><span>预计（北京）</span><strong>${escapeHtml(active.startTimeCst)}–${escapeHtml(active.endTimeCst)}</strong></div>
+      </div>
+      <p class="ny-ld-summary">${escapeHtml(active.summary || "")}</p>
+      <ul class="ny-lm-list">
+        ${lms.map((lm) => `
+          <li class="ny-lm-item">
+            <span class="ny-lm-time">${escapeHtml(lm.timeCst)}</span>
+            <span class="ny-lm-name">${escapeHtml(lm.name)}</span>
+            <span class="ny-lm-km">${Number(lm.km).toFixed(1)} km</span>
+          </li>
+        `).join("")}
+      </ul>
+    `;
+  }
+
+  function selectLeg(legNum) {
+    const leg = legs.find((l) => l.leg === legNum);
+    if (!leg) return;
+    state.activeLeg = legNum;
+    if (!state.previewLive && state.viewMode === "sim") {
+      state.simMin = Number(leg.startTimeMin || 0);
+      q("[data-ny-slider]").value = String(state.simMin);
+    }
+    update3dActiveLeg();
+    renderLegBadges();
+    renderLegSidebar();
+    renderTickerAndMap();
+  }
+
+  function stopSim() {
+    state.simPlaying = false;
+    if (state.simTimer) { clearInterval(state.simTimer); state.simTimer = null; }
+    q("[data-ny-play]").textContent = "▶ 自动演练";
+  }
+
+  function toggleSim() {
+    if (state.simPlaying) return stopSim();
+    state.previewLive = null;
+    state.viewMode = "sim";
+    if (state.simMin >= totalEndMin - 2) state.simMin = 0;
+    state.simPlaying = true;
+    q("[data-ny-play]").textContent = "⏸ 暂停演练";
+    state.simTimer = setInterval(() => {
+      state.simMin = Math.min(totalEndMin, state.simMin + 2);
+      q("[data-ny-slider]").value = String(state.simMin);
+      const l = legByKm(kmFromMin(state.simMin));
+      if (l && l.leg !== state.activeLeg) {
+        state.activeLeg = l.leg;
+        update3dActiveLeg();
+        renderLegBadges();
+        renderLegSidebar();
+      }
+      renderTickerAndMap(true);
+      if (state.simMin >= totalEndMin) stopSim();
+    }, 160);
+  }
+
+  /* ========== 倒计时 ========== */
+  function updateCountdown() {
+    const labelEl = q("[data-ny-cd-label]");
+    const lv = effectiveLive();
+    const diff = Date.parse(startIso) - Date.now();
+    if (lv.mode === "finished") labelEl.textContent = "2027 新年驿传已完赛";
+    else if (diff > 0) labelEl.textContent = "距 2027-01-01 鸣枪起跑还有";
+    else if (lv.mode === "live") labelEl.textContent = "2027 新年驿传正在进行";
+    else labelEl.textContent = "已过计划起跑时间 · 等待最新战况";
+    const safe = Math.max(0, diff);
+    q("[data-ny-cd-d]").textContent = String(Math.floor(safe / 86400000)).padStart(2, "0");
+    q("[data-ny-cd-h]").textContent = String(Math.floor((safe % 86400000) / 3600000)).padStart(2, "0");
+    q("[data-ny-cd-m]").textContent = String(Math.floor((safe % 3600000) / 60000)).padStart(2, "0");
+    q("[data-ny-cd-s]").textContent = String(Math.floor((safe % 60000) / 1000)).padStart(2, "0");
+  }
+
+  /* ========== 箱根毕业明星筛选画廊 ========== */
+  function matchesAlumniFilter(a) {
+    if (state.selectedCorpId && a.corpId !== state.selectedCorpId) return false;
+    const am = String(a.almaMater || "");
+    if (state.alumniFilter === "2026" && !am.includes("2026届")) return false;
+    if (state.alumniFilter === "aoyama" && !am.includes("青山学院")) return false;
+    if (state.alumniFilter === "komazawa" && !am.includes("驹泽")) return false;
+    if (state.alumniFilter === "others" && (am.includes("青山学院") || am.includes("驹泽"))) return false;
+    const query = state.searchQuery.trim().toLowerCase();
+    if (query) {
+      return [a.runner, a.almaMater, a.corpTeam, a.note, a.entryStatus]
+        .some((v) => String(v || "").toLowerCase().includes(query));
+    }
+    return true;
+  }
+
+  function renderAlumniFilters() {
+    root.querySelectorAll("[data-ny-af]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.nyAf === state.alumniFilter);
+    });
+    const clearBtn = q("[data-ny-clear-corp]");
+    const corp = teamMap.get(state.selectedCorpId);
+    if (corp) {
+      clearBtn.hidden = false;
+      clearBtn.textContent = `只看 ${corp.shortName || corp.name} ✕`;
+    } else {
+      clearBtn.hidden = true;
+    }
+  }
+
+  function renderAlumni() {
+    const filtered = alumni.filter(matchesAlumniFilter);
+    const grid = q("[data-ny-alumni-grid]");
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="ny-empty">当前筛选条件下暂无对应毕业明星，点上方「清除企业队筛选」或切换分类试试。</div>`;
+      return;
+    }
+    grid.innerHTML = filtered.map((a) => {
+      const cs = corpStyleOf(a.corpId);
+      const almaColor = a.almaColor || "#00995D";
+      const isRookie = String(a.almaMater || "").includes("2026届");
+      const initials = String(a.runner || "").slice(0, 1);
+      const avatarHtml = a.photo
+        ? `<img class="ny-avatar-img" src="${escapeHtml(a.photo)}" alt="${escapeHtml(a.runner)}官方头像" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><span class="ny-avatar-fallback" style="display:none">${escapeHtml(initials)}</span>`
+        : `<span class="ny-avatar-fallback">${escapeHtml(initials)}</span>`;
+      return `
+        <article class="ny-alumni-card" style="--ny-team-color:${escapeHtml(cs.color)};--ny-team-dark:${escapeHtml(cs.dark)};--ny-corp-tint:${escapeHtml(cs.tint)};--alma-color:${escapeHtml(almaColor)}">
+          <div class="ny-alumni-head">
+            <div class="ny-avatar-wrap">${avatarHtml}</div>
+            <div class="ny-alumni-info">
+              <div class="ny-alumni-top">
+                <span class="ny-runner-name">${escapeHtml(a.runner)}</span>
+                <span class="ny-grad-badge ${isRookie ? "is-rookie" : ""}">${isRookie ? "应届首秀" : "往届名将"}</span>
+              </div>
+              <div class="ny-alumni-meta">
+                <span class="ny-meta-tag is-corp">${escapeHtml(a.corpTeam)}</span>
+                <span class="ny-meta-tag"><span class="ny-alma-dot" aria-hidden="true"></span>${escapeHtml(a.almaMater)}</span>
+              </div>
+            </div>
+          </div>
+          <p class="ny-alumni-note">${escapeHtml(a.note || "")}</p>
+          <div class="ny-alumni-status">${escapeHtml(a.entryStatus || "待官方区间名单公布")}</div>
+        </article>`;
+    }).join("");
+  }
+
+  /* ========== 站长校准面板（仅 ?admin=1） ========== */
+  const f = (name) => q(`[data-ny-f="${name}"]`);
+  function updateLandmarkDatalist(legNum) {
+    const leg = legs.find((l) => l.leg === legNum);
+    const dl = q("[data-ny-lm-datalist]");
+    if (!dl || !leg) return;
+    dl.innerHTML = (leg.landmarks || [])
+      .map((lm) => `<option value="${escapeHtml(lm.name)}">${Number(lm.km).toFixed(1)} km · ${escapeHtml(lm.timeCst)}</option>`)
+      .join("");
+  }
+  function seedCalibForm(srcLive) {
+    const src = srcLive || state.live;
+    f("mode").value = src.mode || "live";
+    f("leg").value = String(src.leg || 1);
+    f("km").value = String(Number(src.km || 0).toFixed(1));
+    f("timeCst").value = src.timeCst || startTimeCst;
+    f("checkpoint").value = src.checkpoint || "";
+    f("note").value = src.note || "";
+    const top = src.topTeams || [];
+    if (featuredTeams[0]) f("top1").value = teamMap.has(top[0]?.teamId) ? top[0].teamId : featuredTeams[0].id;
+    if (featuredTeams[1]) f("top2").value = teamMap.has(top[1]?.teamId) ? top[1].teamId : featuredTeams[1].id;
+    if (featuredTeams[2]) f("top3").value = teamMap.has(top[2]?.teamId) ? top[2].teamId : featuredTeams[2].id;
+    f("gap2").value = top[1]?.gap || "+0:12";
+    f("gap3").value = top[2]?.gap || "+0:28";
+    updateLandmarkDatalist(Number(f("leg").value));
+    refreshCalibPreviewJson();
+  }
+  function readCalibPayload() {
+    const mode = f("mode").value;
+    const legNum = Number(f("leg").value);
+    const kmVal = Number(f("km").value);
+    const timeVal = f("timeCst").value.trim();
+    if (!Number.isFinite(kmVal) || kmVal < 0 || kmVal > totalKm) return { error: `累计公里数需在 0–${totalKm} 之间` };
+    if (!isValidTimeCst(timeVal)) return { error: "北京时间请填写 HH:MM（如 08:51）" };
+    const legObj = legs.find((l) => l.leg === legNum) || legs[0];
+    const checkpoint = f("checkpoint").value.trim() || `${legObj?.name || `${legNum}区`}路段`;
+    const topTeams = [];
+    const seen = new Set();
+    [f("top1").value, f("top2").value, f("top3").value].forEach((id, idx) => {
+      if (!id || seen.has(id) || !teamMap.has(id)) return;
+      seen.add(id);
+      const rank = topTeams.length + 1;
+      topTeams.push({
+        rank,
+        teamId: id,
+        name: teamMap.get(id).name,
+        gap: rank === 1 ? (mode === "pre_race" ? "待起跑" : "领跑") : (idx === 1 ? f("gap2").value.trim() : f("gap3").value.trim()),
+      });
+    });
+    const note = f("note").value.trim() || `${topTeams[0]?.name || "领跑集团"} 正经过${checkpoint}附近。`;
+    return {
+      payload: {
+        edition: Number(course.edition || 71),
+        mode, leg: legNum, checkpoint,
+        km: Number(kmVal.toFixed(1)),
+        paceMinPerKm: 2.9,
+        timestamp: `${course.date || "2027-01-01"}T${timeVal}:00+08:00`,
+        timeCst: timeVal,
+        source: "manual_override",
+        sourceLabel: mode === "pre_race" ? "赛前待机" : (mode === "finished" ? "已完赛" : "手动校准"),
+        topTeams, note,
+      },
+    };
+  }
+  function refreshCalibPreviewJson() {
+    const res = readCalibPayload();
+    const msgEl = q("[data-ny-calib-msg]");
+    if (res.error) { msgEl.textContent = res.error; msgEl.classList.add("is-err"); return null; }
+    msgEl.classList.remove("is-err");
+    q("[data-ny-json-preview]").textContent = JSON.stringify(res.payload, null, 2);
+    return res.payload;
+  }
+  function showCalibMsg(text, isErr = false) {
+    const msgEl = q("[data-ny-calib-msg]");
+    msgEl.textContent = text;
+    msgEl.classList.toggle("is-err", isErr);
+  }
+
+  /* ========== 事件绑定 ========== */
+  root.querySelectorAll("[data-ny-engine]").forEach((b) => {
+    b.addEventListener("click", () => setMapEngine(b.dataset.nyEngine));
+  });
+  root.querySelectorAll("[data-ny-cam]").forEach((b) => {
+    b.addEventListener("click", () => {
+      root.querySelectorAll("[data-ny-cam]").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      fly3dPreset(b.dataset.nyCam);
+    });
+  });
+  root.querySelectorAll("[data-ny-leg]").forEach((p) => {
+    p.addEventListener("click", () => selectLeg(Number(p.dataset.nyLeg)));
+  });
+  root.querySelectorAll("[data-ny-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.previewLive = null;
+      state.viewMode = btn.dataset.nyMode;
+      if (state.viewMode === "live") stopSim();
+      renderTickerAndMap();
+    });
+  });
+  q("[data-ny-play]").addEventListener("click", toggleSim);
+  q("[data-ny-slider]").addEventListener("input", (e) => {
+    stopSim();
+    state.previewLive = null;
+    state.viewMode = "sim";
+    state.simMin = Number(e.target.value);
+    const l = legByKm(kmFromMin(state.simMin));
+    if (l && l.leg !== state.activeLeg) {
+      state.activeLeg = l.leg;
+      update3dActiveLeg();
+      renderLegBadges();
+      renderLegSidebar();
+    }
+    renderTickerAndMap(true);
+  });
+  q("[data-ny-exit-preview]").addEventListener("click", () => {
+    state.previewLive = null;
+    renderTickerAndMap();
+    updateCountdown();
+  });
+
+  root.querySelectorAll("[data-ny-af]").forEach((b) => {
+    b.addEventListener("click", () => {
+      state.alumniFilter = b.dataset.nyAf;
+      renderAlumniFilters();
+      renderAlumni();
+    });
+  });
+  q("[data-ny-clear-corp]").addEventListener("click", () => {
+    state.selectedCorpId = "";
+    renderCorpSpotlight();
+    renderAlumniFilters();
+    renderAlumni();
+  });
+  q("[data-ny-search]").addEventListener("input", (e) => {
+    state.searchQuery = e.target.value || "";
+    renderAlumni();
+  });
+
+  root.querySelectorAll("[data-ny-f]").forEach((input) => {
+    input.addEventListener("input", () => {
+      if (input.dataset.nyF === "leg") {
+        const legNum = Number(input.value);
+        updateLandmarkDatalist(legNum);
+        const legObj = legs.find((l) => l.leg === legNum);
+        if (legObj) {
+          f("km").value = Number(legObj.startKm).toFixed(1);
+          f("timeCst").value = legObj.startTimeCst;
+          f("checkpoint").value = legObj.from;
+        }
+      }
+      refreshCalibPreviewJson();
+    });
+    input.addEventListener("change", refreshCalibPreviewJson);
+  });
+  q("[data-ny-apply-preview]").addEventListener("click", () => {
+    const payload = refreshCalibPreviewJson();
+    if (!payload) return;
+    stopSim();
+    state.previewLive = payload;
+    state.activeLeg = payload.leg;
+    update3dActiveLeg();
+    renderLegBadges();
+    renderLegSidebar();
+    renderTickerAndMap();
+    updateCountdown();
+    showCalibMsg("已应用到本地地图预览（未改动线上文件）");
+  });
+  q("[data-ny-copy-json]").addEventListener("click", async () => {
+    const payload = refreshCalibPreviewJson();
+    if (!payload) return;
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+      showCalibMsg("已复制 JSON 到剪贴板");
+    } catch {
+      showCalibMsg("请手动复制下方 JSON");
+    }
+  });
+  q("[data-ny-download-json]").addEventListener("click", () => {
+    const payload = refreshCalibPreviewJson();
+    if (!payload) return;
+    const blob = new Blob([`${JSON.stringify(payload, null, 2)}\n`], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "newyear-live.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showCalibMsg("已触发下载 newyear-live.json");
+  });
+  q("[data-ny-reset-preview]").addEventListener("click", () => {
+    state.previewLive = null;
+    seedCalibForm(state.live);
+    state.activeLeg = Number(state.live.leg || 1);
+    update3dActiveLeg();
+    renderLegBadges();
+    renderLegSidebar();
+    renderTickerAndMap();
+    updateCountdown();
+    showCalibMsg("已重置为当前文件数据");
+  });
+
+  async function pollLive(force = false) {
+    if (!force && state.live?.mode !== "live" && !isContainerVisible(containerEl)) return;
+    try {
+      const res = await fetch(`${LIVE_URL}?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) return;
+      state.live = await res.json();
+      if (!state.previewLive) {
+        if (state.live.mode === "live" && state.viewMode !== "sim") {
+          state.activeLeg = Number(state.live.leg || state.activeLeg);
+          update3dActiveLeg();
+          renderLegBadges();
+          renderLegSidebar();
+        }
+        renderTickerAndMap();
+        updateCountdown();
+      }
+    } catch { /* ignore */ }
+  }
+
+  /* ========== 首次渲染 ========== */
+  renderLegBadges();
+  renderLegSidebar();
+  renderAlumniFilters();
+  renderAlumni();
+  seedCalibForm(state.live);
+  renderTickerAndMap(true);
+  updateCountdown();
+  initMap3d();
+
+  state.countdownTimer = setInterval(updateCountdown, 1000);
+  state.pollTimer = setInterval(() => pollLive(false), POLL_INTERVAL_MS);
+
+  containerEl.__nyRefresh = () => {
+    if (state.map3dReady) state.map3d.resize();
+    else if (!state.map3dInitStarted) initMap3d();
+    renderLegBadges();
+    renderTickerAndMap(true);
+    updateCountdown();
+  };
+}

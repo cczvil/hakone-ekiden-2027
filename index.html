@@ -32,6 +32,7 @@
           <button class="nav-tab" data-tab="rankings" role="tab" aria-selected="false" type="button">走势与冠军</button>
           <button class="nav-tab" data-tab="teams" role="tab" aria-selected="false" type="button">21 校名鉴</button>
           <button class="nav-tab" data-tab="guide" role="tab" aria-selected="false" type="button">观赛攻略</button>
+          <button class="nav-tab nav-tab-ny" data-tab="newyear" role="tab" aria-selected="false" type="button">新年驿传</button>
         </nav>
         <div class="pill-utils">
           <button id="my-team-header-btn" class="my-team-pill" type="button" title="点击查看或选择我的主队">
@@ -119,6 +120,12 @@
 
       <!-- 官方风 Topics：三大争冠主线（左标题 + 右红标 Pickup 列表） -->
       <div class="page-wrap">
+        <button class="ny-entry-strip" data-go-tab="newyear" type="button">
+          <span class="ny-entry-badge">元旦先看</span>
+          <span class="ny-entry-text">1月1日第71回新年驿传：群马 7 区 100 km 实业团巅峰战，追踪黑田朝日、盐出翔太、青木瑠郁等箱根毕业明星首秀</span>
+          <span class="ny-entry-arrow" aria-hidden="true">→</span>
+        </button>
+
         <div class="official-topics">
           <div class="topics-left">
             <span class="red-dot-label"><span class="dot"></span>Topics &amp; Stories</span>
@@ -619,13 +626,24 @@
               <thead><tr><th>日期</th><th>北京时间</th><th>日本时间</th><th>重要节点</th></tr></thead>
               <tbody>
                 <tr><td class="tnum">2026-12-29</td><td class="tnum">约下午</td><td class="tnum">同日公布</td><td>21 队正式公布 1–10 区初步区间出战名单</td></tr>
-                <tr><td class="tnum">2027-01-02</td><td class="tnum">约 05:50</td><td class="tnum">06:50</td><td>往路「当日变更」揭晓</td></tr>
+                <tr><td class="tnum">2027-01-02</td><td class="tnum">05:45</td><td class="tnum">06:45</td><td>往路「当日变更」揭晓（第 103 回新规提前 5 分钟）</td></tr>
                 <tr><td class="tnum">2027-01-02</td><td class="tnum">07:00 – 12:20</td><td class="tnum">08:00 – 13:20</td><td>往路正赛（1–5区，大手町 → 芦之湖，107.5 km）</td></tr>
                 <tr><td class="tnum">2027-01-03</td><td class="tnum">约 05:50</td><td class="tnum">06:50</td><td>复路「当日变更」揭晓</td></tr>
                 <tr><td class="tnum">2027-01-03</td><td class="tnum">07:00 – 12:25</td><td class="tnum">08:00 – 13:25</td><td>复路正赛（6–10区，芦之湖 → 大手町，109.6 km）</td></tr>
               </tbody>
             </table>
           </div>
+        </div>
+
+        <div id="rules-section" class="section-spacer">
+          <div class="official-sec-head">
+            <div>
+              <span class="red-dot-label"><span class="dot"></span>Rules &amp; Changes</span>
+              <h2 class="official-h2">赛事核心规则与第 103 回新规</h2>
+            </div>
+            <span class="sec-note">据关东学连《竞技实施要项》与箱根官网整理</span>
+          </div>
+          <div id="rules-grid" class="rules-grid"></div>
         </div>
 
         <div class="section-spacer">
@@ -638,6 +656,11 @@
           <div id="glossary-grid" class="glossary-grid"></div>
         </div>
       </div>
+    </section>
+
+    <!-- ==================== 频道 6：2027 新年驿传 ==================== -->
+    <section id="tab-newyear" class="tab-panel" role="tabpanel" aria-label="2027新年驿传" hidden>
+      <div id="newyear-root"></div>
     </section>
 
     <!-- 隐藏式站长校准面板（?admin=1 或页脚） -->
@@ -730,21 +753,23 @@
     <p class="a2hs-tip-note">小提示：如果是在微信、小红书或抖音里直接打开的，先点右上角「在默认浏览器打开」，再按上面两步添加即可。</p>
   </div>
 
-  <!-- 手机底部大拇指 5 Tab 导航 -->
+  <!-- 手机底部大拇指 6 Tab 导航 -->
   <nav class="mobile-bottom-nav no-poster" role="tablist" aria-label="手机端导航">
     <button class="mb-tab active" data-tab="overview" type="button"><span class="mb-icon">◉</span><span>总览</span></button>
     <button class="mb-tab" data-tab="map" type="button"><span class="mb-icon">◈</span><span>地图</span></button>
     <button class="mb-tab" data-tab="rankings" type="button"><span class="mb-icon">∿</span><span>走势</span></button>
     <button class="mb-tab" data-tab="teams" type="button"><span class="mb-icon">⛨</span><span>21校</span></button>
     <button class="mb-tab" data-tab="guide" type="button"><span class="mb-icon">▤</span><span>攻略</span></button>
+    <button class="mb-tab" data-tab="newyear" type="button"><span class="mb-icon">✦</span><span>新年</span></button>
   </nav>
 
   <footer class="footer">
     <div class="footer-inner">
-      <p><strong>数据与声明：</strong>本页为民间中文观赛手册，非官方站点。第 99–102 回历代冠军、往复路记录及 21 校信息整理自公开权威报道；3D 地形思路致敬开源项目 <code>nagix/hakone-ekiden</code>。未公布的 2027 区间出战名单不作臆测。</p>
+      <p><strong>数据与声明：</strong>本页为民间中文观赛手册，非官方站点。第 99–102 回历代冠军、往复路记录及 21 校信息整理自公开权威报道；3D 地形思路致敬开源项目 <code>nagix/hakone-ekiden</code>。第 103 回已同步 12 月 29 日官方初步区间名单，比赛日早晨同步当日变更。</p>
       <div class="footer-links">
-        <span>规划域名：hakone.zwtravel.lol</span>
-        <button id="open-admin-btn" class="link-btn no-poster" type="button">站长校准入口</button>
+        <span>整理与维护：<strong>@Zev带你看比赛</strong>（小红书 / 抖音）</span>
+        <span aria-hidden="true">·</span>
+        <span>hakone.zwtravel.lol</span>
       </div>
     </div>
   </footer>
