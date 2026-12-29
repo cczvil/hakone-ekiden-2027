@@ -10,7 +10,7 @@ const NODE_INFO = {
   otemachi: { name: "大手町（读卖新闻社前）", outboundLeg: 1, inboundLeg: 10, elevation: "5 m", timeOut: "07:00（起跑）", timeIn: "约 12:24（终点）", tip: "箱根驿传圣地起终点。1 月 2 日清晨 21 校齐发，次日在此迎接最后一棒归来。" },
   tsurumi: { name: "鹤见中继所", outboundLeg: 1, inboundLeg: 9, elevation: "4 m", timeOut: "约 08:01", timeIn: "约 11:11", tip: "往路首次交接站；复路是最揪心的提前起跑高发地。" },
   totsuka: { name: "户冢中继所", outboundLeg: 2, inboundLeg: 8, elevation: "68 m", timeOut: "约 09:07", timeIn: "约 10:03", tip: "紧接往路「花之 2 区」权太坂与户冢之壁，复路「游行寺坂」终局。" },
-  hiratsuka: { name: "平塚中继所（湘南海岸公园）", outboundLeg: 3, inboundLeg: 7, elevation: "6 m", timeOut: "约 10:08", timeIn: "约 08:59", tip: "毗邻相模湾与国道 134 号，晴日可远眺富士山，冬季海风凛冽。" },
+  hiratsuka: { name: "平冢中继所（湘南海岸公园）", outboundLeg: 3, inboundLeg: 7, elevation: "6 m", timeOut: "约 10:08", timeIn: "约 08:59", tip: "毗邻相模湾与国道 134 号，晴日可远眺富士山，冬季海风凛冽。" },
   odawara: { name: "小田原中继所（铃广前）", outboundLeg: 4, inboundLeg: 6, elevation: "28 m", timeOut: "约 11:09", timeIn: "约 07:57", tip: "箱根登山战起跑线与下山战终点门户。" },
   peak: { name: "国道 1 号最高点（874 m）", outboundLeg: 5, inboundLeg: 6, elevation: "874 m", timeOut: "约 12:05", timeIn: "约 07:14", tip: "全线最高海拔点！气温常接近 0°C，5 区翻越于此，6 区从此俯冲直下。" },
   ashinoko: { name: "箱根·芦之湖", outboundLeg: 5, inboundLeg: 6, elevation: "725 m", timeOut: "约 12:20（终点）", timeIn: "07:00（起点）", tip: "湖畔红鸟居与富士山构成箱根最经典画面，往路冠军在此诞生。" },
@@ -20,7 +20,7 @@ const QUIZ_QUESTIONS = [
   { id: "vibe", title: "1. 你看箱根驿传最想看哪种剧情？", options: [
     { key: "dynasty", label: "王朝连霸与名帅谢幕" },
     { key: "triple", label: "青春风暴冲刺三冠王" },
-    { key: "underdog", label: "三连亚后悲愿首冠逆袭" },
+    { key: "underdog", label: "三连亚后队史首冠逆袭" },
     { key: "comeback", label: "跌入预选赛后王者归来" },
   ]},
   { id: "moment", title: "2. 最戳中你的燃点是什么？", options: [
@@ -283,7 +283,7 @@ function computeQuizRec() {
     toyo: "你欣赏逆境回归，东洋「铁绀」21 年首战预选赛强势头名归来。",
     chuo: "你爱看纯粹速度，中央大学均速 28:02.00 傲视群雄。",
     komazawa: "你懂传统底蕴，藤色驹泽年轻军团蓄势待发。",
-    tokai: "你喜欢黑马复苏，东海蓝三本柱重返正赛。",
+    tokai: "你喜欢黑马复苏，东海蓝三大主力重返正赛。",
     soka: "你关注稳步上升的力量，创价全日本季军下山犀利。",
   };
   return { team: state.teamMap.get(id), reason: reasons[id] };
@@ -354,13 +354,13 @@ function renderMapSvgBadges() {
   const meta = dayMeta(state.day);
   if (state.day === "outbound") {
     $("map-day-title").textContent = "往路路线图（1区 → 5区）";
-    $("map-day-sub").textContent = `${meta.from} → 鹤见 → 户冢 → 平塚 → 小田原 → ${meta.to} · ${meta.totalDistanceKm} km`;
+    $("map-day-sub").textContent = `${meta.from} → 鹤见 → 户冢 → 平冢 → 小田原 → ${meta.to} · ${meta.totalDistanceKm} km`;
     $("label-otemachi-sub").textContent = "往路起点（07:00 CST）";
     $("label-ashinoko-sub").textContent = "往路终点（约12:20）";
     $("sim-end-bound").textContent = "12:20 预计完赛";
   } else {
     $("map-day-title").textContent = "复路路线图（6区 → 10区）";
-    $("map-day-sub").textContent = `${meta.from} → 小田原 → 平塚 → 户冢 → 鹤见 → ${meta.to} · ${meta.totalDistanceKm} km`;
+    $("map-day-sub").textContent = `${meta.from} → 小田原 → 平冢 → 户冢 → 鹤见 → ${meta.to} · ${meta.totalDistanceKm} km`;
     $("label-otemachi-sub").textContent = "复路终点（约12:24）";
     $("label-ashinoko-sub").textContent = "复路起点（07:00）";
     $("sim-end-bound").textContent = "12:24 预计完赛";
@@ -439,12 +439,21 @@ function currentRunnerState() {
   return { day: state.day, km: kmFromMin(state.day, state.simMinutes), timeCst: fmtCst(state.simMinutes), modeLabel: state.viewMode === "live" ? "赛前待机" : "演练预览", topTeams: topDef };
 }
 
+function getRunnerForTeamLeg(teamId, legNum) {
+  if (!teamId || !legNum) return null;
+  const entry = state.entries?.teams?.[teamId]?.[String(legNum)];
+  return entry && entry.runner ? entry : null;
+}
+
 function updateRunnersAndTicker() {
   const cur = currentRunnerState();
   const leg = legByKm(cur.day, cur.km);
   const ev = interpElev(cur.day, cur.km);
   const lm = nearestLandmark(leg, cur.km);
-  const top3 = cur.topTeams;
+  const top3 = cur.topTeams.map((item) => {
+    const entry = getRunnerForTeamLeg(item.teamId, leg.leg);
+    return entry ? { ...item, runnerName: entry.runner, runnerGrade: entry.grade || "", isChange: Boolean(entry.isChange) } : item;
+  });
 
   // 同步 SVG 光标
   if (!$("mapsvg-wrapper").hidden) {
@@ -456,10 +465,19 @@ function updateRunnersAndTicker() {
     $("runner-pulse-1").setAttribute("cx", p1.x.toFixed(1)); $("runner-pulse-1").setAttribute("cy", p1.y.toFixed(1)); $("runner-pulse-1").setAttribute("fill", c1);
     $("runner-dot-2").setAttribute("cx", p2.x.toFixed(1)); $("runner-dot-2").setAttribute("cy", p2.y.toFixed(1)); $("runner-dot-2").setAttribute("fill", state.teamMap.get(top3[1]?.teamId)?.tasuki?.primary || "#D6336C"); $("runner-dot-2").style.opacity = cur.km > 0.6 ? "0.94" : "0";
     $("runner-dot-3").setAttribute("cx", p3.x.toFixed(1)); $("runner-dot-3").setAttribute("cy", p3.y.toFixed(1)); $("runner-dot-3").setAttribute("fill", state.teamMap.get(top3[2]?.teamId)?.tasuki?.primary || "#00995D"); $("runner-dot-3").style.opacity = cur.km > 1.2 ? "0.88" : "0";
-    const cx = Math.max(80, Math.min(880, p1.x));
+    const leadTeamLabel = state.teamMap.get(top3[0]?.teamId)?.shortName || top3[0]?.name || "集团";
+    const calloutText = top3[0]?.runnerName ? `领跑：${leadTeamLabel} · ${top3[0].runnerName}` : `领跑：${leadTeamLabel}`;
+    const calloutEl = $("runner-callout-text");
+    calloutEl.textContent = calloutText;
+    const estWidth = Math.max(112, Math.min(240, calloutText.length * 11.2 + 24));
+    const calloutRect = $("runner-callout").querySelector("rect");
+    if (calloutRect) {
+      calloutRect.setAttribute("x", (-estWidth / 2).toFixed(1));
+      calloutRect.setAttribute("width", estWidth.toFixed(1));
+    }
+    const cx = Math.max(estWidth / 2 + 8, Math.min(960 - estWidth / 2 - 8, p1.x));
     const cy = p1.y < 86 ? p1.y + 66 : (p1.x < 150 ? p1.y - 12 : p1.y - 10);
     $("runner-callout").setAttribute("transform", `translate(${cx.toFixed(1)},${cy.toFixed(1)})`);
-    $("runner-callout-text").textContent = `领跑：${state.teamMap.get(top3[0]?.teamId)?.shortName || top3[0]?.name || "集团"}`;
   }
 
   // 同步 3D 地图
@@ -475,7 +493,9 @@ function updateRunnersAndTicker() {
   $("ticker-top3").innerHTML = top3.slice(0, 3).map((item, idx) => {
     const t = state.teamMap.get(item.teamId);
     const col = t?.uniform?.tasukiBg || t?.tasuki?.primary || "#64748B";
-    return `<span class="top3-chip"><span class="top3-rank" style="background:${escapeHtml(col)};color:${escapeHtml(t?.tasuki?.textOnColor || "#FFF")}">${idx + 1}</span><span>${escapeHtml(t?.shortName || item.name)}</span>${item.gap ? `<span class="top3-gap tnum">${escapeHtml(item.gap)}</span>` : ""}</span>`;
+    const teamLabel = t?.shortName || item.name;
+    const labelWithRunner = item.runnerName ? `${teamLabel} · ${item.runnerName}` : teamLabel;
+    return `<span class="top3-chip"><span class="top3-rank" style="background:${escapeHtml(col)};color:${escapeHtml(t?.tasuki?.textOnColor || "#FFF")}">${idx + 1}</span><span>${escapeHtml(labelWithRunner)}</span>${item.gap ? `<span class="top3-gap tnum">${escapeHtml(item.gap)}</span>` : ""}</span>`;
   }).join("");
   $("sim-clock-readout").textContent = cur.timeCst;
   renderElevationChart(cur.km);
@@ -489,6 +509,17 @@ function renderLegPillsAndDetail() {
 
   const leg = state.course.legs.find((l) => l.leg === state.activeLegNum);
   const stars = "★".repeat(leg.difficulty) + "☆".repeat(5 - leg.difficulty);
+  const top5 = leg.recordTop5 || [];
+  const allTimeHtml = top5.length
+    ? `<div class="leg-alltime-row"><span><strong>区间纪录：</strong>${escapeHtml(top5[0].runner)}${top5[0].grade ? `（${escapeHtml(top5[0].grade)}）` : ""} · ${escapeHtml(top5[0].team)}</span><span class="tnum"><strong style="color:var(--red)">${escapeHtml(top5[0].time)}</strong>（${escapeHtml(top5[0].edition)}）</span></div>
+       <details class="leg-top5-details">
+         <summary>查看本区历代前五（${escapeHtml(leg.recordTop5Since || "截至第102回")}）</summary>
+         <table class="leg-top5-table"><tbody>
+           ${top5.map((r) => `<tr><td class="t5-rank tnum">${r.rank}</td><td><strong>${escapeHtml(r.runner)}</strong>${r.grade ? ` <small>${escapeHtml(r.grade)}</small>` : ""}<div class="t5-school">${escapeHtml(r.team)} · ${escapeHtml(r.edition)}</div></td><td class="t5-time tnum">${escapeHtml(r.time)}</td></tr>`).join("")}
+         </tbody></table>
+         <p class="leg-top5-note">数据整理自箱根驿传官网历史区间纪录（截至第102回）。</p>
+       </details>`
+    : "";
   $("leg-detail-card").innerHTML = `
     <div class="leg-head"><span class="leg-number">${escapeHtml(leg.name)}</span><span class="leg-nick">${escapeHtml(leg.nickname)}</span></div>
     <div class="leg-route-line">${escapeHtml(leg.from)} → ${escapeHtml(leg.to)}</div>
@@ -499,6 +530,7 @@ function renderLegPillsAndDetail() {
       <div class="stat-box"><span>难度</span><strong>${stars}</strong></div>
     </div>
     <div class="record-box"><div><strong>第102回区间赏：</strong>${escapeHtml(leg.record102.runner)}（${escapeHtml(leg.record102.team)}）</div><div class="tnum"><strong>${escapeHtml(leg.record102.time)}</strong> · <span style="color:var(--red)">${escapeHtml(leg.record102.note)}</span></div></div>
+    ${allTimeHtml}
     <ul class="landmarks-list">
       ${leg.landmarks.map((lm) => `<li class="landmark-item"><span class="lm-time tnum">${escapeHtml(lm.timeCst)}</span><div><div class="lm-head"><span class="lm-name">${escapeHtml(lm.name)}</span><span class="lm-meta tnum">${lm.legKm}km · ${lm.elevation}m</span></div><div class="lm-tip">${escapeHtml(lm.tip)}</div></div></li>`).join("")}
     </ul>
@@ -583,18 +615,22 @@ function renderRankingsChart() {
   });
   if (!data.series?.length) return;
   const focus = state.rankFocusTeamId || (state.myTeamId && data.series.some((s) => s.teamId === state.myTeamId) ? state.myTeamId : null);
-  const rev = Math.max(1, Math.min(state.rankRevealCount, nodes.length));
+  const maxSeriesLen = Math.max(...data.series.map((s) => (s.ranks ? s.ranks.length : 0)));
+  const rev = Math.max(1, Math.min(state.rankRevealCount, nodes.length, maxSeriesLen || 1));
   [...data.series].sort((a, b) => (a.teamId === focus ? 1 : b.teamId === focus ? -1 : 0)).forEach((s) => {
     const isF = !focus || s.teamId === focus;
-    const pts = s.ranks.slice(0, rev).map((r, i) => `${xOf(i).toFixed(1)},${yOf(r).toFixed(1)}`);
+    const avail = (s.ranks || []).slice(0, rev);
+    if (!avail.length) return;
+    const pts = avail.map((r, i) => `${xOf(i).toFixed(1)},${yOf(r).toFixed(1)}`);
     svg.appendChild(el("polyline", { points: pts.join(" "), fill: "none", stroke: s.color, "stroke-width": s.teamId === focus ? 4.5 : (isF ? 2.6 : 1.8), "stroke-linejoin": "round", opacity: isF ? 0.95 : 0.16, class: "rank-line" }))
       .addEventListener("click", () => { state.rankFocusTeamId = state.rankFocusTeamId === s.teamId ? null : s.teamId; renderRankingsTeamChips(); renderRankingsChart(); });
-    s.ranks.slice(0, rev).forEach((r, i) => {
+    avail.forEach((r, i) => {
       svg.appendChild(el("circle", { cx: xOf(i), cy: yOf(r), r: s.teamId === focus ? 6 : 4, fill: s.color, stroke: "#FFF", "stroke-width": 1.6, opacity: isF ? 1 : 0.2 }));
       if (s.teamId === focus) svg.appendChild(el("text", { x: xOf(i), y: yOf(r) - 10, "text-anchor": "middle", "font-size": 11.5, "font-weight": 700, fill: s.color }, `${r}`));
     });
-    const lr = s.ranks[rev - 1];
-    svg.appendChild(el("text", { x: xOf(rev - 1) + 12, y: yOf(lr) + 4, "font-size": s.teamId === focus ? 13 : 11.5, "font-weight": 700, fill: s.color, opacity: isF ? 1 : 0.24 }, `${s.shortName} #${lr}`));
+    const lastIdx = avail.length - 1;
+    const lr = avail[lastIdx];
+    svg.appendChild(el("text", { x: xOf(lastIdx) + 12, y: yOf(lr) + 4, "font-size": s.teamId === focus ? 13 : 11.5, "font-weight": 700, fill: s.color, opacity: isF ? 1 : 0.24 }, `${s.shortName} #${lr}`));
   });
   const cn = nodes[rev - 1];
   $("rankings-story-strip").innerHTML = cn ? `<div><strong>${escapeHtml(cn.label)}：</strong>${escapeHtml(cn.headline)}</div><div style="color:var(--ink-muted)">${escapeHtml(cn.comment)}</div>` : "";
@@ -722,6 +758,10 @@ function openTeamDrawer(id) {
     const it = te[String(n)];
     return `<div class="drawer-entry-cell"><strong>${n}区</strong>${it ? `${escapeHtml(it.runner)}${it.isChange ? `<span class="change-tag">变更</span>` : ""}` : `<span style="color:var(--ink-soft)">12/29待公布</span>`}</div>`;
   }).join("");
+  const reserves = state.entries?.reserves?.[t.id] || [];
+  const reservesHtml = reserves.length
+    ? `<div class="drawer-reserves-list">${reserves.map((r) => `<span class="drawer-reserve-chip">${escapeHtml(r.runner)}${r.grade ? `<small>${escapeHtml(r.grade)}</small>` : ""}</span>`).join("")}</div>`
+    : `<p style="font-size:12.5px;color:var(--ink-soft);margin:0;">暂无候补名单数据（比赛日早晨最多可替换 6 人，单日最多 4 人）。</p>`;
   $("drawer-body").innerHTML = `
     <p style="font-weight:700;font-size:15px;margin:0 0 8px;">${escapeHtml(t.headline)}</p>
     <p style="font-size:13.5px;color:var(--ink-muted);margin:0 0 14px;">${escapeHtml(t.story)}</p>
@@ -731,6 +771,7 @@ function openTeamDrawer(id) {
     </div>
     <h4>已核实注目选手</h4>${pHtml}
     <h4>第 103 回 1–10 区出战名单</h4><div class="drawer-entries-grid">${eGrid}</div>
+    <h4>候补 6 人（当日变更候选）</h4>${reservesHtml}
   `;
   $("drawer-fav-btn").addEventListener("click", () => { setMyTeam(t.id); openTeamDrawer(t.id); });
   $("drawer-rank-btn").addEventListener("click", () => { closeTeamDrawer(); state.rankEdition = "102"; state.rankFocusTeamId = t.id; switchTab("rankings"); renderRankingsTeamChips(); renderRankingsChart(); });
@@ -739,12 +780,109 @@ function openTeamDrawer(id) {
 }
 function closeTeamDrawer() { $("team-drawer-backdrop").hidden = true; $("team-drawer").hidden = true; }
 
+function wmoToCn(code) {
+  const c = Number(code);
+  if (c === 0) return "晴";
+  if (c === 1 || c === 2) return "晴间多云";
+  if (c === 3) return "阴 / 多云";
+  if (c === 45 || c === 48) return "雾";
+  if ([51, 53, 55, 61, 80].includes(c)) return "小雨";
+  if ([63, 65, 81, 82].includes(c)) return "中到大雨";
+  if ([71, 73, 75, 77, 85, 86].includes(c)) return "降雪";
+  if ([95, 96, 99].includes(c)) return "雷阵雨";
+  return "多云";
+}
+
+function renderWeatherCards(spots, liveMap = null, statusNote = "") {
+  const grid = $("weather-grid");
+  const noteEl = $("weather-status-note");
+  if (!grid || !spots?.length) return;
+  if (noteEl) noteEl.textContent = statusNote;
+  grid.innerHTML = spots.map((s) => {
+    const live = liveMap ? liveMap.get(s.id) : null;
+    const out = live?.outbound || s.baseline.outbound;
+    const inb = live?.inbound || s.baseline.inbound;
+    const fmtTemp = (d) => `${Math.round(d.min)}°C – ${Math.round(d.max)}°C`;
+    const windRow = (d) => (d.windMs != null ? `<span class="weather-wind tnum">阵风最大约 ${Number(d.windMs).toFixed(1)} m/s</span>` : "");
+    return `
+      <article class="weather-card">
+        <div class="weather-card-head">
+          <h3>${escapeHtml(s.name)}</h3>
+          <span class="weather-legs">${escapeHtml(s.legs)}</span>
+        </div>
+        <div class="weather-days">
+          <div class="weather-day-row">
+            <span class="weather-day-label">1/2 往路</span>
+            <span class="weather-cond">${escapeHtml(out.cond)}</span>
+            <span class="weather-temp tnum">${fmtTemp(out)}</span>
+            ${windRow(out)}
+          </div>
+          <div class="weather-day-row">
+            <span class="weather-day-label">1/3 复路</span>
+            <span class="weather-cond">${escapeHtml(inb.cond)}</span>
+            <span class="weather-temp tnum">${fmtTemp(inb)}</span>
+            ${windRow(inb)}
+          </div>
+        </div>
+        <p class="weather-tip">${escapeHtml(s.tip)}</p>
+      </article>
+    `;
+  }).join("");
+}
+
+async function fetchLiveWeather(weatherCfg) {
+  const spots = weatherCfg?.spots || [];
+  if (!spots.length) return;
+  try {
+    const results = await Promise.all(
+      spots.map(async (s) => {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max&wind_speed_unit=ms&timezone=Asia%2FTokyo&start_date=2027-01-02&end_date=2027-01-03`;
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error("weather fetch failed");
+        const data = await resp.json();
+        const times = data?.daily?.time || [];
+        const iOut = times.indexOf("2027-01-02");
+        const iIn = times.indexOf("2027-01-03");
+        if (iOut === -1 || iIn === -1) throw new Error("dates unavailable");
+        return [
+          s.id,
+          {
+            outbound: {
+              cond: wmoToCn(data.daily.weather_code[iOut]),
+              min: data.daily.temperature_2m_min[iOut],
+              max: data.daily.temperature_2m_max[iOut],
+              windMs: data.daily.wind_speed_10m_max?.[iOut],
+            },
+            inbound: {
+              cond: wmoToCn(data.daily.weather_code[iIn]),
+              min: data.daily.temperature_2m_min[iIn],
+              max: data.daily.temperature_2m_max[iIn],
+              windMs: data.daily.wind_speed_10m_max?.[iIn],
+            },
+          },
+        ];
+      })
+    );
+    renderWeatherCards(spots, new Map(results), "已同步 Open-Meteo 实时预报（赛前随气象自动更新）");
+  } catch {
+    // 静默保留静态趋势预报，不向用户报错
+  }
+}
+
 /* ========== 频道5：攻略与 .ics ========== */
 function renderGuide() {
   const wg = state.course.watchGuide || {};
+  if (wg.weather?.spots?.length) {
+    renderWeatherCards(wg.weather.spots, null, wg.weather.sourceNote || "");
+    fetchLiveWeather(wg.weather);
+  }
   $("golden-slots-grid").innerHTML = (wg.goldenSlots || []).map((s) => `<article class="golden-card"><span class="golden-badge">${escapeHtml(s.badge)}</span><div class="golden-time tnum">${escapeHtml(s.timeCst)}</div><div class="golden-day">${escapeHtml(s.dayLabel)} · 北京时间</div><h4>${escapeHtml(s.title)}</h4><p>${escapeHtml(s.reason)}</p></article>`).join("");
   $("online-channels-list").innerHTML = (wg.onlineChannels || []).map((c) => `<div class="guide-item"><div class="guide-item-head"><strong>${escapeHtml(c.name)}</strong><span class="access-pill">${escapeHtml(c.access)}</span></div><p>${escapeHtml(c.desc)}</p></div>`).join("");
   $("onsite-tips-list").innerHTML = (wg.onsiteTips || []).map((t) => `<div class="guide-item"><div class="guide-item-head"><strong>${escapeHtml(t.title)}</strong></div><p>${escapeHtml(t.desc)}</p></div>`).join("");
+  const routesEl = $("onsite-routes-list");
+  if (routesEl) {
+    routesEl.innerHTML = (wg.onsiteRoutes || []).map((r) => `<article class="onsite-route-card"><span class="onsite-route-tag">${escapeHtml(r.tag)}</span><h4>${escapeHtml(r.title)}</h4><p>${escapeHtml(r.desc)}</p></article>`).join("");
+  }
   $("glossary-grid").innerHTML = state.course.glossary.map((g) => `<article class="glossary-card"><h3>${escapeHtml(g.term)}</h3><p>${escapeHtml(g.desc)}</p></article>`).join("");
 }
 function downloadIcs() {

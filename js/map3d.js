@@ -291,7 +291,12 @@ export class Hakone3DMap {
         const core = m.el.querySelector(".ml-runner-core");
         const label = m.el.querySelector(".ml-runner-label");
         if (core) core.style.background = color;
-        if (label) label.textContent = `领跑：${team?.shortName || tInfo?.name || "集团"}`;
+        if (label) {
+          const teamLabel = team?.shortName || tInfo?.name || "集团";
+          label.textContent = tInfo?.runnerName
+            ? `领跑：${teamLabel} · ${tInfo.runnerName}`
+            : `领跑：${teamLabel}`;
+        }
       } else {
         m.el.style.background = color;
         m.el.style.opacity = km > Math.abs(off) * 0.5 ? "0.92" : "0";

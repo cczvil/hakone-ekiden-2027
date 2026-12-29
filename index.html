@@ -130,21 +130,21 @@
           </div>
           <div class="topics-right">
             <article class="pickup-row" data-open-team="waseda">
-              <div class="pickup-meta"><span class="pickup-badge">Pickup</span><span class="tnum">早稻田大学 · 臙脂</span></div>
+              <div class="pickup-meta"><span class="pickup-badge">Pickup</span><span class="tnum">早稻田大学 · 胭脂</span></div>
               <h3>冲击时隔 16 年、史上首次二度「大学驿传三冠王」</h3>
-              <p>出云、全日本双破大会纪录夺冠，拥有「山之名侦探」工藤慎作、山口竣平与超级一年级军团。</p>
+              <p>出云、全日本双破赛会纪录夺冠；2区铃木琉胤、5区「山之名侦探」工藤慎作领衔，搭配「令和三羽乌」超强一年级与替补席王牌山口竣平。</p>
               <span class="row-arrow" aria-hidden="true">→</span>
             </article>
             <article class="pickup-row" data-open-team="aoyama">
               <div class="pickup-meta"><span class="pickup-badge">Pickup</span><span class="tnum">青山学院大学 · 鲜绿</span></div>
               <h3>原晋监督谢幕战：冲击史无前例二度四连霸</h3>
-              <p>16 人万米均速 28:09.86 稳居顶尖，最大悬念是黑田朝日毕业后由谁镇守 5 区登山。</p>
+              <p>经历出云第 11、全日本第 4 低谷后强势反扑；12/29 5区暂挂松田祐真，替补席藏着黑田然与石川浩辉，当日变更悬念拉满。</p>
               <span class="row-arrow" aria-hidden="true">→</span>
             </article>
             <article class="pickup-row plain" data-open-team="kokugakuin">
               <div class="pickup-meta"><span class="plain-date tnum">国学院大学 · 黑边玫红</span></div>
               <h3>告别「三连亚」，主将野中恒亨领衔冲击队史首冠</h3>
-              <p>连续斩获上届箱根、本季出云和全日本三项亚军，阵容均衡完整，16 人均速 28:25.74。</p>
+              <p>连续三项大赛亚军后喊出「不再需要第二」；5区「山之硬汉」高石树直面工藤慎作，主将野中恒亨暂藏替补伺机出击。</p>
               <span class="row-arrow" aria-hidden="true">→</span>
             </article>
             <article class="pickup-row plain" data-open-team="chuo">
@@ -321,7 +321,7 @@
                     <g class="station-node clickable" data-node-key="hiratsuka" role="button" tabindex="0" transform="translate(418, 354)">
                       <circle r="14" fill="transparent" />
                       <circle r="6.2" class="node-core" fill="#0F5C55" stroke="#FFFFFF" stroke-width="2.2" />
-                      <text x="0" y="-13" text-anchor="middle" class="station-label">平塚中继所</text>
+                      <text x="0" y="-13" text-anchor="middle" class="station-label">平冢中继所</text>
                       <text x="0" y="20" text-anchor="middle" class="station-sub">海岸公园</text>
                     </g>
                     <g class="station-node clickable" data-node-key="odawara" role="button" tabindex="0" transform="translate(286, 386)">
@@ -354,7 +354,7 @@
                   </g>
                   <g transform="translate(28, 34)">
                     <text id="map-day-title" x="0" y="0" font-size="19" font-weight="800" fill="#1A1D21">往路路线图（1区 → 5区）</text>
-                    <text id="map-day-sub" x="0" y="19" font-size="11.2" fill="#52606A">大手町 → 鹤见 → 户冢 → 平塚 → 小田原 → 芦之湖 · 107.5 km</text>
+                    <text id="map-day-sub" x="0" y="19" font-size="11.2" fill="#52606A">大手町 → 鹤见 → 户冢 → 平冢 → 小田原 → 芦之湖 · 107.5 km</text>
                   </g>
                 </svg>
               </div>
@@ -534,7 +534,7 @@
             <div class="panel-head-dark compact">
               <div>
                 <h3>第 103 回 10 区间出战对阵矩阵</h3>
-                <p id="matrix-status-desc">区间初步名单将于 2026 年 12 月 29 日公布后导入。</p>
+                <p id="matrix-status-desc">已导入 2026 年 12 月 29 日公布的初步区间名单。</p>
               </div>
               <div class="matrix-day-btns">
                 <button class="btn btn-ghost-light btn-sm active" data-matrix-day="outbound" type="button">往路 1–5区</button>
@@ -569,6 +569,17 @@
           </div>
         </div>
 
+        <div id="weather-section" class="section-spacer">
+          <div class="official-sec-head">
+            <div>
+              <span class="red-dot-label"><span class="dot"></span>Race Weather</span>
+              <h2 class="official-h2">赛日沿线天气与风况（1月2日–3日）</h2>
+            </div>
+            <span id="weather-status-note" class="sec-note"></span>
+          </div>
+          <div id="weather-grid" class="weather-grid"></div>
+        </div>
+
         <div class="section-spacer">
           <div class="official-sec-head">
             <div>
@@ -585,10 +596,16 @@
             <div id="online-channels-list" class="guide-list"></div>
           </div>
           <div class="official-panel">
-            <div class="panel-head-dark compact"><div><h3>赴日现场观赛避坑速查</h3></div></div>
+            <div class="panel-head-dark compact"><div><h3>赴日现场观赛红线（据箱根驿传官网整理）</h3></div></div>
             <div id="onsite-tips-list" class="guide-list"></div>
           </div>
         </div>
+
+        <details class="onsite-routes-details section-spacer">
+          <summary>赴日进阶参考：电车追多区经典点位动线（以下为日本当地时间 JST · 点击展开）</summary>
+          <div id="onsite-routes-list" class="onsite-routes-list"></div>
+          <p class="onsite-routes-note">以上为现场观众实战经验整理，仅作路线参考；具体封路与站位服从当日现场指引。</p>
+        </details>
 
         <div class="section-spacer">
           <div class="official-sec-head">

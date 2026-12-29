@@ -17,7 +17,7 @@
       },
       {
         "leg": 3,
-        "label": "3区·平塚",
+        "label": "3区·平冢",
         "headline": "湘南海岸逆转，中央大学重返第 1",
         "comment": "中央大学本间飒跑出 1:00:08 区间赏夺回榜首，城西守住第 2，驹泽升至第 3，青山学院稳步爬升至第 8。"
       },
@@ -64,7 +64,7 @@
       "overall": { "teamId": "aoyama", "name": "青山学院大学", "time": "10:37:34" },
       "outbound": { "teamId": "aoyama", "name": "青山学院大学", "time": "05:18:08" },
       "inbound": { "teamId": "aoyama", "name": "青山学院大学", "time": "05:19:26" },
-      "note": "往复双冠 · 大会新三连霸"
+      "note": "往复双冠 · 破赛会纪录三连霸"
     },
     {
       "edition": 101,
@@ -99,7 +99,7 @@
     "nodes": [
       { "leg": 1, "label": "1区·鹤见", "headline": "待开赛", "comment": "" },
       { "leg": 2, "label": "2区·户冢", "headline": "待开赛", "comment": "" },
-      { "leg": 3, "label": "3区·平塚", "headline": "待开赛", "comment": "" },
+      { "leg": 3, "label": "3区·平冢", "headline": "待开赛", "comment": "" },
       { "leg": 4, "label": "4区·小田原", "headline": "待开赛", "comment": "" },
       { "leg": 5, "label": "5区·芦之湖", "headline": "待开赛", "comment": "" }
     ],

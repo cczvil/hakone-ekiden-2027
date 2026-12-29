@@ -625,6 +625,21 @@ body.poster-mode .only-poster { display: flex !important; }
 .stat-box span { display: block; font-size: 10.5px; color: var(--ink-soft); }
 .stat-box strong { font-size: 12.5px; white-space: nowrap; }
 .record-box { background: var(--red-soft); border-left: 3.5px solid var(--red); padding: 9px 12px; border-radius: 0 8px 8px 0; font-size: 12.5px; margin-bottom: 12px; }
+.leg-alltime-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding: 7px 10px; background: var(--surface); border-radius: 7px; font-size: 12px; margin-bottom: 6px; }
+.leg-alltime-row strong { color: var(--ink); }
+.leg-top5-details { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; background: #FFF; }
+.leg-top5-details summary { padding: 7px 10px; font-size: 12px; font-weight: 700; color: var(--ink-muted); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.leg-top5-details summary::-webkit-details-marker { display: none; }
+.leg-top5-details summary::after { content: "▾"; font-size: 11px; color: var(--red); }
+.leg-top5-details[open] summary::after { content: "▴"; }
+.leg-top5-details[open] summary { border-bottom: 1px solid var(--border); background: var(--surface); color: var(--ink); }
+.leg-top5-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.leg-top5-table td { padding: 5px 7px; border-bottom: 1px dashed var(--border); }
+.leg-top5-table tr:last-child td { border-bottom: none; }
+.leg-top5-table .t5-rank { font-weight: 800; color: var(--red); width: 22px; text-align: center; }
+.leg-top5-table .t5-school { color: var(--ink-muted); font-size: 11px; }
+.leg-top5-table .t5-time { font-weight: 700; text-align: right; white-space: nowrap; }
+.leg-top5-note { margin: 0; padding: 5px 8px; font-size: 10.5px; color: var(--ink-soft); background: var(--surface); border-top: 1px solid var(--border); }
 .landmarks-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .landmark-item { display: grid; grid-template-columns: 46px 1fr; gap: 8px; padding-bottom: 8px; border-bottom: 1px dashed var(--border); font-size: 12.5px; }
 .landmark-item:last-child { border-bottom: none; padding-bottom: 0; }
@@ -844,6 +859,18 @@ body.poster-mode .only-poster { display: flex !important; }
 }
 
 .golden-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.weather-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.weather-card { background: #FFF; border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 16px; border-top: 4px solid var(--pine); display: flex; flex-direction: column; gap: 10px; }
+.weather-card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.weather-card-head h3 { margin: 0; font-family: var(--font-serif); font-size: 17px; color: var(--ink); }
+.weather-legs { font-size: 11.5px; font-weight: 700; color: var(--pine); background: #E6F4F1; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.weather-days { display: flex; flex-direction: column; gap: 6px; }
+.weather-day-row { display: grid; grid-template-columns: 74px 1fr auto; align-items: center; gap: 8px; background: var(--surface); padding: 7px 10px; border-radius: 7px; font-size: 12.5px; }
+.weather-day-label { font-weight: 700; color: var(--ink); }
+.weather-cond { color: var(--ink-muted); }
+.weather-temp { font-weight: 800; color: var(--ink); white-space: nowrap; }
+.weather-wind { grid-column: 2 / -1; font-size: 11.5px; color: var(--ink-soft); }
+.weather-tip { margin: 0; font-size: 12px; color: var(--ink-muted); line-height: 1.5; }
 .golden-card { background: var(--charcoal); color: #FFF; border-radius: var(--radius-md); padding: 18px; border-top: 4px solid var(--red); }
 .golden-badge { display: inline-block; font-size: 11px; font-weight: 800; color: var(--charcoal); background: var(--gold-light); padding: 2px 9px; border-radius: 999px; margin-bottom: 8px; }
 .golden-time { font-family: var(--font-serif); font-size: 21px; font-weight: 700; }
@@ -862,6 +889,31 @@ body.poster-mode .only-poster { display: flex !important; }
 .glossary-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; }
 .glossary-card h3 { margin: 0 0 4px; font-size: 15px; color: var(--red); }
 .glossary-card p { margin: 0; font-size: 13px; color: var(--ink-muted); }
+
+/* 赴日进阶电车追赛折叠块 */
+.onsite-routes-details {
+  background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md); overflow: hidden;
+}
+.onsite-routes-details summary {
+  padding: 14px 18px; font-weight: 700; font-size: 14px; color: var(--ink);
+  cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.onsite-routes-details summary::-webkit-details-marker { display: none; }
+.onsite-routes-details summary::after { content: "＋"; font-size: 16px; font-weight: 800; color: var(--red); flex-shrink: 0; }
+.onsite-routes-details[open] summary::after { content: "－"; }
+.onsite-routes-details[open] summary { border-bottom: 1px solid var(--border); background: #FFF; }
+.onsite-routes-list { padding: 14px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.onsite-route-card { background: #FFF; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+.onsite-route-tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--pine); background: #E6F4F1; padding: 1px 7px; border-radius: 4px; margin-bottom: 5px; }
+.onsite-route-card h4 { margin: 0 0 4px; font-size: 14px; color: var(--ink); }
+.onsite-route-card p { margin: 0; font-size: 12.5px; color: var(--ink-muted); line-height: 1.55; }
+.onsite-routes-note { margin: 0; padding: 0 18px 14px; font-size: 12px; color: var(--ink-soft); }
+
+/* 抽屉替补 6 人席 */
+.drawer-reserves-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.drawer-reserve-chip { background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 6px; padding: 4px 9px; font-size: 12px; color: var(--ink); }
+.drawer-reserve-chip small { color: var(--ink-soft); margin-left: 3px; }
 
 /* ========== 右下角官网风圆形浮球 ========== */
 .floating-badge {
@@ -908,7 +960,7 @@ body.poster-mode .only-poster { display: flex !important; }
   .kaze-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
-  .uniform-grid, .golden-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .uniform-grid, .golden-grid, .weather-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quiz-layout, .guide-dual-grid { grid-template-columns: 1fr; }
   .admin-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .span-2 { grid-column: 1 / -1; }
@@ -940,12 +992,21 @@ body.poster-mode .only-poster { display: flex !important; }
 }
 @media (max-width: 600px) {
   .page-wrap { padding: 24px 12px 44px; }
-  .uniform-grid, .golden-grid, .kaze-grid, .glossary-grid, .quiz-options, .admin-form { grid-template-columns: 1fr; }
+  .uniform-grid, .golden-grid, .weather-grid, .kaze-grid, .glossary-grid, .quiz-options, .admin-form, .onsite-routes-list { grid-template-columns: 1fr; }
   .hakone-map-3d { height: 340px; }
   .search-input { width: 100%; min-width: 0; }
   .ntv-tasuki-card { flex: 0 0 74px; height: 196px; }
   .ntv-tasuki-name { font-size: 16px; }
   .kaze-banner-copy, .guide-hero-inner { left: 16px; right: 16px; bottom: 16px; }
+  .champ-table th, .champ-table td { padding: 10px 7px; font-size: 12.5px; }
+  .champ-school { font-size: 13.5px; }
+  .champ-time { font-size: 12.5px; }
+  .split-line { font-size: 12px; }
+  .medal { width: 22px; height: 22px; font-size: 10.5px; }
+  .medal.silver { width: 18px; height: 18px; font-size: 9.5px; }
+  .medal-row { gap: 6px; }
+  .champ-sub-pair .sub-item { gap: 5px; font-size: 12px; align-items: flex-start; }
+  .champ-sub-pair .sub-item small { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

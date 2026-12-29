@@ -35,7 +35,7 @@
     { "key": "otemachi", "name": "大手町", "sub": "起点/终点", "coords": [139.7654, 35.6859], "outboundLeg": 1, "inboundLeg": 10 },
     { "key": "tsurumi", "name": "鹤见中继所", "sub": "21.3 km", "coords": [139.6776, 35.5050], "outboundLeg": 1, "inboundLeg": 9 },
     { "key": "totsuka", "name": "户冢中继所", "sub": "44.4 km", "coords": [139.5141, 35.3894], "outboundLeg": 2, "inboundLeg": 8 },
-    { "key": "hiratsuka", "name": "平塚中继所", "sub": "65.8 km", "coords": [139.3422, 35.3177], "outboundLeg": 3, "inboundLeg": 7 },
+    { "key": "hiratsuka", "name": "平冢中继所", "sub": "65.8 km", "coords": [139.3422, 35.3177], "outboundLeg": 3, "inboundLeg": 7 },
     { "key": "odawara", "name": "小田原中继所", "sub": "86.7 km", "coords": [139.1243, 35.2435], "outboundLeg": 4, "inboundLeg": 6 },
     { "key": "peak", "name": "最高点 874m", "sub": "国道1号", "coords": [139.0398, 35.2179], "outboundLeg": 5, "inboundLeg": 6 },
     { "key": "ashinoko", "name": "芦之湖", "sub": "往路终点", "coords": [139.0285, 35.2039], "outboundLeg": 5, "inboundLeg": 6 }
@@ -92,7 +92,7 @@
     },
     {
       "type": "Feature",
-      "properties": { "routeIndex": 3, "outboundLeg": 3, "inboundLeg": 8, "name": "3区/8区 户冢–平塚" },
+      "properties": { "routeIndex": 3, "outboundLeg": 3, "inboundLeg": 8, "name": "3区/8区 户冢–平冢" },
       "geometry": {
         "type": "LineString",
         "coordinates": [
@@ -115,7 +115,7 @@
     },
     {
       "type": "Feature",
-      "properties": { "routeIndex": 4, "outboundLeg": 4, "inboundLeg": 7, "name": "4区/7区 平塚–小田原" },
+      "properties": { "routeIndex": 4, "outboundLeg": 4, "inboundLeg": 7, "name": "4区/7区 平冢–小田原" },
       "geometry": {
         "type": "LineString",
         "coordinates": [

@@ -1,30 +1,2321 @@
 {
   "edition": 103,
-  "status": "pending_dec29",
-  "statusLabel": "待 2026 年 12 月 29 日公布初步区间名单后导入",
-  "updatedAt": "2026-12-28T13:00:00+08:00",
+  "status": "published",
+  "statusLabel": "已公布第103回初步区间名单",
+  "updatedAt": "2026-12-29T14:54:05+08:00",
   "changeNote": "比赛当天早晨（1/2、1/3 北京时间约 05:50）公布「当日变更」，导入脚本将自动用朱红「变更」徽章标出。",
   "teams": {
-    "aoyama": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "kokugakuin": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "juntendo": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "waseda": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "chuo": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "komazawa": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "josai": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "soka": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "teikyo": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "nihon": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "toyo": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "chuogakuin": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "tokai": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "senshu": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "nodai": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "yamanashi": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "daito": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "kanagawa": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "nittai": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "hosei": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null },
-    "kanto-gakusei": { "1": null, "2": null, "3": null, "4": null, "5": null, "6": null, "7": null, "8": null, "9": null, "10": null }
+    "aoyama": {
+      "1": {
+        "runner": "榅山一飒",
+        "grade": "2年",
+        "pb": "10000m 28:06.23",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "饭田翔大",
+        "grade": "3年",
+        "pb": "10000m 27:51.51",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "小河原阳琉",
+        "grade": "3年",
+        "pb": "10000m 27:57.76",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "鸟井健太",
+        "grade": "4年",
+        "pb": "10000m 28:10.02",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "松田祐真",
+        "grade": "2年",
+        "pb": "10000m 28:34.56",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "远藤大成",
+        "grade": "3年",
+        "pb": "10000m 28:39.12",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "松田煌希",
+        "grade": "3年",
+        "pb": "10000m 29:03.64",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "上野山拳士朗",
+        "grade": "2年",
+        "pb": "10000m 28:20.82",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "佐藤爱斗",
+        "grade": "3年",
+        "pb": "10000m 27:55.93",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "中村海斗",
+        "grade": "4年",
+        "pb": "10000m 28:43.26",
+        "isChange": false,
+        "note": "主将"
+      }
+    },
+    "kokugakuin": {
+      "1": {
+        "runner": "浅野结太",
+        "grade": "3年",
+        "pb": "10000m 28:47.08",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "森松彩梦",
+        "grade": "1年",
+        "pb": "",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "辻原辉",
+        "grade": "4年",
+        "pb": "10000m 28:24.68",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "野田显臣",
+        "grade": "2年",
+        "pb": "10000m 28:47.16",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "高石树",
+        "grade": "2年",
+        "pb": "10000m 27:57.71",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "鼻野木悠翔",
+        "grade": "3年",
+        "pb": "10000m 28:32.24",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "古井海成",
+        "grade": "2年",
+        "pb": "10000m 28:51.80",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "大槻骏斗",
+        "grade": "3年",
+        "pb": "10000m 29:22.63",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "尾熊迅斗",
+        "grade": "3年",
+        "pb": "10000m 28:35.45",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "丸山展",
+        "grade": "1年",
+        "pb": "10000m 28:53.52",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "juntendo": {
+      "1": {
+        "runner": "大下智矢",
+        "grade": "2年",
+        "pb": "10000m 28:50.40",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "吉冈大翔",
+        "grade": "4年",
+        "pb": "10000m 28:08.02",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "井上朋哉",
+        "grade": "2年",
+        "pb": "10000m 29:09.25",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "松尾和真",
+        "grade": "2年",
+        "pb": "10000m 28:23.90",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "小林侑世",
+        "grade": "4年",
+        "pb": "10000m 28:57.33",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "三宅勇希",
+        "grade": "3年",
+        "pb": "10000m 30:01.79",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "永原飒磨",
+        "grade": "3年",
+        "pb": "10000m 30:19.81",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "石井启太",
+        "grade": "4年",
+        "pb": "10000m 29:32.69",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "村松翼",
+        "grade": "4年",
+        "pb": "10000m 29:00.29",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "谷本昂士郎",
+        "grade": "3年",
+        "pb": "10000m 29:31.96",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "waseda": {
+      "1": {
+        "runner": "本田樱二郎",
+        "grade": "1年",
+        "pb": "",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "铃木琉胤",
+        "grade": "2年",
+        "pb": "10000m 30:40.21",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "多田真",
+        "grade": "2年",
+        "pb": "10000m 29:45.30",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "增子阳太",
+        "grade": "1年",
+        "pb": "",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "工藤慎作",
+        "grade": "4年",
+        "pb": "10000m 28:31.87",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "山崎一吹",
+        "grade": "4年",
+        "pb": "10000m 29:39.35",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "山田晃央",
+        "grade": "2年",
+        "pb": "10000m 31:38.73",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "若狭奏汰",
+        "grade": "1年",
+        "pb": "10000m 30:20.59",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "小平敦之",
+        "grade": "4年",
+        "pb": "10000m 28:59.94",
+        "isChange": false,
+        "note": "主将"
+      },
+      "10": {
+        "runner": "濑间元辅",
+        "grade": "3年",
+        "pb": "10000m 29:20.39",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "chuo": {
+      "1": {
+        "runner": "滨口大和",
+        "grade": "2年",
+        "pb": "10000m 27:53.85",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "池田庆次郎",
+        "grade": "3年",
+        "pb": "10000m 30:12.04",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "本间飒",
+        "grade": "4年",
+        "pb": "10000m 27:45.05",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "冈田开成",
+        "grade": "3年",
+        "pb": "10000m 27:37.06",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "长谷川大翔",
+        "grade": "2年",
+        "pb": "10000m 28:45.22",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "并川飒太",
+        "grade": "3年",
+        "pb": "10000m 28:06.90",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "田原琥太郎",
+        "grade": "3年",
+        "pb": "10000m 28:28.11",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "栗村凌",
+        "grade": "1年",
+        "pb": "10000m 28:37.19",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "佐藤大介",
+        "grade": "3年",
+        "pb": "10000m 28:10.82",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "原田望睦",
+        "grade": "3年",
+        "pb": "10000m 29:18.45",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "komazawa": {
+      "1": {
+        "runner": "上冈煌",
+        "grade": "2年",
+        "pb": "10000m 28:13.10",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "土间董哉",
+        "grade": "1年",
+        "pb": "10000m 28:36.66",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "铃木大翔",
+        "grade": "1年",
+        "pb": "",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "林晄生",
+        "grade": "3年",
+        "pb": "半马 1:02:26",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "安原海晴",
+        "grade": "4年",
+        "pb": "10000m 28:42.95",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "小沼虎白",
+        "grade": "1年",
+        "pb": "半马 1:03:54",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "谷中晴",
+        "grade": "3年",
+        "pb": "10000m 28:34.14",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "小松圣",
+        "grade": "4年",
+        "pb": "半马 1:01:07",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "新谷幸生",
+        "grade": "4年",
+        "pb": "10000m 29:04.64",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "村上响",
+        "grade": "4年",
+        "pb": "10000m 29:13.89",
+        "isChange": false,
+        "note": "主将"
+      }
+    },
+    "josai": {
+      "1": {
+        "runner": "桥本健市",
+        "grade": "3年",
+        "pb": "10000m 28:34.97",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "柴田侑",
+        "grade": "4年",
+        "pb": "10000m 28:05.07",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "渡边勇利",
+        "grade": "2年",
+        "pb": "10000m 29:44.21",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "熊井志岳",
+        "grade": "4年",
+        "pb": "10000m 29:31.84",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "村木风舞",
+        "grade": "3年",
+        "pb": "10000m 29:06.29",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "田村亘之介",
+        "grade": "2年",
+        "pb": "10000m 29:11.12",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "大场崇义",
+        "grade": "3年",
+        "pb": "10000m 29:05.15",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "小田伊织",
+        "grade": "4年",
+        "pb": "10000m 28:52.91",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "村尾恭辅",
+        "grade": "2年",
+        "pb": "10000m 29:18.96",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "三宅骏",
+        "grade": "3年",
+        "pb": "10000m 28:40.49",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "soka": {
+      "1": {
+        "runner": "织桥巧",
+        "grade": "4年",
+        "pb": "10000m 28:29.47",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "西山修平",
+        "grade": "3年",
+        "pb": "10000m 28:55.78",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "齐藤大空",
+        "grade": "4年",
+        "pb": "10000m 28:27.44",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "村上遵世",
+        "grade": "1年",
+        "pb": "10000m 28:59.56",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "迫纮太",
+        "grade": "3年",
+        "pb": "10000m 29:07.45",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "斋藤一筋",
+        "grade": "3年",
+        "pb": "10000m 28:47.36",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "田村幸太",
+        "grade": "1年",
+        "pb": "10000m 29:06.47",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "保芦摩比呂",
+        "grade": "1年",
+        "pb": "10000m 28:52.77",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "有马贯太",
+        "grade": "3年",
+        "pb": "10000m 29:33.16",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "山本菖蒲",
+        "grade": "2年",
+        "pb": "10000m 29:17.80",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "teikyo": {
+      "1": {
+        "runner": "设楽琉惺",
+        "grade": "3年",
+        "pb": "10000m 29:02.81",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "楠冈由浩",
+        "grade": "4年",
+        "pb": "10000m 27:30.33",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "佐藤诚悟",
+        "grade": "3年",
+        "pb": "10000m 29:13.56",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "原悠太",
+        "grade": "4年",
+        "pb": "10000m 28:48.14",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "浅川侑大",
+        "grade": "4年",
+        "pb": "10000m 28:46.73",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "广田陆",
+        "grade": "4年",
+        "pb": "10000m 28:37.73",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "耒田晴登",
+        "grade": "3年",
+        "pb": "10000m 29:22.84",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "中村漣",
+        "grade": "1年",
+        "pb": "10000m 29:49.72",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "谷口飒太",
+        "grade": "4年",
+        "pb": "10000m 28:50.08",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "浅野智仁",
+        "grade": "4年",
+        "pb": "10000m 28:58.73",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "nihon": {
+      "1": {
+        "runner": "山口彰太",
+        "grade": "4年",
+        "pb": "10000m 28:40.07",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "シャドラック キップケメイ",
+        "grade": "4年",
+        "pb": "10000m 27:20.05",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "石川悠斗",
+        "grade": "3年",
+        "pb": "10000m 28:59.47",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "木村恭也",
+        "grade": "1年",
+        "pb": "10000m 30:06.15",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "川野陆翔",
+        "grade": "1年",
+        "pb": "10000m 30:44.78",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "高泽飒",
+        "grade": "1年",
+        "pb": "10000m 29:27.11",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "高田真朋",
+        "grade": "4年",
+        "pb": "10000m 28:37.99",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "奥村櫂陆",
+        "grade": "2年",
+        "pb": "10000m 29:21.15",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "桥本櫂知",
+        "grade": "3年",
+        "pb": "10000m 28:35.32",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "后藤玄树",
+        "grade": "2年",
+        "pb": "10000m 28:45.16",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "toyo": {
+      "1": {
+        "runner": "松井海斗",
+        "grade": "3年",
+        "pb": "10000m 28:21.09",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "宫崎优",
+        "grade": "3年",
+        "pb": "10000m 28:53.82",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "迎暖人",
+        "grade": "3年",
+        "pb": "10000m 28:30.65",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "滨中尊",
+        "grade": "4年",
+        "pb": "10000m 28:56.97",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "木村隆晴",
+        "grade": "2年",
+        "pb": "10000m 30:08.80",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "内堀勇",
+        "grade": "3年",
+        "pb": "10000m 28:53.14",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "生天目温",
+        "grade": "2年",
+        "pb": "10000m 29:08.12",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "世利雄太",
+        "grade": "1年",
+        "pb": "10000m 29:24.57",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "小野真和",
+        "grade": "2年",
+        "pb": "10000m 29:16.69",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "薄根大河",
+        "grade": "4年",
+        "pb": "10000m 29:06.96",
+        "isChange": false,
+        "note": "主将"
+      }
+    },
+    "chuogakuin": {
+      "1": {
+        "runner": "米田昂太",
+        "grade": "3年",
+        "pb": "10000m 28:40.18",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "市川大世",
+        "grade": "4年",
+        "pb": "10000m 28:38.31",
+        "isChange": false,
+        "note": "主将"
+      },
+      "3": {
+        "runner": "长部虎太郎",
+        "grade": "3年",
+        "pb": "10000m 28:55.85",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "德善龙",
+        "grade": "3年",
+        "pb": "10000m 29:36.75",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "小川优晴",
+        "grade": "2年",
+        "pb": "10000m 29:16.78",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "日数谷隼人",
+        "grade": "3年",
+        "pb": "10000m 28:36.82",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "西手新阳",
+        "grade": "2年",
+        "pb": "10000m 30:00.85",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "佐藤悠斗",
+        "grade": "1年",
+        "pb": "10000m 30:11.62",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "一ノ濑慎太",
+        "grade": "2年",
+        "pb": "10000m 29:20.37",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "保坂航平",
+        "grade": "3年",
+        "pb": "10000m 29:27.10",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "tokai": {
+      "1": {
+        "runner": "近藤寿树",
+        "grade": "1年",
+        "pb": "",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "永本脩",
+        "grade": "4年",
+        "pb": "10000m 27:46.43",
+        "isChange": false,
+        "note": "主将"
+      },
+      "3": {
+        "runner": "矢口阳太",
+        "grade": "4年",
+        "pb": "10000m 28:53.35",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "藤田悠",
+        "grade": "4年",
+        "pb": "10000m 29:48.14",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "岩根正悟",
+        "grade": "3年",
+        "pb": "10000m 29:18.61",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "松山唯人",
+        "grade": "2年",
+        "pb": "10000m 29:11.25",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "杉浦柊人",
+        "grade": "4年",
+        "pb": "10000m 29:51.86",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "佐伯优月",
+        "grade": "1年",
+        "pb": "10000m 29:39.95",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "鷲野遥都",
+        "grade": "2年",
+        "pb": "10000m 29:37.18",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "平井璃空",
+        "grade": "3年",
+        "pb": "10000m 28:57.47",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "senshu": {
+      "1": {
+        "runner": "丹柊太郎",
+        "grade": "4年",
+        "pb": "10000m 28:42.29",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "サミュエル ガユ",
+        "grade": "1年",
+        "pb": "10000m 28:05.46",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "上山诗树",
+        "grade": "4年",
+        "pb": "10000m 28:44.27",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "平松龙青",
+        "grade": "4年",
+        "pb": "10000m 29:04.98",
+        "isChange": false,
+        "note": "主将"
+      },
+      "5": {
+        "runner": "安斋陆久",
+        "grade": "2年",
+        "pb": "10000m 29:26.61",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "佐藤瑞城",
+        "grade": "1年",
+        "pb": "10000m 29:53.14",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "西野宽太郎",
+        "grade": "1年",
+        "pb": "10000m 29:54.90",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "具志堅一斗",
+        "grade": "4年",
+        "pb": "10000m 29:29.31",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "水津智哉",
+        "grade": "3年",
+        "pb": "10000m 29:30.94",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "佐藤陆",
+        "grade": "4年",
+        "pb": "10000m 29:39.63",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "nodai": {
+      "1": {
+        "runner": "栗本航希",
+        "grade": "4年",
+        "pb": "10000m 28:42.81",
+        "isChange": false,
+        "note": "主将"
+      },
+      "2": {
+        "runner": "前田和摩",
+        "grade": "4年",
+        "pb": "10000m 27:21.52",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "井坂光",
+        "grade": "2年",
+        "pb": "10000m 28:50.80",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "植月俊太",
+        "grade": "4年",
+        "pb": "10000m 29:09.75",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "藤谷海空斗",
+        "grade": "2年",
+        "pb": "10000m 30:45.71",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "山内悠良",
+        "grade": "3年",
+        "pb": "10000m 29:52.88",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "菅原匠人",
+        "grade": "3年",
+        "pb": "10000m 29:24.41",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "野田修人",
+        "grade": "1年",
+        "pb": "10000m 29:33.36",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "川上温",
+        "grade": "3年",
+        "pb": "10000m 29:32.22",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "渡边有翔",
+        "grade": "4年",
+        "pb": "10000m 29:34.51",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "yamanashi": {
+      "1": {
+        "runner": "和田瑛登",
+        "grade": "4年",
+        "pb": "10000m 28:46.62",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "ブライアン キピエゴ",
+        "grade": "4年",
+        "pb": "10000m 27:41.81",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "占部大和",
+        "grade": "4年",
+        "pb": "10000m 28:26.10",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "平井翼",
+        "grade": "4年",
+        "pb": "10000m 29:28.91",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "松冈一星",
+        "grade": "3年",
+        "pb": "10000m 28:23.34",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "小丸统玄",
+        "grade": "1年",
+        "pb": "",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "传法谷元",
+        "grade": "4年",
+        "pb": "10000m 29:26.44",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "阿部纮也",
+        "grade": "3年",
+        "pb": "10000m 28:53.14",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "三轮生",
+        "grade": "1年",
+        "pb": "",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "丹野和马",
+        "grade": "2年",
+        "pb": "10000m 29:22.53",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "daito": {
+      "1": {
+        "runner": "近江亮",
+        "grade": "1年",
+        "pb": "10000m 28:33.40",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "和田麻里",
+        "grade": "4年",
+        "pb": "10000m 29:40.95",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "棟方一楽",
+        "grade": "4年",
+        "pb": "10000m 28:19.82",
+        "isChange": false,
+        "note": "主将"
+      },
+      "4": {
+        "runner": "藤原干大",
+        "grade": "4年",
+        "pb": "10000m 28:50.30",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "上田翔大",
+        "grade": "2年",
+        "pb": "10000m 28:37.31",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "若林司",
+        "grade": "1年",
+        "pb": "10000m 28:33.79",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "中泽真大",
+        "grade": "3年",
+        "pb": "10000m 28:29.46",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "野崎想",
+        "grade": "3年",
+        "pb": "10000m 29:46.71",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "庄司瑞辉",
+        "grade": "4年",
+        "pb": "10000m 29:12.52",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "清水雄翔",
+        "grade": "3年",
+        "pb": "10000m 28:56.45",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "kanagawa": {
+      "1": {
+        "runner": "北村海智",
+        "grade": "1年",
+        "pb": "10000m 29:22.01",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "上田航大",
+        "grade": "3年",
+        "pb": "10000m 28:43.93",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "木村骏太",
+        "grade": "2年",
+        "pb": "10000m 29:53.56",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "佐藤柊斗",
+        "grade": "1年",
+        "pb": "10000m 29:03.35",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "铃木富大",
+        "grade": "1年",
+        "pb": "半马 1:04:15",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "大岩莲",
+        "grade": "4年",
+        "pb": "10000m 29:18.00",
+        "isChange": false,
+        "note": "主将"
+      },
+      "7": {
+        "runner": "由井莲",
+        "grade": "1年",
+        "pb": "10000m 29:41.07",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "三原涼雅",
+        "grade": "4年",
+        "pb": "10000m 28:53.12",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "花井创",
+        "grade": "4年",
+        "pb": "10000m 28:51.22",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "牛岛勇斗",
+        "grade": "2年",
+        "pb": "10000m 29:34.91",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "nittai": {
+      "1": {
+        "runner": "夏見虹郎",
+        "grade": "2年",
+        "pb": "10000m 28:24.86",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "佐藤大和",
+        "grade": "3年",
+        "pb": "10000m 28:37.62",
+        "isChange": false,
+        "note": ""
+      },
+      "3": {
+        "runner": "山本琉生",
+        "grade": "2年",
+        "pb": "10000m 29:17.42",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "吉田黎大",
+        "grade": "4年",
+        "pb": "10000m 29:09.64",
+        "isChange": false,
+        "note": "主将"
+      },
+      "5": {
+        "runner": "永見进之介",
+        "grade": "3年",
+        "pb": "10000m 29:37.11",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "山上勇希",
+        "grade": "3年",
+        "pb": "10000m 29:05.65",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "星野愁",
+        "grade": "1年",
+        "pb": "10000m 29:06.57",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "大岛脩太",
+        "grade": "4年",
+        "pb": "10000m 29:16.85",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "国井飞慎",
+        "grade": "3年",
+        "pb": "10000m 29:38.61",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "天濑海斗",
+        "grade": "4年",
+        "pb": "10000m 29:13.14",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "hosei": {
+      "1": {
+        "runner": "加庭翔太",
+        "grade": "3年",
+        "pb": "10000m 29:09.16",
+        "isChange": false,
+        "note": ""
+      },
+      "2": {
+        "runner": "野田晶斗",
+        "grade": "4年",
+        "pb": "10000m 28:07.39",
+        "isChange": false,
+        "note": "主将"
+      },
+      "3": {
+        "runner": "岩上贵德",
+        "grade": "2年",
+        "pb": "半马 1:02:46",
+        "isChange": false,
+        "note": ""
+      },
+      "4": {
+        "runner": "古川一琉",
+        "grade": "1年",
+        "pb": "10000m 29:21.56",
+        "isChange": false,
+        "note": ""
+      },
+      "5": {
+        "runner": "福田大馳",
+        "grade": "3年",
+        "pb": "10000m 29:27.83",
+        "isChange": false,
+        "note": ""
+      },
+      "6": {
+        "runner": "湯田阳平兵",
+        "grade": "4年",
+        "pb": "10000m 28:52.35",
+        "isChange": false,
+        "note": ""
+      },
+      "7": {
+        "runner": "大枝飒太",
+        "grade": "2年",
+        "pb": "10000m 29:59.42",
+        "isChange": false,
+        "note": ""
+      },
+      "8": {
+        "runner": "深田健斗",
+        "grade": "3年",
+        "pb": "10000m 29:23.21",
+        "isChange": false,
+        "note": ""
+      },
+      "9": {
+        "runner": "梅本陆翔",
+        "grade": "1年",
+        "pb": "10000m 29:50.61",
+        "isChange": false,
+        "note": ""
+      },
+      "10": {
+        "runner": "青手木阳太",
+        "grade": "3年",
+        "pb": "10000m 28:37.14",
+        "isChange": false,
+        "note": ""
+      }
+    },
+    "kanto-gakusei": {
+      "1": {
+        "runner": "阿部宥人",
+        "grade": "2年",
+        "pb": "10000m 28:20.91",
+        "isChange": false,
+        "note": "明治大"
+      },
+      "2": {
+        "runner": "佐野飒人",
+        "grade": "4年",
+        "pb": "10000m 28:29.30",
+        "isChange": false,
+        "note": "武藏野学院大"
+      },
+      "3": {
+        "runner": "成泽翔英",
+        "grade": "3年",
+        "pb": "10000m 28:31.57",
+        "isChange": false,
+        "note": "主将 · 庆应义塾大"
+      },
+      "4": {
+        "runner": "小林晴琉",
+        "grade": "2年",
+        "pb": "10000m 28:58.11",
+        "isChange": false,
+        "note": "筑波大"
+      },
+      "5": {
+        "runner": "岛居优成",
+        "grade": "3年",
+        "pb": "10000m 29:14.54",
+        "isChange": false,
+        "note": "日本药科大"
+      },
+      "6": {
+        "runner": "尾岛树",
+        "grade": "3年",
+        "pb": "10000m 28:51.17",
+        "isChange": false,
+        "note": "上武大"
+      },
+      "7": {
+        "runner": "小柴裕士郎",
+        "grade": "3年",
+        "pb": "10000m 28:17.70",
+        "isChange": false,
+        "note": "东京国际大"
+      },
+      "8": {
+        "runner": "有川纮树",
+        "grade": "4年",
+        "pb": "10000m 29:01.75",
+        "isChange": false,
+        "note": "一桥大"
+      },
+      "9": {
+        "runner": "山中寿世梦",
+        "grade": "4年",
+        "pb": "10000m 28:43.81",
+        "isChange": false,
+        "note": "国士馆大"
+      },
+      "10": {
+        "runner": "大桥正昊",
+        "grade": "4年",
+        "pb": "10000m 29:06.25",
+        "isChange": false,
+        "note": "骏河台大"
+      }
+    }
+  },
+  "reserves": {
+    "aoyama": [
+      {
+        "runner": "平松享祐",
+        "grade": "4年",
+        "pb": "10000m 28:21.65",
+        "note": ""
+      },
+      {
+        "runner": "黑田然",
+        "grade": "3年",
+        "pb": "10000m 28:04.33",
+        "note": ""
+      },
+      {
+        "runner": "石川浩辉",
+        "grade": "2年",
+        "pb": "半马 1:02:15",
+        "note": ""
+      },
+      {
+        "runner": "栌元优马",
+        "grade": "2年",
+        "pb": "10000m 28:34.07",
+        "note": ""
+      },
+      {
+        "runner": "前川龙之将",
+        "grade": "2年",
+        "pb": "10000m 28:36.55",
+        "note": ""
+      },
+      {
+        "runner": "古川阳树",
+        "grade": "1年",
+        "pb": "10000m 28:16.24",
+        "note": ""
+      }
+    ],
+    "kokugakuin": [
+      {
+        "runner": "后村光星",
+        "grade": "4年",
+        "pb": "10000m 28:30.39",
+        "note": ""
+      },
+      {
+        "runner": "田中爱睦",
+        "grade": "4年",
+        "pb": "10000m 28:42.68",
+        "note": ""
+      },
+      {
+        "runner": "野中恒亨",
+        "grade": "4年",
+        "pb": "10000m 27:36.64",
+        "note": "主将"
+      },
+      {
+        "runner": "吉田藏之介",
+        "grade": "4年",
+        "pb": "10000m 29:04.52",
+        "note": ""
+      },
+      {
+        "runner": "饭国新太",
+        "grade": "3年",
+        "pb": "10000m 28:23.35",
+        "note": ""
+      },
+      {
+        "runner": "五十岚新太",
+        "grade": "1年",
+        "pb": "10000m 28:50.38",
+        "note": ""
+      }
+    ],
+    "juntendo": [
+      {
+        "runner": "古川达也",
+        "grade": "4年",
+        "pb": "10000m 28:45.40",
+        "note": ""
+      },
+      {
+        "runner": "池间凛斗",
+        "grade": "3年",
+        "pb": "10000m 28:29.80",
+        "note": ""
+      },
+      {
+        "runner": "今井悠贵",
+        "grade": "3年",
+        "pb": "10000m 29:03.33",
+        "note": ""
+      },
+      {
+        "runner": "玉目陆",
+        "grade": "3年",
+        "pb": "10000m 28:13.67",
+        "note": ""
+      },
+      {
+        "runner": "山本悠",
+        "grade": "3年",
+        "pb": "10000m 28:19.16",
+        "note": ""
+      },
+      {
+        "runner": "安田怜生",
+        "grade": "2年",
+        "pb": "10000m 29:09.98",
+        "note": ""
+      }
+    ],
+    "waseda": [
+      {
+        "runner": "大和田春",
+        "grade": "3年",
+        "pb": "10000m 30:26.79",
+        "note": ""
+      },
+      {
+        "runner": "山口竣平",
+        "grade": "3年",
+        "pb": "10000m 27:59.47",
+        "note": ""
+      },
+      {
+        "runner": "吉仓 ナヤブ直希",
+        "grade": "3年",
+        "pb": "10000m 28:13.07",
+        "note": ""
+      },
+      {
+        "runner": "堀野正太",
+        "grade": "2年",
+        "pb": "10000m 29:15.33",
+        "note": ""
+      },
+      {
+        "runner": "上杉敦史",
+        "grade": "1年",
+        "pb": "10000m 28:50.87",
+        "note": ""
+      },
+      {
+        "runner": "新妻辽己",
+        "grade": "1年",
+        "pb": "",
+        "note": ""
+      }
+    ],
+    "chuo": [
+      {
+        "runner": "后藤琉太朗",
+        "grade": "4年",
+        "pb": "10000m 28:50.77",
+        "note": ""
+      },
+      {
+        "runner": "佐藤莲",
+        "grade": "4年",
+        "pb": "10000m 28:38.27",
+        "note": ""
+      },
+      {
+        "runner": "柴田大地",
+        "grade": "4年",
+        "pb": "10000m 28:15.98",
+        "note": ""
+      },
+      {
+        "runner": "藤田大智",
+        "grade": "4年",
+        "pb": "10000m 27:40.50",
+        "note": "主将"
+      },
+      {
+        "runner": "三宅悠斗",
+        "grade": "2年",
+        "pb": "10000m 27:44.45",
+        "note": ""
+      },
+      {
+        "runner": "末田唯久海",
+        "grade": "1年",
+        "pb": "10000m 29:03.14",
+        "note": ""
+      }
+    ],
+    "komazawa": [
+      {
+        "runner": "植阪岭儿",
+        "grade": "4年",
+        "pb": "10000m 28:21.72",
+        "note": ""
+      },
+      {
+        "runner": "小山翔也",
+        "grade": "4年",
+        "pb": "10000m 29:24.72",
+        "note": ""
+      },
+      {
+        "runner": "桑田骏介",
+        "grade": "3年",
+        "pb": "10000m 28:07.63",
+        "note": ""
+      },
+      {
+        "runner": "牟田凛太",
+        "grade": "2年",
+        "pb": "10000m 28:22.98",
+        "note": ""
+      },
+      {
+        "runner": "池谷陆斗",
+        "grade": "1年",
+        "pb": "",
+        "note": ""
+      },
+      {
+        "runner": "今村仁",
+        "grade": "1年",
+        "pb": "10000m 28:58.46",
+        "note": ""
+      }
+    ],
+    "josai": [
+      {
+        "runner": "中岛巨翔",
+        "grade": "4年",
+        "pb": "10000m 28:40.21",
+        "note": "主将"
+      },
+      {
+        "runner": "小林龙辉",
+        "grade": "3年",
+        "pb": "10000m 28:53.24",
+        "note": ""
+      },
+      {
+        "runner": "藤本陆",
+        "grade": "2年",
+        "pb": "10000m 28:59.99",
+        "note": ""
+      },
+      {
+        "runner": "岸本晟",
+        "grade": "1年",
+        "pb": "10000m 29:26.96",
+        "note": ""
+      },
+      {
+        "runner": "鹤留唯月",
+        "grade": "1年",
+        "pb": "10000m 29:34.90",
+        "note": ""
+      },
+      {
+        "runner": "ルトアロン",
+        "grade": "1年",
+        "pb": "半马 1:01:15",
+        "note": ""
+      }
+    ],
+    "soka": [
+      {
+        "runner": "小池莉希",
+        "grade": "4年",
+        "pb": "10000m 27:44.33",
+        "note": ""
+      },
+      {
+        "runner": "スティーブン ムチーニ",
+        "grade": "4年",
+        "pb": "10000m 27:34.32",
+        "note": ""
+      },
+      {
+        "runner": "石丸修那",
+        "grade": "3年",
+        "pb": "10000m 28:49.65",
+        "note": ""
+      },
+      {
+        "runner": "榎木凛太朗",
+        "grade": "3年",
+        "pb": "10000m 28:51.86",
+        "note": ""
+      },
+      {
+        "runner": "山口翔辉",
+        "grade": "3年",
+        "pb": "10000m 28:32.51",
+        "note": ""
+      },
+      {
+        "runner": "菅野元太",
+        "grade": "1年",
+        "pb": "10000m 28:47.94",
+        "note": ""
+      }
+    ],
+    "teikyo": [
+      {
+        "runner": "花井日友雅",
+        "grade": "4年",
+        "pb": "10000m 29:21.30",
+        "note": ""
+      },
+      {
+        "runner": "小林咲冴",
+        "grade": "3年",
+        "pb": "10000m 28:13.96",
+        "note": ""
+      },
+      {
+        "runner": "松井一",
+        "grade": "3年",
+        "pb": "10000m 28:48.18",
+        "note": ""
+      },
+      {
+        "runner": "落合智优",
+        "grade": "1年",
+        "pb": "10000m 29:15.59",
+        "note": ""
+      },
+      {
+        "runner": "福岛命",
+        "grade": "1年",
+        "pb": "10000m 29:29.42",
+        "note": ""
+      },
+      {
+        "runner": "松尾航希",
+        "grade": "1年",
+        "pb": "10000m 28:19.95",
+        "note": ""
+      }
+    ],
+    "nihon": [
+      {
+        "runner": "天野启太",
+        "grade": "4年",
+        "pb": "10000m 28:47.19",
+        "note": ""
+      },
+      {
+        "runner": "山口聪太",
+        "grade": "4年",
+        "pb": "10000m 28:46.60",
+        "note": "主将"
+      },
+      {
+        "runner": "长泽辰朗",
+        "grade": "3年",
+        "pb": "10000m 28:23.92",
+        "note": ""
+      },
+      {
+        "runner": "安濃佑真",
+        "grade": "2年",
+        "pb": "10000m 29:37.42",
+        "note": ""
+      },
+      {
+        "runner": "首藤海翔",
+        "grade": "1年",
+        "pb": "10000m 28:19.18",
+        "note": ""
+      },
+      {
+        "runner": "七条拓也",
+        "grade": "1年",
+        "pb": "10000m 30:21.97",
+        "note": ""
+      }
+    ],
+    "toyo": [
+      {
+        "runner": "仓本晃羽",
+        "grade": "4年",
+        "pb": "10000m 28:35.80",
+        "note": ""
+      },
+      {
+        "runner": "马场大翔",
+        "grade": "4年",
+        "pb": "10000m 29:13.25",
+        "note": ""
+      },
+      {
+        "runner": "陳内紫音",
+        "grade": "3年",
+        "pb": "10000m 29:33.54",
+        "note": ""
+      },
+      {
+        "runner": "加藤悠凌",
+        "grade": "1年",
+        "pb": "10000m 29:34.52",
+        "note": ""
+      },
+      {
+        "runner": "林柚杏",
+        "grade": "1年",
+        "pb": "10000m 28:54.39",
+        "note": ""
+      },
+      {
+        "runner": "氷見練之介",
+        "grade": "1年",
+        "pb": "10000m 31:39.99",
+        "note": ""
+      }
+    ],
+    "chuogakuin": [
+      {
+        "runner": "林爱斗",
+        "grade": "4年",
+        "pb": "10000m 28:47.11",
+        "note": ""
+      },
+      {
+        "runner": "长友英吾",
+        "grade": "3年",
+        "pb": "10000m 29:14.22",
+        "note": ""
+      },
+      {
+        "runner": "三代田宏太朗",
+        "grade": "3年",
+        "pb": "10000m 29:14.26",
+        "note": ""
+      },
+      {
+        "runner": "山中航太",
+        "grade": "3年",
+        "pb": "10000m 29:40.06",
+        "note": ""
+      },
+      {
+        "runner": "佐藤祐介",
+        "grade": "2年",
+        "pb": "10000m 29:50.25",
+        "note": ""
+      },
+      {
+        "runner": "吉田翔真",
+        "grade": "1年",
+        "pb": "10000m 29:53.74",
+        "note": ""
+      }
+    ],
+    "tokai": [
+      {
+        "runner": "可儿悠贵",
+        "grade": "4年",
+        "pb": "10000m 29:07.73",
+        "note": ""
+      },
+      {
+        "runner": "南坂柚汰",
+        "grade": "4年",
+        "pb": "10000m 28:21.62",
+        "note": ""
+      },
+      {
+        "runner": "佐野铃太",
+        "grade": "3年",
+        "pb": "10000m 29:04.46",
+        "note": ""
+      },
+      {
+        "runner": "中野純平",
+        "grade": "3年",
+        "pb": "10000m 28:19.39",
+        "note": ""
+      },
+      {
+        "runner": "水野梦大",
+        "grade": "3年",
+        "pb": "10000m 29:12.82",
+        "note": ""
+      },
+      {
+        "runner": "松山优太",
+        "grade": "2年",
+        "pb": "10000m 28:47.55",
+        "note": ""
+      }
+    ],
+    "senshu": [
+      {
+        "runner": "和田晴之",
+        "grade": "4年",
+        "pb": "10000m 29:07.30",
+        "note": ""
+      },
+      {
+        "runner": "田口萩太",
+        "grade": "3年",
+        "pb": "10000m 29:20.15",
+        "note": ""
+      },
+      {
+        "runner": "中西庆士郎",
+        "grade": "3年",
+        "pb": "10000m 29:07.98",
+        "note": ""
+      },
+      {
+        "runner": "西岳政宗",
+        "grade": "3年",
+        "pb": "10000m 28:38.29",
+        "note": ""
+      },
+      {
+        "runner": "マイナ ダンカン",
+        "grade": "3年",
+        "pb": "10000m 27:52.97",
+        "note": ""
+      },
+      {
+        "runner": "向田泰诚",
+        "grade": "2年",
+        "pb": "10000m 28:15.52",
+        "note": ""
+      }
+    ],
+    "nodai": [
+      {
+        "runner": "生田鼓太郎",
+        "grade": "3年",
+        "pb": "10000m 29:25.62",
+        "note": ""
+      },
+      {
+        "runner": "菅野优空",
+        "grade": "3年",
+        "pb": "10000m 29:20.08",
+        "note": ""
+      },
+      {
+        "runner": "渡边辉翔",
+        "grade": "3年",
+        "pb": "10000m 29:53.99",
+        "note": ""
+      },
+      {
+        "runner": "服部司",
+        "grade": "2年",
+        "pb": "10000m 29:54.73",
+        "note": ""
+      },
+      {
+        "runner": "森本守勇",
+        "grade": "2年",
+        "pb": "10000m 29:41.05",
+        "note": ""
+      },
+      {
+        "runner": "下森实直",
+        "grade": "1年",
+        "pb": "10000m 29:13.66",
+        "note": ""
+      }
+    ],
+    "yamanashi": [
+      {
+        "runner": "南葉圣琥",
+        "grade": "4年",
+        "pb": "10000m 29:47.82",
+        "note": ""
+      },
+      {
+        "runner": "土生庆人",
+        "grade": "4年",
+        "pb": "10000m 29:30.90",
+        "note": ""
+      },
+      {
+        "runner": "高桥枫河",
+        "grade": "3年",
+        "pb": "10000m 28:48.39",
+        "note": ""
+      },
+      {
+        "runner": "綱本幸荣",
+        "grade": "3年",
+        "pb": "10000m 29:27.40",
+        "note": ""
+      },
+      {
+        "runner": "森田清",
+        "grade": "2年",
+        "pb": "10000m 30:07.24",
+        "note": ""
+      },
+      {
+        "runner": "サイモン レセイオ",
+        "grade": "1年",
+        "pb": "10000m 28:32.92",
+        "note": ""
+      }
+    ],
+    "daito": [
+      {
+        "runner": "西村悠诚",
+        "grade": "4年",
+        "pb": "10000m 29:23.98",
+        "note": ""
+      },
+      {
+        "runner": "大滨逞真",
+        "grade": "3年",
+        "pb": "10000m 28:31.28",
+        "note": ""
+      },
+      {
+        "runner": "松浦辉仁",
+        "grade": "3年",
+        "pb": "10000m 28:21.50",
+        "note": ""
+      },
+      {
+        "runner": "菅崎大翔",
+        "grade": "2年",
+        "pb": "10000m 28:51.33",
+        "note": ""
+      },
+      {
+        "runner": "铃木要",
+        "grade": "2年",
+        "pb": "10000m 29:06.76",
+        "note": ""
+      },
+      {
+        "runner": "小野玲央",
+        "grade": "1年",
+        "pb": "10000m 29:13.30",
+        "note": ""
+      }
+    ],
+    "kanagawa": [
+      {
+        "runner": "新妻玲旺",
+        "grade": "4年",
+        "pb": "10000m 28:51.98",
+        "note": ""
+      },
+      {
+        "runner": "平川瑠星",
+        "grade": "4年",
+        "pb": "10000m 28:46.61",
+        "note": ""
+      },
+      {
+        "runner": "森稜真",
+        "grade": "4年",
+        "pb": "10000m 30:00.44",
+        "note": ""
+      },
+      {
+        "runner": "丰川滉大",
+        "grade": "1年",
+        "pb": "半马 1:04:18",
+        "note": ""
+      },
+      {
+        "runner": "新妻昂己",
+        "grade": "1年",
+        "pb": "10000m 29:06.32",
+        "note": ""
+      },
+      {
+        "runner": "山崎碧葉",
+        "grade": "1年",
+        "pb": "10000m 29:26.68",
+        "note": ""
+      }
+    ],
+    "nittai": [
+      {
+        "runner": "荻野桂辅",
+        "grade": "3年",
+        "pb": "10000m 29:14.81",
+        "note": ""
+      },
+      {
+        "runner": "樋村银河",
+        "grade": "3年",
+        "pb": "10000m 29:00.30",
+        "note": ""
+      },
+      {
+        "runner": "大宫健治",
+        "grade": "2年",
+        "pb": "10000m 29:42.46",
+        "note": ""
+      },
+      {
+        "runner": "水津勇人",
+        "grade": "2年",
+        "pb": "10000m 28:53.66",
+        "note": ""
+      },
+      {
+        "runner": "野手駈",
+        "grade": "2年",
+        "pb": "10000m 28:34.55",
+        "note": ""
+      },
+      {
+        "runner": "间濑凌成",
+        "grade": "1年",
+        "pb": "",
+        "note": ""
+      }
+    ],
+    "hosei": [
+      {
+        "runner": "重山弘德",
+        "grade": "4年",
+        "pb": "10000m 29:16.81",
+        "note": ""
+      },
+      {
+        "runner": "田井中悠成",
+        "grade": "4年",
+        "pb": "10000m 28:47.27",
+        "note": ""
+      },
+      {
+        "runner": "野崎翔太郎",
+        "grade": "4年",
+        "pb": "10000m 28:57.02",
+        "note": ""
+      },
+      {
+        "runner": "平井苍大",
+        "grade": "4年",
+        "pb": "10000m 28:46.94",
+        "note": ""
+      },
+      {
+        "runner": "星野泰地",
+        "grade": "4年",
+        "pb": "10000m 28:56.85",
+        "note": ""
+      },
+      {
+        "runner": "平山櫂吏",
+        "grade": "3年",
+        "pb": "10000m 29:18.18",
+        "note": ""
+      }
+    ],
+    "kanto-gakusei": [
+      {
+        "runner": "木村枫斗",
+        "grade": "4年",
+        "pb": "10000m 29:10.75",
+        "note": "流通经济大"
+      },
+      {
+        "runner": "高桥步梦",
+        "grade": "4年",
+        "pb": "10000m 29:26.67",
+        "note": "明治学院大"
+      },
+      {
+        "runner": "桥本将汰",
+        "grade": "4年",
+        "pb": "10000m 29:25.02",
+        "note": "立正大"
+      },
+      {
+        "runner": "木村创",
+        "grade": "2年",
+        "pb": "10000m 28:58.44",
+        "note": "丽泽大"
+      },
+      {
+        "runner": "西泽匡哉",
+        "grade": "2年",
+        "pb": "10000m 29:12.73",
+        "note": "立教大"
+      },
+      {
+        "runner": "细川士禾",
+        "grade": "2年",
+        "pb": "10000m 29:32.47",
+        "note": "拓殖大"
+      }
+    ]
   }
 }

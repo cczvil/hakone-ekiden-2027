@@ -31,6 +31,7 @@ DATA_DIR = ROOT / "data"
 TEAMS_PATH = DATA_DIR / "teams.json"
 COURSE_PATH = DATA_DIR / "course.json"
 LIVE_PATH = DATA_DIR / "live-status.json"
+RANKINGS_PATH = DATA_DIR / "rankings.json"
 
 CST = timezone(timedelta(hours=8))
 DEFAULT_SOURCE_URLS = [
@@ -41,7 +42,7 @@ DEFAULT_SOURCE_URLS = [
 # 日本地标关键词 → (day, leg, km, 中文地标名)
 CHECKPOINT_KEYWORDS: list[tuple[str, str, int, float, str]] = [
     ("大手町", "outbound", 1, 0.0, "大手町起点"),
-    ("新八ツ山橋", "outbound", 1, 8.0, "品川·新八ツ山桥"),
+    ("新八ツ山橋", "outbound", 1, 8.0, "品川·新八山桥"),
     ("蒲田", "outbound", 1, 15.0, "蒲田"),
     ("六郷橋", "outbound", 1, 18.0, "六乡桥"),
     ("鶴見中継所", "outbound", 1, 21.3, "鹤见中继所"),
@@ -52,7 +53,7 @@ CHECKPOINT_KEYWORDS: list[tuple[str, str, int, float, str]] = [
     ("遊行寺", "outbound", 3, 50.8, "游行寺坂下·藤泽"),
     ("湘南大橋", "outbound", 3, 57.4, "湘南大桥·茅崎"),
     ("茅ヶ崎", "outbound", 3, 57.4, "湘南大桥·茅崎"),
-    ("平塚中継所", "outbound", 3, 65.8, "平塚中继所"),
+    ("平塚中継所", "outbound", 3, 65.8, "平冢中继所"),
     ("二宮", "outbound", 4, 74.8, "二宫"),
     ("国府津", "outbound", 4, 81.8, "国府津·酒匂川"),
     ("小田原中継所", "outbound", 4, 86.7, "小田原中继所"),
@@ -73,7 +74,7 @@ INBOUND_CHECKPOINT_MAP: dict[str, tuple[int, float, str]] = {
     "小田原中継所": (6, 20.8, "小田原中继所"),
     "国府津": (7, 26.8, "国府津"),
     "二宮": (7, 33.8, "二宫"),
-    "平塚中継所": (7, 42.1, "平塚中继所"),
+    "平塚中継所": (7, 42.1, "平冢中继所"),
     "茅ヶ崎": (8, 50.5, "茅崎"),
     "遊行寺": (8, 57.5, "游行寺坂"),
     "戸塚中継所": (8, 63.5, "户冢中继所"),
@@ -360,17 +361,106 @@ def build_manual_payload(args: argparse.Namespace, teams_data: dict[str, Any], c
     }
 
 
+def update_rankings_103(
+    rankings_data: dict[str, Any],
+    teams_data: dict[str, Any],
+    relay: int,
+    order_str: str,
+    headline: str = "",
+    comment: str = "",
+) -> dict[str, Any]:
+    if not (1 <= relay <= 5):
+        raise ValueError(f"无效中继所序号: {relay}（应为 1–5，对应往路 1–5 区）")
+    alias_index = build_alias_index(teams_data)
+    raw_items = [s.strip() for s in order_str.split(",") if s.strip()]
+    if not raw_items:
+        raise ValueError("--order 不能为空（至少提供 1 支队伍，逗号分隔）")
+
+    resolved_teams: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for raw in raw_items:
+        team = resolve_team(raw, alias_index)
+        if not team:
+            raise ValueError(f"无法匹配学校名或ID: {raw}")
+        if team["id"] in seen_ids:
+            raise ValueError(f"排名名单存在重复学校: {team['name']}")
+        seen_ids.add(team["id"])
+        resolved_teams.append(team)
+
+    ed103 = rankings_data.setdefault("edition103", {})
+    nodes = ed103.setdefault("nodes", [])
+    if len(nodes) < 5:
+        default_labels = ["1区·鹤见", "2区·户冢", "3区·平冢", "4区·小田原", "5区·芦之湖"]
+        for i in range(len(nodes), 5):
+            nodes.append({"leg": i + 1, "label": default_labels[i], "headline": "待开赛", "comment": ""})
+
+    idx = relay - 1
+    nodes[idx]["headline"] = headline.strip() or f"{resolved_teams[0]['shortName']} 暂居第 1"
+    if comment.strip():
+        nodes[idx]["comment"] = comment.strip()
+    elif not nodes[idx].get("comment"):
+        top_names = "、".join(t["shortName"] for t in resolved_teams[:3])
+        nodes[idx]["comment"] = f"本中继所前段顺序：{top_names}。"
+
+    ed103["status"] = "live"
+    ed103["subtitle"] = f"已更新至 {nodes[idx]['label']} · 更新时间 {datetime.now(CST).strftime('%H:%M')} CST"
+
+    series_list: list[dict[str, Any]] = ed103.setdefault("series", [])
+    series_map = {s["teamId"]: s for s in series_list}
+    rank_by_id = {team["id"]: rank for rank, team in enumerate(resolved_teams, start=1)}
+
+    for team in resolved_teams:
+        tid = team["id"]
+        if tid not in series_map:
+            color = (team.get("tasuki") or {}).get("primary") or "#475569"
+            entry = {
+                "teamId": tid,
+                "name": team["name"],
+                "shortName": team["shortName"],
+                "color": color,
+                "ranks": [],
+            }
+            series_list.append(entry)
+            series_map[tid] = entry
+
+    for s in series_list:
+        ranks: list[int] = list(s.get("ranks") or [])
+        tid = s["teamId"]
+        target_rank = rank_by_id.get(tid)
+        if target_rank is None:
+            continue
+        while len(ranks) < idx:
+            ranks.append(ranks[-1] if ranks else target_rank)
+        if len(ranks) == idx:
+            ranks.append(target_rank)
+        else:
+            ranks[idx] = target_rank
+        s["ranks"] = ranks
+
+    # 按当前最新中继所名次排序，图例更清爽
+    series_list.sort(key=lambda s: s["ranks"][-1] if s.get("ranks") else 99)
+    return rankings_data
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="第103回箱根驿传实时状态同步脚本")
     mode_group = parser.add_mutually_exclusive_group(required=True)
     mode_group.add_argument("--auto", action="store_true", help="自动抓取日本公开速报页")
     mode_group.add_argument("--manual", action="store_true", help="手动兜底校准写入")
     mode_group.add_argument("--set-mode", choices=["pre_race", "live", "finished"], help="仅切换当前状态字段")
+    mode_group.add_argument("--update-rankings", action="store_true", help="更新第103回往路中继所实时走势")
 
     parser.add_argument("--url", action="append", help="指定抓取 URL（可多次传入覆盖默认源）")
     parser.add_argument("--keep-last", action="store_true", help="抓取失败或暂无有效赛况时保持旧文件并返回 0")
     parser.add_argument("--dry-run", action="store_true", help="只打印生成的 JSON，不写入磁盘")
     parser.add_argument("--output", type=Path, default=LIVE_PATH, help="输出 JSON 路径")
+    parser.add_argument("--rankings-output", type=Path, default=RANKINGS_PATH, help="走势 JSON 路径")
+
+    # 第103回走势更新参数
+    parser.add_argument("--relay", type=int, default=1, help="中继所序号 (1-5)")
+    parser.add_argument("--order", type=str, default="", help="前8校名或ID，逗号分隔")
+    parser.add_argument("--headline", type=str, default="", help="本中继所一句标题")
+    parser.add_argument("--comment", type=str, default="", help="本中继所简要战评")
 
     # 手动校准参数
     parser.add_argument("--mode", choices=["pre_race", "live", "finished"], default="live")
@@ -386,6 +476,27 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     teams_data = load_json(TEAMS_PATH)
     course_data = load_json(COURSE_PATH)
+
+    if args.update_rankings:
+        try:
+            rankings_data = load_json(args.rankings_output)
+            updated = update_rankings_103(
+                rankings_data,
+                teams_data,
+                relay=args.relay,
+                order_str=args.order,
+                headline=args.headline,
+                comment=args.comment,
+            )
+        except ValueError as exc:
+            print(f"参数错误: {exc}", file=sys.stderr)
+            return 2
+        if args.dry_run:
+            print(json.dumps(updated["edition103"], ensure_ascii=False, indent=2))
+            return 0
+        save_json_atomic(args.rankings_output, updated)
+        print(f"已更新第103回第{args.relay}中继所实时走势 -> {args.rankings_output}")
+        return 0
 
     if args.set_mode:
         current = load_json(args.output)

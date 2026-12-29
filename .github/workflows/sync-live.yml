@@ -15,6 +15,7 @@ on:
         options:
           - auto
           - manual
+          - update_rankings
           - set_pre_race
           - set_finished
         default: auto
@@ -53,6 +54,22 @@ on:
         description: "手动校准：一句话战况"
         type: string
         default: ""
+      relay:
+        description: "走势更新：中继所序号 (1=鹤见,2=户冢,3=平冢,4=小田原,5=芦之湖)"
+        type: string
+        default: "1"
+      ranking_order:
+        description: "走势更新：前8校名/ID，逗号分隔"
+        type: string
+        default: ""
+      ranking_headline:
+        description: "走势更新：一句话标题"
+        type: string
+        default: ""
+      ranking_comment:
+        description: "走势更新：战评说明"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -80,12 +97,20 @@ jobs:
           TOP: ${{ github.event.inputs.top }}
           GAPS: ${{ github.event.inputs.gaps }}
           NOTE: ${{ github.event.inputs.note }}
+          RELAY: ${{ github.event.inputs.relay }}
+          RANKING_ORDER: ${{ github.event.inputs.ranking_order }}
+          RANKING_HEADLINE: ${{ github.event.inputs.ranking_headline }}
+          RANKING_COMMENT: ${{ github.event.inputs.ranking_comment }}
         run: |
           if [ "$ACTION" = "manual" ]; then
             python3 scripts/sync_live.py --manual \
               --day "$DAY" --leg "$LEG" --checkpoint "$CHECKPOINT" \
               --km "$KM" --time-cst "$TIME_CST" --top "$TOP" \
               --gaps "$GAPS" --note "$NOTE"
+          elif [ "$ACTION" = "update_rankings" ]; then
+            python3 scripts/sync_live.py --update-rankings \
+              --relay "$RELAY" --order "$RANKING_ORDER" \
+              --headline "$RANKING_HEADLINE" --comment "$RANKING_COMMENT"
           elif [ "$ACTION" = "set_pre_race" ]; then
             python3 scripts/sync_live.py --set-mode pre_race
           elif [ "$ACTION" = "set_finished" ]; then
@@ -94,14 +119,14 @@ jobs:
             python3 scripts/sync_live.py --auto --keep-last
           fi
 
-      - name: 有变更时提交 live-status.json
+      - name: 有变更时提交数据文件
         run: |
-          if git diff --quiet data/live-status.json; then
-            echo "赛况文件无变化，跳过提交"
+          if git diff --quiet data/live-status.json data/rankings.json; then
+            echo "赛况与走势文件无变化，跳过提交"
             exit 0
           fi
           git config user.name "hakone-sync-bot"
           git config user.email "bot@zwtravel.lol"
-          git add data/live-status.json
-          git commit -m "chore: update hakone live-status.json"
+          git add data/live-status.json data/rankings.json
+          git commit -m "chore: update hakone live data"
           git push

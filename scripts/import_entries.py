@@ -55,6 +55,10 @@ def empty_entries(teams_data: dict[str, Any]) -> dict[str, Any]:
             t["id"]: {str(i): None for i in range(1, 11)}
             for t in teams_data.get("teams", [])
         },
+        "reserves": {
+            t["id"]: []
+            for t in teams_data.get("teams", [])
+        },
     }
 
 
@@ -88,13 +92,31 @@ def import_from_csv(
                 raise ValueError(f"第 {row_num} 行无法识别学校名: {raw_team}")
 
             raw_leg = (row.get("leg") or "").strip()
-            if not raw_leg.isdigit() or not (1 <= int(raw_leg) <= 10):
-                raise ValueError(f"第 {row_num} 行区间号非法（应为 1–10）: {raw_leg}")
-            leg_key = str(int(raw_leg))
-
             runner = (row.get("runner") or "").strip()
             if not runner:
                 raise ValueError(f"第 {row_num} 行选手姓名为空")
+
+            is_reserve = raw_leg.lower() in {"reserve", "r", "0", "替补", "补欠"}
+            if is_reserve:
+                base_data.setdefault("reserves", {})
+                res_list = base_data["reserves"].setdefault(team["id"], [])
+                res_entry = {
+                    "runner": runner,
+                    "grade": (row.get("grade") or "").strip(),
+                    "pb": (row.get("pb") or "").strip(),
+                    "note": (row.get("note") or "").strip(),
+                }
+                existing_idx = next((i for i, x in enumerate(res_list) if x.get("runner") == runner), None)
+                if existing_idx is not None:
+                    res_list[existing_idx] = res_entry
+                else:
+                    res_list.append(res_entry)
+                count += 1
+                continue
+
+            if not raw_leg.isdigit() or not (1 <= int(raw_leg) <= 10):
+                raise ValueError(f"第 {row_num} 行区间号非法（应为 1–10 或 reserve）: {raw_leg}")
+            leg_key = str(int(raw_leg))
 
             entry = {
                 "runner": runner,
@@ -144,6 +166,35 @@ def import_from_json(
                 raise ValueError(f"JSON 中 {raw_team} {leg_key}区条目格式错误: {val}")
             base_data["teams"][team["id"]][str(int(leg_key))] = entry
             count += 1
+
+    incoming_reserves = incoming.get("reserves") if isinstance(incoming, dict) else None
+    if isinstance(incoming_reserves, dict):
+        base_data.setdefault("reserves", {})
+        for raw_team, items in incoming_reserves.items():
+            if not isinstance(items, list):
+                continue
+            team = sync_live.resolve_team(str(raw_team), alias_index)
+            if not team:
+                raise ValueError(f"JSON reserves 中无法识别学校名: {raw_team}")
+            res_list = base_data["reserves"].setdefault(team["id"], [])
+            for val in items:
+                if isinstance(val, str) and val.strip():
+                    res_entry = {"runner": val.strip(), "grade": "", "pb": "", "note": ""}
+                elif isinstance(val, dict) and val.get("runner"):
+                    res_entry = {
+                        "runner": str(val["runner"]).strip(),
+                        "grade": str(val.get("grade") or "").strip(),
+                        "pb": str(val.get("pb") or "").strip(),
+                        "note": str(val.get("note") or "").strip(),
+                    }
+                else:
+                    raise ValueError(f"JSON reserves 中 {raw_team} 条目格式错误: {val}")
+                existing_idx = next((i for i, x in enumerate(res_list) if x.get("runner") == res_entry["runner"]), None)
+                if existing_idx is not None:
+                    res_list[existing_idx] = res_entry
+                else:
+                    res_list.append(res_entry)
+                count += 1
     return base_data, count
 
 
