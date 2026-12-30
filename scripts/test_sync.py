@@ -448,9 +448,37 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20261230b", html)
-        self.assertIn("app.js?v=20261230b", html)
+        self.assertIn("styles.css?v=20261230c", html)
+        self.assertIn("app.js?v=20261230c", html)
         self.assertIn("ny-sun-mark", html)
+
+    def test_3d_terrain_suite_integrity(self) -> None:
+        geo = sync_live.load_json(sync_live.DATA_DIR / "route-geojson.json")
+        peaks = geo.get("peaks", [])
+        by_key = {p["key"]: p for p in peaks}
+        self.assertIn("fuji", by_key)
+        self.assertEqual(by_key["fuji"]["elevM"], 3776)
+        self.assertIn("kamiyama", by_key)
+        self.assertEqual(by_key["kamiyama"]["elevM"], 1438)
+        self.assertGreaterEqual(geo["cameras"]["overview"]["pitch"], 55)
+        self.assertGreaterEqual(geo["cameras"]["mountain5"]["pitch"], 70)
+
+        ny_geo = sync_live.load_json(sync_live.DATA_DIR / "newyear-route-geojson.json")
+        for f in ny_geo.get("features", []):
+            self.assertIn("startElevM", f["properties"])
+            self.assertIn("endElevM", f["properties"])
+
+        map3d_js = (sync_live.ROOT / "js" / "map3d.js").read_text(encoding="utf-8")
+        for token in ["hillshade-dem", "setSky", "seamlessphoto", "relief", "queryTerrainElevation", "setAutoFollow"]:
+            self.assertIn(token, map3d_js, f"js/map3d.js 缺少 {token}")
+
+        ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
+        for token in ["ny-hillshade-dem", "setSky", "seamlessphoto", "queryTerrainElevation"]:
+            self.assertIn(token, ny_js, f"js/newyear.js 缺少 {token}")
+
+        html = (sync_live.ROOT / "index.html").read_text(encoding="utf-8")
+        for token in ['data-basemap="satellite"', 'data-exag=', 'id="map3d-legend"']:
+            self.assertIn(token, html, f"index.html 缺少 {token}")
 
 
 if __name__ == "__main__":

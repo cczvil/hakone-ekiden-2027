@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="箱根驿传" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png" />
-  <link rel="stylesheet" href="./styles.css?v=20261230b" />
+  <link rel="stylesheet" href="./styles.css?v=20261230c" />
 </head>
 <body>
   <!-- ========== 官网风悬浮顶栏：左红白方印 + 居中白底胶囊导航 + 右鲜红攻略块 ========== -->
@@ -234,19 +234,50 @@
         <div class="map-workbench">
           <div class="map-main-col">
             <div class="map-frame">
-              <!-- 3D 镜头视角条（仅 3D 模式显示） -->
+              <!-- 3D 镜头视角与地形控制台（仅 3D 模式显示） -->
               <div id="cam-presets-bar" class="cam-presets-bar">
-                <span class="cam-label">3D 镜头视角</span>
-                <button class="cam-btn active" data-cam="overview" type="button">全景俯瞰</button>
-                <button class="cam-btn" data-cam="follow" type="button">追随领跑</button>
-                <button class="cam-btn" data-cam="mountain5" type="button">5区箱根绝壁</button>
-                <button class="cam-btn" data-cam="shonan3" type="button">湘南海岸</button>
-                <span id="map3d-status" class="map3d-status">正在初始化地形…</span>
+                <div class="cam-row">
+                  <div class="cam-group">
+                    <span class="cam-label">3D 视角</span>
+                    <button class="cam-btn active" data-cam="overview" type="button">山海全景</button>
+                    <button class="cam-btn" data-cam="mountain5" type="button">5区箱根绝壁</button>
+                    <button class="cam-btn" data-cam="shonan3" type="button">湘南望富士</button>
+                    <button id="cam-follow-btn" class="cam-btn" data-cam="follow" type="button" aria-pressed="false">低空跟拍</button>
+                  </div>
+                  <span id="map3d-status" class="map3d-status">正在初始化地形…</span>
+                </div>
+                <div class="cam-row cam-row-sub">
+                  <div class="cam-group">
+                    <span class="cam-sub-label">底图</span>
+                    <button class="cam-sub-btn active" data-basemap="satellite" type="button">实景航拍</button>
+                    <button class="cam-sub-btn" data-basemap="relief" type="button">高程地形</button>
+                    <button class="cam-sub-btn" data-basemap="vector" type="button">清雅地图</button>
+                  </div>
+                  <span class="cam-divider" aria-hidden="true"></span>
+                  <div class="cam-group">
+                    <span class="cam-sub-label">山势</span>
+                    <button class="cam-sub-btn" data-exag="1.5" type="button">1.5×</button>
+                    <button class="cam-sub-btn active" data-exag="2.6" type="button">2.6×</button>
+                    <button class="cam-sub-btn" data-exag="3.8" type="button">3.8×</button>
+                  </div>
+                  <span class="cam-divider" aria-hidden="true"></span>
+                  <div class="cam-group">
+                    <span class="cam-sub-label">路线</span>
+                    <button class="cam-sub-btn active" data-route-color="elevation" type="button">坡度热力</button>
+                    <button class="cam-sub-btn" data-route-color="leg" type="button">区间高亮</button>
+                  </div>
+                </div>
               </div>
 
               <!-- 引擎 A：MapLibre GL JS 真实 3D 地形地图 -->
               <div id="map3d-wrapper" class="map3d-wrapper">
                 <div id="hakone-map-3d" class="hakone-map-3d" aria-label="第103回箱根驿传 3D 真实地形地图"></div>
+                <div id="map3d-legend" class="map3d-legend" aria-label="海拔热力色标">
+                  <span class="legend-kicker">海拔</span>
+                  <span class="legend-val tnum">0m</span>
+                  <span class="legend-bar" aria-hidden="true"></span>
+                  <span class="legend-val tnum">874m</span>
+                </div>
               </div>
 
               <!-- 引擎 B：内置和风手绘 SVG 地图（离线/无 WebGL 自动降级兜底） -->
@@ -818,6 +849,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=20261230b"></script>
+  <script type="module" src="./app.js?v=20261230c"></script>
 </body>
 </html>

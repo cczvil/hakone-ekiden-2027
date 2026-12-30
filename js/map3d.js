@@ -1,12 +1,33 @@
 /**
- * 真实 3D 地形交互地图引擎（对标 nagix/hakone-ekiden，基于开源 MapLibre GL JS + OpenFreeMap + Terrarium DEM）
- * 无 API Key、零费用；如遇断网/无 WebGL/加载超时则自动回调降级到内置和风 SVG 地图。
+ * 真实 3D 地形交互地图引擎（基于开源 MapLibre GL JS + Terrarium DEM + 国土地理院航拍/色别高程图 + OpenFreeMap）
+ * 支持双 DEM 源山体阴影、天空雾效、三底图即时切换、山势夸大调节、坡度/海拔热力路线、3D 山峰标高牌、
+ * 连续低空跟拍与高程瓦片自检；如遇断网/无 WebGL/加载超时则自动回调降级到内置和风 SVG 地图。
  */
 
 const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
 const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
 const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 const TERRARIUM_DEM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+const GSI_SATELLITE = "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg";
+const GSI_RELIEF = "https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png";
+
+const OUTBOUND_LEG_KM_RANGES = {
+  1: [0.0, 21.3],
+  2: [21.3, 44.4],
+  3: [44.4, 65.8],
+  4: [65.8, 86.7],
+  5: [86.7, 107.5],
+};
+
+function approxHakoneElevation(km) {
+  if (km <= 21.3) return 6;
+  if (km <= 35.5) return 6 + ((km - 21.3) / 14.2) * 52;
+  if (km <= 44.4) return 58 + ((km - 35.5) / 8.9) * 10;
+  if (km <= 65.8) return Math.max(6, 68 - ((km - 44.4) / 21.4) * 62);
+  if (km <= 86.7) return 6 + ((km - 65.8) / 20.9) * 22;
+  if (km <= 103.0) return 28 + ((km - 86.7) / 16.3) * 846;
+  return Math.max(725, 874 - ((km - 103.0) / 4.5) * 149);
+}
 
 function loadStylesheet(href) {
   return new Promise((resolve, reject) => {
@@ -60,9 +81,25 @@ function haversineKm(a, b) {
   return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
 }
 
+function bearingBetween(a, b) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const toDeg = (rad) => (rad * 180) / Math.PI;
+  const lat1 = toRad(a[1]);
+  const lat2 = toRad(b[1]);
+  const dLon = toRad(b[0] - a[0]);
+  const y = Math.sin(dLon) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+}
+
+function lerpBearing(from, to, t) {
+  const delta = ((to - from + 540) % 360) - 180;
+  return (from + delta * t + 360) % 360;
+}
+
 function sampleLineByRatio(coords, ratio) {
   const clamped = Math.max(0, Math.min(1, ratio));
-  if (coords.length === 0) return [139.42, 35.43];
+  if (!coords?.length) return [139.42, 35.43];
   if (clamped <= 0) return coords[0];
   if (clamped >= 1) return coords[coords.length - 1];
 
@@ -86,6 +123,58 @@ function sampleLineByRatio(coords, ratio) {
   return coords[coords.length - 1];
 }
 
+function buildRouteSegmentsGeoJson(geo, getElevationFn) {
+  const features = [];
+  for (const feat of geo.features || []) {
+    const coords = feat.geometry?.coordinates || [];
+    if (coords.length < 2) continue;
+    const { routeIndex, outboundLeg, inboundLeg, name } = feat.properties || {};
+    const [kmStart, kmEnd] = OUTBOUND_LEG_KM_RANGES[outboundLeg] || [0, 20];
+    const cum = [0];
+    let total = 0;
+    for (let i = 1; i < coords.length; i++) {
+      total += haversineKm(coords[i - 1], coords[i]);
+      cum.push(total);
+    }
+    const safeTotal = Math.max(1e-6, total);
+    for (let i = 1; i < coords.length; i++) {
+      const midRatio = (cum[i - 1] + cum[i]) / 2 / safeTotal;
+      const midKm = kmStart + midRatio * (kmEnd - kmStart);
+      let elevM = approxHakoneElevation(midKm);
+      if (typeof getElevationFn === "function") {
+        const val = Number(getElevationFn("outbound", midKm));
+        if (Number.isFinite(val)) elevM = val;
+      }
+      features.push({
+        type: "Feature",
+        properties: {
+          routeIndex,
+          outboundLeg,
+          inboundLeg,
+          name,
+          elevM: Math.round(elevM),
+        },
+        geometry: {
+          type: "LineString",
+          coordinates: [coords[i - 1], coords[i]],
+        },
+      });
+    }
+  }
+  return { type: "FeatureCollection", features };
+}
+
+function findAnchorId(layers, ids, fallbackSymbol = false) {
+  for (const id of ids) {
+    if (layers.some((l) => l.id === id)) return id;
+  }
+  if (fallbackSymbol) {
+    const sym = layers.find((l) => l.type === "symbol");
+    return sym ? sym.id : undefined;
+  }
+  return undefined;
+}
+
 export class Hakone3DMap {
   constructor(containerId, routeGeoJson, callbacks = {}) {
     this.containerId = containerId;
@@ -94,13 +183,32 @@ export class Hakone3DMap {
     this.onSelectNode = callbacks.onSelectNode || (() => {});
     this.onReady = callbacks.onReady || (() => {});
     this.onError = callbacks.onError || (() => {});
+    this.getElevation = callbacks.getElevation || null;
+    this.onFollowChange = callbacks.onFollowChange || (() => {});
+    this.onStatusChange = callbacks.onStatusChange || (() => {});
+
     this.map = null;
     this.ready = false;
     this.initializing = false;
     this.day = "outbound";
     this.activeLeg = 1;
+    this.basemap = "satellite"; // "satellite" | "relief" | "vector"
+    this.exaggeration = 2.6;
+    this.routeColorMode = "elevation"; // "elevation" | "leg"
+    this.autoFollow = false;
+    this.followFlyingUntil = 0;
+    this.lastFollowUpdateMs = 0;
+    this.smoothedBearing = -115;
+
+    this.demErrorCount = 0;
+    this.demVerified = false;
+    this.demCheckTimer = null;
+    this.demCheckAttempts = 0;
+
     this.runnerMarkers = [];
     this.lastLeadCoords = [139.7654, 35.6859];
+    this.lastLeadKm = 0;
+    this.lastRoutePaths = null;
   }
 
   async init() {
@@ -110,7 +218,6 @@ export class Hakone3DMap {
       const container = document.getElementById(this.containerId);
       if (!container) throw new Error("找不到 3D 地图容器");
 
-      // 快速检测 WebGL
       const testCanvas = document.createElement("canvas");
       const gl = testCanvas.getContext("webgl") || testCanvas.getContext("experimental-webgl");
       if (!gl) throw new Error("当前浏览器不支持 WebGL");
@@ -126,26 +233,46 @@ export class Hakone3DMap {
         zoom: ov.zoom,
         pitch: ov.pitch,
         bearing: ov.bearing,
-        maxPitch: 78,
-        attributionControl: true,
+        maxPitch: 82,
+        attributionControl: false,
       });
 
+      const collapseMobileAttrib = () => {
+        if (window.innerWidth > 680) return;
+        const attribEl = container.querySelector(".maplibregl-ctrl-attrib");
+        attribEl?.classList.remove("maplibregl-compact-show");
+        attribEl?.removeAttribute("open");
+      };
+      this.map.addControl(new ml.AttributionControl({ compact: true }), "bottom-right");
       this.map.addControl(new ml.NavigationControl({ visualizePitch: true }), "top-right");
+      collapseMobileAttrib();
+      this.map.once("load", collapseMobileAttrib);
+      setTimeout(collapseMobileAttrib, 400);
+
+      this.map.on("error", (ev) => {
+        const srcId = ev?.sourceId || "";
+        const msg = String(ev?.error?.message || ev?.error || "");
+        if (srcId === "terrain-dem" || srcId === "hillshade-dem" || msg.includes("terrarium") || msg.includes("elevation-tiles")) {
+          this.demErrorCount += 1;
+        }
+      });
 
       const loadFailed = new Promise((_, reject) => {
-        const timer = setTimeout(() => reject(new Error("3D 地图瓦片加载超时")), 8000);
-        this.map.once("load", () => clearTimeout(timer));
-        this.map.once("error", () => {
-          // 忽略单个 DEM/瓦片偶发抖动，仅在未 ready 时超时降级
-        });
+        const timer = setTimeout(() => reject(new Error("3D 地图瓦片加载超时")), 16000);
+        this.map.once("style.load", () => clearTimeout(timer));
       });
 
       await Promise.race([
-        new Promise((resolve) => this.map.once("load", resolve)),
+        new Promise((resolve) => this.map.once("style.load", resolve)),
         loadFailed,
       ]);
 
-      // 添加 Terrarium 3D DEM 地形
+      const layers = this.map.getStyle()?.layers || [];
+      const waterAnchor = findAnchorId(layers, ["waterway_tunnel", "water"]);
+      const waterFillAnchor = findAnchorId(layers, ["water"]);
+      const labelAnchor = findAnchorId(layers, ["boundary_3", "waterway_line_label"], true);
+
+      // 双 DEM 源：terrain-dem 负责 3D 地形网格，hillshade-dem 负责锐利山体阴影
       if (!this.map.getSource("terrain-dem")) {
         this.map.addSource("terrain-dem", {
           type: "raster-dem",
@@ -154,31 +281,131 @@ export class Hakone3DMap {
           encoding: "terrarium",
           maxzoom: 14,
         });
-        this.map.setTerrain({ source: "terrain-dem", exaggeration: 1.5 });
+      }
+      if (!this.map.getSource("hillshade-dem")) {
+        this.map.addSource("hillshade-dem", {
+          type: "raster-dem",
+          tiles: [TERRARIUM_DEM],
+          tileSize: 256,
+          encoding: "terrarium",
+          maxzoom: 14,
+        });
+      }
+      this.map.setTerrain({ source: "terrain-dem", exaggeration: this.exaggeration });
+
+      // 天空渐变与远景大气雾效
+      if (typeof this.map.setSky === "function") {
+        try {
+          this.map.setSky({
+            "sky-color": "#74B3E8",
+            "sky-horizon-blend": 0.52,
+            "horizon-color": "#E6F0F8",
+            "horizon-fog-blend": 0.48,
+            "fog-color": "#D9E6F2",
+            "fog-ground-blend": 0.22,
+          });
+        } catch {
+          // 兼容不支持天空属性的渲染环境
+        }
       }
 
-      // 添加真实路线 GeoJSON
-      this.map.addSource("hakone-route", {
+      // 国土地理院色别高程地形图（放在水域/道路下层）
+      this.map.addSource("gsi-relief", {
+        type: "raster",
+        tiles: [GSI_RELIEF],
+        tileSize: 256,
+        maxzoom: 15,
+        attribution: "国土地理院",
+      });
+      this.map.addLayer(
+        {
+          id: "relief-basemap",
+          type: "raster",
+          source: "gsi-relief",
+          layout: { visibility: this.basemap === "relief" ? "visible" : "none" },
+          paint: { "raster-opacity": 0.96, "raster-contrast": 0.08 },
+        },
+        waterAnchor
+      );
+
+      // 独立山体阴影层（放在水面图层之下，让陆地山脊明暗锐利而海面干净）
+      this.map.addLayer(
+        {
+          id: "terrain-hillshade",
+          type: "hillshade",
+          source: "hillshade-dem",
+          paint: {
+            "hillshade-exaggeration": 0.85,
+            "hillshade-shadow-color": "#1E293B",
+            "hillshade-highlight-color": "#FFFBEB",
+            "hillshade-accent-color": "#475569",
+            "hillshade-illumination-direction": 315,
+            "hillshade-illumination-anchor": "map",
+          },
+        },
+        waterFillAnchor
+      );
+
+      // 国土地理院高清航拍实景（覆盖街区色块，保留边界/地名标签/赛道线在上）
+      this.map.addSource("gsi-satellite", {
+        type: "raster",
+        tiles: [GSI_SATELLITE],
+        tileSize: 256,
+        maxzoom: 18,
+        attribution: "国土地理院",
+      });
+      this.map.addLayer(
+        {
+          id: "satellite-basemap",
+          type: "raster",
+          source: "gsi-satellite",
+          layout: { visibility: this.basemap === "satellite" ? "visible" : "none" },
+          paint: {
+            "raster-opacity": 0.97,
+            "raster-contrast": 0.06,
+            "raster-saturation": 0.05,
+          },
+        },
+        labelAnchor
+      );
+
+      // 赛道数据源：细分小段支持海拔/坡度热力渐变着色
+      const segGeo = buildRouteSegmentsGeoJson(this.geo, this.getElevation);
+      this.map.addSource("hakone-route-segments", {
         type: "geojson",
-        data: this.geo,
+        data: segGeo,
+      });
+
+      this.map.addLayer({
+        id: "route-active-glow",
+        type: "line",
+        source: "hakone-route-segments",
+        layout: { "line-join": "round", "line-cap": "round" },
+        filter: ["==", ["get", "outboundLeg"], this.activeLeg],
+        paint: {
+          "line-color": "#FDE047",
+          "line-width": 13,
+          "line-blur": 5,
+          "line-opacity": 0.55,
+        },
       });
 
       this.map.addLayer({
         id: "route-casing",
         type: "line",
-        source: "hakone-route",
+        source: "hakone-route-segments",
         layout: { "line-join": "round", "line-cap": "round" },
         paint: {
           "line-color": "#FFFFFF",
           "line-width": 8.5,
-          "line-opacity": 0.9,
+          "line-opacity": 0.92,
         },
       });
 
       this.map.addLayer({
         id: "route-line",
         type: "line",
-        source: "hakone-route",
+        source: "hakone-route-segments",
         layout: { "line-join": "round", "line-cap": "round" },
         paint: {
           "line-color": "#0F5C55",
@@ -200,8 +427,50 @@ export class Hakone3DMap {
         this.map.getCanvas().style.cursor = "";
       });
 
-      // 添加 7 个中继所 / 地标交互标记
-      for (const lm of this.geo.landmarks) {
+      // 用户手动拖动/旋转/缩放时自动解除低空跟拍
+      const releaseFollow = (e) => {
+        if (this.autoFollow && e?.originalEvent) {
+          this.setAutoFollow(false);
+        }
+      };
+      this.map.on("dragstart", releaseFollow);
+      this.map.on("pitchstart", releaseFollow);
+      this.map.on("rotatestart", releaseFollow);
+      this.map.on("wheel", releaseFollow);
+
+      // 3D 名峰标高牌（富士山、神山、驹岳、二子山、明神岳、大山等；次峰按缩放层级显隐避免全景堆叠）
+      const peakItems = [];
+      for (const peak of this.geo.peaks || []) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `ml-peak-pin${peak.featured ? " is-featured" : ""}`;
+        btn.innerHTML = `<span class="peak-tri">▲</span><span class="peak-name">${peak.name}</span><span class="peak-elev">${peak.elevM}m</span>`;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          this.setAutoFollow(false);
+          const cam = peak.camera || {
+            center: peak.coords,
+            zoom: 11.8,
+            pitch: 66,
+            bearing: -95,
+          };
+          this.map.flyTo({ ...cam, duration: 1100 });
+        });
+        new ml.Marker({ element: btn, anchor: "bottom" }).setLngLat(peak.coords).addTo(this.map);
+        if (peak.minZoom) peakItems.push({ el: btn, minZoom: peak.minZoom });
+      }
+      const syncPeakVisibility = () => {
+        const z = this.map.getZoom();
+        for (const item of peakItems) {
+          item.el.classList.toggle("is-zoom-hidden", z < item.minZoom);
+        }
+      };
+      syncPeakVisibility();
+      this.map.on("zoomend", syncPeakVisibility);
+
+      // 7 个中继所 / 地标交互标记（最高点 874m 在远景下也避让芦之湖）
+      const lmItems = [];
+      for (const lm of this.geo.landmarks || []) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "ml-landmark-pin";
@@ -211,9 +480,18 @@ export class Hakone3DMap {
           this.onSelectNode(lm.key);
         });
         new ml.Marker({ element: btn, anchor: "bottom" }).setLngLat(lm.coords).addTo(this.map);
+        if (lm.key === "peak") lmItems.push({ el: btn, minZoom: 10.2 });
       }
+      const syncLmVisibility = () => {
+        const z = this.map.getZoom();
+        for (const item of lmItems) {
+          item.el.classList.toggle("is-zoom-hidden", z < item.minZoom);
+        }
+      };
+      syncLmVisibility();
+      this.map.on("zoomend", syncLmVisibility);
 
-      // 初始化 3 个追踪点（1/2/3 名）
+      // 3 个追踪点（1/2/3 名）
       for (let i = 0; i < 3; i++) {
         const el = document.createElement("div");
         el.className = i === 0 ? "ml-runner-lead" : "ml-runner-chase";
@@ -228,7 +506,10 @@ export class Hakone3DMap {
 
       this.ready = true;
       this.initializing = false;
+      this.setBasemap(this.basemap);
       this.updateActiveLegStyle(this.day, this.activeLeg);
+      this.onStatusChange("正在加载高程瓦片并检测 3D 地形…", false);
+      this.startDemVerification();
       this.onReady();
       return true;
     } catch (err) {
@@ -239,10 +520,73 @@ export class Hakone3DMap {
     }
   }
 
+  startDemVerification() {
+    const check = () => {
+      if (!this.map || !this.ready || this.demVerified) return;
+      this.demCheckAttempts += 1;
+      let elev = null;
+      if (typeof this.map.queryTerrainElevation === "function") {
+        try {
+          elev = this.map.queryTerrainElevation([139.0398, 35.2179]);
+        } catch {
+          elev = null;
+        }
+      }
+      if (elev !== null && Number.isFinite(elev) && elev > 200) {
+        this.demVerified = true;
+        if (this.demCheckTimer) {
+          clearTimeout(this.demCheckTimer);
+          this.demCheckTimer = null;
+        }
+        this.onStatusChange("3D 地形已激活（箱根 874m / 富士 3776m）· 拖拽可 360° 旋转", false);
+        return;
+      }
+      if (this.demCheckAttempts >= 3 || (this.demErrorCount >= 3 && this.demCheckAttempts >= 2)) {
+        if (elev === null || elev <= 10) {
+          this.onStatusChange("地形高程瓦片加载受限（当前为平面底图，可切和风图）", true);
+        }
+      }
+    };
+
+    this.map.on("idle", check);
+    this.demCheckTimer = setTimeout(check, 4500);
+    setTimeout(check, 9000);
+  }
+
   resize() {
     if (this.map && this.ready) {
       this.map.resize();
     }
+  }
+
+  setBasemap(mode) {
+    if (!["satellite", "relief", "vector"].includes(mode)) return;
+    this.basemap = mode;
+    if (!this.ready || !this.map) return;
+    if (this.map.getLayer("satellite-basemap")) {
+      this.map.setLayoutProperty("satellite-basemap", "visibility", mode === "satellite" ? "visible" : "none");
+    }
+    if (this.map.getLayer("relief-basemap")) {
+      this.map.setLayoutProperty("relief-basemap", "visibility", mode === "relief" ? "visible" : "none");
+    }
+    if (this.map.getLayer("terrain-hillshade")) {
+      const hsExag = mode === "relief" ? 0.72 : (mode === "vector" ? 0.88 : 0.85);
+      this.map.setPaintProperty("terrain-hillshade", "hillshade-exaggeration", hsExag);
+    }
+  }
+
+  setExaggeration(val) {
+    const num = Number(val);
+    if (!Number.isFinite(num) || num <= 0) return;
+    this.exaggeration = num;
+    if (!this.ready || !this.map) return;
+    this.map.setTerrain({ source: "terrain-dem", exaggeration: this.exaggeration });
+  }
+
+  setRouteColorMode(mode) {
+    if (!["elevation", "leg"].includes(mode)) return;
+    this.routeColorMode = mode;
+    this.updateActiveLegStyle(this.day, this.activeLeg);
   }
 
   updateActiveLegStyle(day, activeLeg) {
@@ -250,22 +594,55 @@ export class Hakone3DMap {
     this.activeLeg = activeLeg;
     if (!this.ready || !this.map.getLayer("route-line")) return;
     const prop = day === "outbound" ? "outboundLeg" : "inboundLeg";
-    this.map.setPaintProperty("route-line", "line-color", [
-      "case",
-      ["==", ["get", prop], activeLeg],
-      "#D70016",
-      "#0F5C55",
-    ]);
-    this.map.setPaintProperty("route-line", "line-width", [
-      "case",
-      ["==", ["get", prop], activeLeg],
-      7,
-      4.5,
-    ]);
+
+    if (this.map.getLayer("route-active-glow")) {
+      this.map.setFilter("route-active-glow", ["==", ["get", prop], activeLeg]);
+    }
+
+    if (this.routeColorMode === "elevation") {
+      this.map.setPaintProperty("route-line", "line-color", [
+        "interpolate",
+        ["linear"],
+        ["get", "elevM"],
+        0, "#0EA5A4",
+        45, "#22C55E",
+        120, "#F59E0B",
+        380, "#F97316",
+        720, "#DC2626",
+      ]);
+      this.map.setPaintProperty("route-line", "line-width", [
+        "case",
+        ["==", ["get", prop], activeLeg],
+        7.5,
+        4.8,
+      ]);
+      this.map.setPaintProperty("route-line", "line-opacity", [
+        "case",
+        ["==", ["get", prop], activeLeg],
+        0.98,
+        0.82,
+      ]);
+    } else {
+      this.map.setPaintProperty("route-line", "line-color", [
+        "case",
+        ["==", ["get", prop], activeLeg],
+        "#D70016",
+        "#0F5C55",
+      ]);
+      this.map.setPaintProperty("route-line", "line-width", [
+        "case",
+        ["==", ["get", prop], activeLeg],
+        7.5,
+        4.6,
+      ]);
+      this.map.setPaintProperty("route-line", "line-opacity", 0.95);
+    }
   }
 
   getCoordsForKm(day, km, routePaths) {
-    const seg = routePaths[day].find((s) => km >= s.startKm && km <= s.endKm + 0.001) || routePaths[day][routePaths[day].length - 1];
+    const seg =
+      routePaths[day].find((s) => km >= s.startKm && km <= s.endKm + 0.001) ||
+      routePaths[day][routePaths[day].length - 1];
     const rIdx = Number(seg.pathId.replace("leg-path-", ""));
     const feat = this.geo.features.find((f) => f.properties.routeIndex === rIdx);
     if (!feat) return [139.42, 35.43];
@@ -274,8 +651,51 @@ export class Hakone3DMap {
     return sampleLineByRatio(feat.geometry.coordinates, ratio);
   }
 
+  getCoordsAndBearingForKm(day, km, routePaths) {
+    const coords = this.getCoordsForKm(day, km, routePaths);
+    const back = this.getCoordsForKm(day, Math.max(0, km - 0.35), routePaths);
+    const maxKm = routePaths[day][routePaths[day].length - 1]?.endKm || 107.5;
+    const ahead = this.getCoordsForKm(day, Math.min(maxKm, km + 0.65), routePaths);
+    const dist = haversineKm(back, ahead);
+    const bearing = dist > 0.05 ? bearingBetween(back, ahead) : this.smoothedBearing;
+    return { coords, bearing };
+  }
+
+  setAutoFollow(enabled) {
+    const next = Boolean(enabled);
+    if (this.autoFollow === next) return;
+    this.autoFollow = next;
+    this.onFollowChange(next);
+    if (next && this.ready && this.map) {
+      let targetBearing = this.smoothedBearing;
+      if (this.lastRoutePaths) {
+        targetBearing = this.getCoordsAndBearingForKm(this.day, this.lastLeadKm, this.lastRoutePaths).bearing;
+      }
+      this.smoothedBearing = targetBearing;
+      const elev = typeof this.getElevation === "function" ? Number(this.getElevation(this.day, this.lastLeadKm)) : approxHakoneElevation(this.lastLeadKm);
+      const isMountain = elev >= 120;
+      this.followFlyingUntil = Date.now() + 950;
+      this.map.flyTo({
+        center: this.lastLeadCoords,
+        zoom: isMountain ? 13.4 : 12.6,
+        pitch: isMountain ? 74 : 65,
+        bearing: targetBearing,
+        duration: 900,
+        essential: true,
+      });
+    }
+  }
+
+  toggleAutoFollow() {
+    this.setAutoFollow(!this.autoFollow);
+    return this.autoFollow;
+  }
+
   updateRunners(day, km, routePaths, topTeams, teamMap) {
     if (!this.ready) return;
+    this.lastRoutePaths = routePaths;
+    this.lastLeadKm = km;
+
     const offsets = [0, -1.8, -3.4];
     offsets.forEach((off, idx) => {
       const m = this.runnerMarkers[idx];
@@ -302,15 +722,38 @@ export class Hakone3DMap {
         m.el.style.opacity = km > Math.abs(off) * 0.5 ? "0.92" : "0";
       }
     });
+
+    // 连续低空跟拍：沿切线方向平滑推进，爬坡自动拉近并抬高俯仰角
+    const now = Date.now();
+    if (this.autoFollow && now > this.followFlyingUntil && now - this.lastFollowUpdateMs >= 140) {
+      this.lastFollowUpdateMs = now;
+      const { coords, bearing } = this.getCoordsAndBearingForKm(day, km, routePaths);
+      this.smoothedBearing = lerpBearing(this.smoothedBearing, bearing, 0.25);
+      const elev = typeof this.getElevation === "function" ? Number(this.getElevation(day, km)) : approxHakoneElevation(km);
+      const isMountain = elev >= 120;
+      this.map.easeTo({
+        center: coords,
+        zoom: isMountain ? 13.4 : 12.6,
+        pitch: isMountain ? 74 : 65,
+        bearing: this.smoothedBearing,
+        duration: 220,
+        easing: (t) => t,
+        essential: true,
+      });
+    }
   }
 
   flyToPreset(presetKey) {
     if (!this.ready || !this.map) return;
-    const cam = this.geo.cameras[presetKey];
+    if (presetKey === "follow") {
+      this.toggleAutoFollow();
+      return;
+    }
+    this.setAutoFollow(false);
+    const cam = this.geo.cameras?.[presetKey];
     if (!cam) return;
-    const center = presetKey === "follow" ? this.lastLeadCoords : cam.center;
     this.map.flyTo({
-      center,
+      center: cam.center,
       zoom: cam.zoom,
       pitch: cam.pitch,
       bearing: cam.bearing,

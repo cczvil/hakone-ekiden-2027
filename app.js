@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261230b";
-import { Hakone3DMap } from "./js/map3d.js?v=20261230b";
-import { initNewYearTab } from "./js/newyear.js?v=20261230b";
-import { setSplitFlap } from "./js/flipclock.js?v=20261230b";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261230c";
+import { Hakone3DMap } from "./js/map3d.js?v=20261230c";
+import { initNewYearTab } from "./js/newyear.js?v=20261230c";
+import { setSplitFlap } from "./js/flipclock.js?v=20261230c";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MY_TEAM_KEY = "hakone2027_my_team";
@@ -171,8 +171,22 @@ async function ensure3DMap() {
     state.map3d = new Hakone3DMap("hakone-map-3d", state.routeGeo, {
       onSelectLeg: (leg) => selectLeg(leg),
       onSelectNode: (key) => focusLandmarkNode(key),
+      getElevation: (d, km) => interpElev(d, km),
+      onFollowChange: (active) => {
+        const followBtn = $("cam-follow-btn");
+        if (!followBtn) return;
+        followBtn.classList.toggle("is-follow-active", active);
+        followBtn.classList.toggle("active", active);
+        followBtn.setAttribute("aria-pressed", String(active));
+        followBtn.textContent = active ? "跟拍中 · 点取消" : "低空跟拍";
+      },
+      onStatusChange: (msg, isWarn) => {
+        const statusEl = $("map3d-status");
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        statusEl.classList.toggle("is-warn", Boolean(isWarn));
+      },
       onReady: () => {
-        $("map3d-status").textContent = "3D 地形就绪 · 可拖拽旋转缩放";
         const cur = currentRunnerState();
         state.map3d.updateActiveLegStyle(state.day, state.activeLegNum);
         state.map3d.updateRunners(cur.day, cur.km, state.course.routePaths, cur.topTeams, state.teamMap);
@@ -952,13 +966,39 @@ function bindEvents() {
   $("ntv-prev-btn").addEventListener("click", () => { $("ntv-tasuki-track").scrollLeft -= 320; });
   $("ntv-next-btn").addEventListener("click", () => { $("ntv-tasuki-track").scrollLeft += 320; });
 
-  // 地图双引擎 & 镜头预设
+  // 地图双引擎 & 镜头预设 / 底图 / 山势 / 坡度热力
   $("engine-3d-btn").addEventListener("click", () => setMapEngine("3d"));
   $("engine-svg-btn").addEventListener("click", () => setMapEngine("svg"));
   document.querySelectorAll(".cam-btn").forEach((b) => b.addEventListener("click", () => {
-    document.querySelectorAll(".cam-btn").forEach((x) => x.classList.remove("active"));
+    const camKey = b.dataset.cam;
+    if (camKey === "follow") {
+      if (state.map3d?.ready) state.map3d.flyToPreset("follow");
+      return;
+    }
+    document.querySelectorAll(".cam-btn").forEach((x) => {
+      x.classList.remove("active");
+      x.classList.remove("is-follow-active");
+    });
     b.classList.add("active");
-    if (state.map3d?.ready) state.map3d.flyToPreset(b.dataset.cam);
+    if (state.map3d?.ready) state.map3d.flyToPreset(camKey);
+  }));
+  document.querySelectorAll("[data-basemap]").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-basemap]").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    state.map3d?.setBasemap(b.dataset.basemap);
+  }));
+  document.querySelectorAll("[data-exag]").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-exag]").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    state.map3d?.setExaggeration(Number(b.dataset.exag));
+  }));
+  document.querySelectorAll("[data-route-color]").forEach((b) => b.addEventListener("click", () => {
+    const mode = b.dataset.routeColor;
+    document.querySelectorAll("[data-route-color]").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+    state.map3d?.setRouteColorMode(mode);
+    const legend = $("map3d-legend");
+    if (legend) legend.hidden = mode !== "elevation";
   }));
   document.querySelectorAll(".station-node.clickable").forEach((n) => n.addEventListener("click", () => focusLandmarkNode(n.dataset.nodeKey)));
   document.querySelectorAll(".day-tab").forEach((b) => b.addEventListener("click", () => {

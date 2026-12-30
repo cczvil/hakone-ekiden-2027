@@ -4,33 +4,41 @@
   "description": "第103回箱根驿传国道1号/134号高精度简化路线（WGS84 经纬度 [lng, lat]）",
   "cameras": {
     "overview": {
-      "label": "全景俯瞰",
-      "center": [139.42, 35.43],
-      "zoom": 9.3,
-      "pitch": 42,
-      "bearing": -18
+      "label": "山海全景",
+      "center": [139.38, 35.42],
+      "zoom": 8.85,
+      "pitch": 58,
+      "bearing": -46
     },
     "follow": {
-      "label": "追随领跑",
+      "label": "低空跟拍",
       "zoom": 13.0,
-      "pitch": 62,
-      "bearing": -125
+      "pitch": 68,
+      "bearing": -115
     },
     "mountain5": {
       "label": "5区箱根绝壁",
-      "center": [139.068, 35.228],
-      "zoom": 12.2,
-      "pitch": 66,
-      "bearing": -115
+      "center": [139.048, 35.232],
+      "zoom": 11.75,
+      "pitch": 70,
+      "bearing": -92
     },
     "shonan3": {
-      "label": "湘南海岸海景",
-      "center": [139.42, 35.325],
+      "label": "湘南望富士",
+      "center": [139.36, 35.320],
       "zoom": 11.4,
-      "pitch": 58,
-      "bearing": 12
+      "pitch": 71,
+      "bearing": -82
     }
   },
+  "peaks": [
+    { "key": "fuji", "name": "富士山", "elevM": 3776, "coords": [138.7274, 35.3606], "featured": true, "camera": { "center": [138.86, 35.33], "zoom": 10.6, "pitch": 74, "bearing": -78 } },
+    { "key": "kamiyama", "name": "箱根神山", "elevM": 1438, "coords": [139.0206, 35.2333], "minZoom": 10.6 },
+    { "key": "komagatake", "name": "驹岳", "elevM": 1356, "coords": [139.0217, 35.2233], "minZoom": 10.8 },
+    { "key": "futago", "name": "二子山", "elevM": 1091, "coords": [139.0358, 35.2142], "minZoom": 10.8 },
+    { "key": "myojin", "name": "明神岳", "elevM": 1169, "coords": [139.0268, 35.2804], "minZoom": 10.2 },
+    { "key": "oyama", "name": "大山·丹泽", "elevM": 1252, "coords": [139.2312, 35.4409] }
+  ],
   "landmarks": [
     { "key": "otemachi", "name": "大手町", "sub": "起点/终点", "coords": [139.7654, 35.6859], "outboundLeg": 1, "inboundLeg": 10 },
     { "key": "tsurumi", "name": "鹤见中继所", "sub": "21.3 km", "coords": [139.6776, 35.5050], "outboundLeg": 1, "inboundLeg": 9 },

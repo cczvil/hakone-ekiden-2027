@@ -4,7 +4,7 @@
  * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
  */
 
-import { setSplitFlap } from "./flipclock.js?v=20261230b";
+import { setSplitFlap } from "./flipclock.js?v=20261230c";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "ny-styles";
@@ -17,6 +17,8 @@ const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
 const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
 const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 const TERRARIUM_DEM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+const GSI_SATELLITE = "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg";
+const GSI_RELIEF = "https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png";
 
 const MODE_LABELS = {
   pre_race: "赛前待机",
@@ -103,6 +105,59 @@ function haversineKm(a, b) {
     Math.sin(dLat / 2) ** 2 +
     Math.cos(toRad(a[1])) * Math.cos(toRad(b[1])) * Math.sin(dLon / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+}
+
+function bearingBetween(a, b) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const toDeg = (rad) => (rad * 180) / Math.PI;
+  const lat1 = toRad(a[1]);
+  const lat2 = toRad(b[1]);
+  const dLon = toRad(b[0] - a[0]);
+  const y = Math.sin(dLon) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+}
+
+function lerpBearing(from, to, t) {
+  const delta = ((to - from + 540) % 360) - 180;
+  return (from + delta * t + 360) % 360;
+}
+
+function findAnchorId(layers, ids, fallbackSymbol = false) {
+  for (const id of ids) {
+    if (layers.some((l) => l.id === id)) return id;
+  }
+  if (fallbackSymbol) {
+    const sym = layers.find((l) => l.type === "symbol");
+    return sym ? sym.id : undefined;
+  }
+  return undefined;
+}
+
+function buildNyRouteSegmentsGeoJson(geo) {
+  const features = [];
+  for (const feat of geo.features || []) {
+    const coords = feat.geometry?.coordinates || [];
+    if (coords.length < 2) continue;
+    const { leg, name, startElevM = 80, endElevM = 80 } = feat.properties || {};
+    const cum = [0];
+    let total = 0;
+    for (let i = 1; i < coords.length; i++) {
+      total += haversineKm(coords[i - 1], coords[i]);
+      cum.push(total);
+    }
+    const safeTotal = Math.max(1e-6, total);
+    for (let i = 1; i < coords.length; i++) {
+      const midRatio = (cum[i - 1] + cum[i]) / 2 / safeTotal;
+      const elevM = Math.round(Number(startElevM) + midRatio * (Number(endElevM) - Number(startElevM)));
+      features.push({
+        type: "Feature",
+        properties: { leg, name, elevM },
+        geometry: { type: "LineString", coordinates: [coords[i - 1], coords[i]] },
+      });
+    }
+  }
+  return { type: "FeatureCollection", features };
 }
 
 function sampleLineByRatio(coords, ratio) {
@@ -738,29 +793,99 @@ function injectStyles() {
 }
 .ny-cam-bar {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px 14px;
-  background: var(--surface, #F7F8FA);
-  border-bottom: 1px solid var(--border, #E5E7EB);
-}
-.ny-cam-label { font-size: 11.5px; font-weight: 800; color: var(--ink-muted, #525B66); margin-right: 4px; }
-.ny-cam-btn {
-  border: 1px solid var(--border-strong, #CBD5E1);
-  background: #FFFFFF;
-  color: var(--ink-muted, #525B66);
-  border-radius: 999px;
-  padding: 4px 11px;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 14px;
+  background: var(--charcoal-2, #25282C);
+  color: #E5E7EB;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 12px;
-  font-weight: 700;
+}
+.ny-cam-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.ny-cam-row-sub {
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  justify-content: flex-start;
+}
+.ny-cam-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.ny-cam-divider { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.18); margin: 0 2px; }
+.ny-cam-label { font-size: 11.5px; font-weight: 800; color: var(--gold-light, #E5C77A); margin-right: 3px; white-space: nowrap; }
+.ny-cam-sub-label { font-size: 11px; font-weight: 700; color: #9CA3AF; margin-right: 2px; white-space: nowrap; }
+.ny-cam-btn {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: transparent;
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
   font-family: inherit;
   cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.ny-cam-btn.active { background: var(--red, #D70016); border-color: var(--red, #D70016); color: #FFFFFF; }
-.ny-3d-status { margin-left: auto; font-size: 11.5px; color: var(--pine, #0F5C55); font-weight: 600; }
+.ny-cam-btn.active, .ny-cam-btn:hover { background: var(--red, #D70016); border-color: var(--red, #D70016); color: #FFFFFF; }
+.ny-cam-btn.is-follow-active {
+  background: var(--red, #D70016);
+  border-color: #FCA5A5;
+  box-shadow: 0 0 0 3px rgba(215, 0, 22, 0.35);
+  animation: nyDotPulse 1.8s infinite;
+}
+.ny-cam-sub-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #E5E7EB;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-family: inherit;
+  font-size: 11.2px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ny-cam-sub-btn:hover { border-color: rgba(255, 255, 255, 0.4); color: #FFFFFF; }
+.ny-cam-sub-btn.active { background: var(--gold, #C59B43); border-color: var(--gold-light, #E5C77A); color: #1A1D21; font-weight: 800; }
+.ny-3d-status { margin-left: auto; font-size: 11.5px; color: #9CA3AF; font-weight: 600; white-space: nowrap; }
+.ny-3d-status.is-warn { color: #FBBF24; font-weight: 700; }
 
-.ny-map-3d { width: 100%; height: 440px; background: #DCE7EE; }
+.ny-3d-wrap { position: relative; }
+.ny-map-3d { width: 100%; height: 470px; background: #C8DCEE; }
+.ny-3d-legend {
+  position: absolute;
+  left: 10px;
+  bottom: 12px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(20, 24, 30, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #F8FAFC;
+  min-width: 0;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+.ny-legend-kicker { font-size: 10px; font-weight: 800; color: #FDE68A; line-height: 1; }
+.ny-legend-val { font-size: 10px; color: #E2E8F0; line-height: 1; font-variant-numeric: tabular-nums; }
+.ny-legend-bar {
+  display: inline-block;
+  width: 64px;
+  height: 5px;
+  margin: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0EA5A4 0%, #22C55E 32%, #F59E0B 72%, #EA580C 100%);
+}
 .ny-svg-wrap { width: 100%; background: #FAF8F3; }
 .ny-map-svg { display: block; width: 100%; height: auto; }
 .ny-leg-path {
@@ -1219,7 +1344,13 @@ function injectStyles() {
   .ny-tasuki-ribbon { width: 80px; height: 186px; border-width: 5px; }
   .ny-tasuki-vtext { font-size: 17px; }
   .ny-tasuki-vtext.is-long { font-size: 14px; }
-  .ny-map-3d { height: 330px; }
+  .ny-map-3d { height: 350px; }
+  .ny-cam-bar { padding: 8px 10px; }
+  .ny-cam-divider { display: none; }
+  .ny-3d-status { margin-left: 0; white-space: normal; }
+  .ny-3d-legend { left: 8px; bottom: 44px; padding: 3px 7px; gap: 5px; }
+  .ny-legend-kicker, .ny-legend-val { font-size: 9px; }
+  .ny-legend-bar { width: 46px; height: 4px; }
   .ny-alumni-banner { min-height: 190px; }
   .ny-alumni-banner-copy { padding: 22px 20px; }
   .ny-alumni-grid { grid-template-columns: 1fr; }
@@ -1490,6 +1621,17 @@ export async function initNewYearTab(containerEl) {
     map3d: null,
     map3dReady: false,
     map3dInitStarted: false,
+    basemap: "satellite",
+    exaggeration: 2.4,
+    routeColorMode: "elevation",
+    autoFollow: false,
+    followFlyingUntil: 0,
+    lastFollowUpdateMs: 0,
+    smoothedBearing: -12,
+    demErrorCount: 0,
+    demVerified: false,
+    demCheckAttempts: 0,
+    demCheckTimer: null,
     lastLeadLngLat: geo.landmarks?.[0]?.coords || [139.0604, 36.3907],
     runnerMarkers: [],
   };
@@ -1708,19 +1850,50 @@ export async function initNewYearTab(containerEl) {
         <div class="ny-map-workbench">
           <div class="ny-map-frame">
             <div class="ny-cam-bar" data-ny-cam-bar>
-              <span class="ny-cam-label">3D 视角</span>
-              <button type="button" class="ny-cam-btn active" data-ny-cam="overview">群马全景</button>
-              <button type="button" class="ny-cam-btn" data-ny-cam="follow">追随领跑</button>
-              <button type="button" class="ny-cam-btn" data-ny-cam="start">群马县厅起终点</button>
-              <button type="button" class="ny-cam-btn" data-ny-cam="kiryu">桐生赤城山麓</button>
-              <span class="ny-3d-status" data-ny-3d-status>等待加载 3D 地形…</span>
+              <div class="ny-cam-row">
+                <div class="ny-cam-group">
+                  <span class="ny-cam-label">3D 视角</span>
+                  <button type="button" class="ny-cam-btn active" data-ny-cam="overview">群马全景</button>
+                  <button type="button" class="ny-cam-btn" data-ny-cam="start">县厅起终点</button>
+                  <button type="button" class="ny-cam-btn" data-ny-cam="kiryu">桐生赤城山麓</button>
+                  <button type="button" class="ny-cam-btn" data-ny-cam="follow" data-ny-follow-btn aria-pressed="false">低空跟拍</button>
+                </div>
+                <span class="ny-3d-status" data-ny-3d-status>等待加载 3D 地形…</span>
+              </div>
+              <div class="ny-cam-row ny-cam-row-sub">
+                <div class="ny-cam-group">
+                  <span class="ny-cam-sub-label">底图</span>
+                  <button type="button" class="ny-cam-sub-btn active" data-ny-basemap="satellite">实景航拍</button>
+                  <button type="button" class="ny-cam-sub-btn" data-ny-basemap="relief">高程地形</button>
+                  <button type="button" class="ny-cam-sub-btn" data-ny-basemap="vector">清雅地图</button>
+                </div>
+                <span class="ny-cam-divider" aria-hidden="true"></span>
+                <div class="ny-cam-group">
+                  <span class="ny-cam-sub-label">山势</span>
+                  <button type="button" class="ny-cam-sub-btn" data-ny-exag="1.5">1.5×</button>
+                  <button type="button" class="ny-cam-sub-btn active" data-ny-exag="2.4">2.4×</button>
+                  <button type="button" class="ny-cam-sub-btn" data-ny-exag="3.6">3.6×</button>
+                </div>
+                <span class="ny-cam-divider" aria-hidden="true"></span>
+                <div class="ny-cam-group">
+                  <span class="ny-cam-sub-label">路线</span>
+                  <button type="button" class="ny-cam-sub-btn active" data-ny-route-color="elevation">地势热力</button>
+                  <button type="button" class="ny-cam-sub-btn" data-ny-route-color="leg">区间高亮</button>
+                </div>
+              </div>
             </div>
             <div class="ny-preview-bar" data-ny-preview-bar hidden>
               <span>当前显示本地预览数据（未改动线上文件）</span>
               <button type="button" class="ny-chip-btn" data-ny-exit-preview>退出预览</button>
             </div>
-            <div data-ny-3d-wrap>
+            <div class="ny-3d-wrap" data-ny-3d-wrap>
               <div id="ny-map-3d" class="ny-map-3d" aria-label="2027新年驿传群马3D真实地形地图"></div>
+              <div class="ny-3d-legend" data-ny-legend aria-label="群马路线地势热力色标">
+                <span class="ny-legend-kicker">地势</span>
+                <span class="ny-legend-val">42m</span>
+                <span class="ny-legend-bar" aria-hidden="true"></span>
+                <span class="ny-legend-val">152m</span>
+              </div>
             </div>
             <div class="ny-svg-wrap" data-ny-svg-wrap hidden>${projected.svgMarkup}</div>
             <div class="ny-controls">
@@ -1946,42 +2119,133 @@ export async function initNewYearTab(containerEl) {
     renderTickerAndMap(true);
   }
 
+  function setNyStatus(msg, isWarn = false) {
+    const el = q("[data-ny-3d-status]");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.toggle("is-warn", Boolean(isWarn));
+  }
+
+  function setNyBasemap(mode) {
+    if (!["satellite", "relief", "vector"].includes(mode)) return;
+    state.basemap = mode;
+    if (!state.map3dReady || !state.map3d) return;
+    if (state.map3d.getLayer("ny-satellite-basemap")) {
+      state.map3d.setLayoutProperty("ny-satellite-basemap", "visibility", mode === "satellite" ? "visible" : "none");
+    }
+    if (state.map3d.getLayer("ny-relief-basemap")) {
+      state.map3d.setLayoutProperty("ny-relief-basemap", "visibility", mode === "relief" ? "visible" : "none");
+    }
+    if (state.map3d.getLayer("ny-hillshade")) {
+      const hsExag = mode === "relief" ? 0.72 : (mode === "vector" ? 0.88 : 0.85);
+      state.map3d.setPaintProperty("ny-hillshade", "hillshade-exaggeration", hsExag);
+    }
+  }
+
+  function setNyExaggeration(val) {
+    const num = Number(val);
+    if (!Number.isFinite(num) || num <= 0) return;
+    state.exaggeration = num;
+    if (!state.map3dReady || !state.map3d) return;
+    state.map3d.setTerrain({ source: "ny-dem", exaggeration: state.exaggeration });
+  }
+
+  function setNyRouteColorMode(mode) {
+    if (!["elevation", "leg"].includes(mode)) return;
+    state.routeColorMode = mode;
+    const legEl = q("[data-ny-legend]");
+    if (legEl) legEl.hidden = mode !== "elevation";
+    update3dActiveLeg();
+  }
+
+  function setNyAutoFollow(enabled) {
+    const next = Boolean(enabled);
+    if (state.autoFollow === next) return;
+    state.autoFollow = next;
+    const btn = q("[data-ny-follow-btn]");
+    if (btn) {
+      btn.classList.toggle("is-follow-active", next);
+      btn.classList.toggle("active", next);
+      btn.setAttribute("aria-pressed", String(next));
+      btn.textContent = next ? "跟拍中 · 点取消" : "低空跟拍";
+    }
+    if (next && state.map3dReady && state.map3d) {
+      const curKm = state.displayKm;
+      const back = lngLatForKm(Math.max(0, curKm - 0.35));
+      const ahead = lngLatForKm(Math.min(totalKm, curKm + 0.65));
+      const targetBearing = haversineKm(back, ahead) > 0.05 ? bearingBetween(back, ahead) : state.smoothedBearing;
+      state.smoothedBearing = targetBearing;
+      state.followFlyingUntil = Date.now() + 950;
+      state.map3d.flyTo({
+        center: state.lastLeadLngLat,
+        zoom: geo.cameras?.follow?.zoom || 12.8,
+        pitch: geo.cameras?.follow?.pitch || 66,
+        bearing: targetBearing,
+        duration: 900,
+        essential: true,
+      });
+    }
+  }
+
   function update3dActiveLeg() {
     if (!state.map3dReady || !state.map3d.getLayer("ny-route-line")) return;
-    state.map3d.setPaintProperty("ny-route-line", "line-color", [
-      "case",
-      ["==", ["get", "leg"], state.activeLeg],
-      "#D70016",
-      "#0F5C55",
-    ]);
-    state.map3d.setPaintProperty("ny-route-line", "line-width", [
-      "case",
-      ["==", ["get", "leg"], state.activeLeg],
-      7,
-      4.5,
-    ]);
+    if (state.map3d.getLayer("ny-route-active-glow")) {
+      state.map3d.setFilter("ny-route-active-glow", ["==", ["get", "leg"], state.activeLeg]);
+    }
+    if (state.routeColorMode === "elevation") {
+      state.map3d.setPaintProperty("ny-route-line", "line-color", [
+        "interpolate",
+        ["linear"],
+        ["get", "elevM"],
+        40, "#0EA5A4",
+        75, "#22C55E",
+        115, "#F59E0B",
+        155, "#EA580C",
+      ]);
+      state.map3d.setPaintProperty("ny-route-line", "line-width", [
+        "case",
+        ["==", ["get", "leg"], state.activeLeg],
+        7.5,
+        4.8,
+      ]);
+      state.map3d.setPaintProperty("ny-route-line", "line-opacity", [
+        "case",
+        ["==", ["get", "leg"], state.activeLeg],
+        0.98,
+        0.82,
+      ]);
+    } else {
+      state.map3d.setPaintProperty("ny-route-line", "line-color", [
+        "case",
+        ["==", ["get", "leg"], state.activeLeg],
+        "#D70016",
+        "#0F5C55",
+      ]);
+      state.map3d.setPaintProperty("ny-route-line", "line-width", [
+        "case",
+        ["==", ["get", "leg"], state.activeLeg],
+        7.5,
+        4.6,
+      ]);
+      state.map3d.setPaintProperty("ny-route-line", "line-opacity", 0.95);
+    }
   }
 
   function fly3dPreset(preset) {
     if (!state.map3dReady) return;
     if (preset === "follow") {
-      state.map3d.flyTo({
-        center: state.lastLeadLngLat,
-        zoom: geo.cameras?.follow?.zoom || 12.6,
-        pitch: geo.cameras?.follow?.pitch || 56,
-        duration: 900,
-      });
+      setNyAutoFollow(!state.autoFollow);
       return;
     }
+    setNyAutoFollow(false);
     const cam = geo.cameras?.[preset] || geo.cameras?.overview;
-    if (cam) state.map3d.flyTo({ ...cam, duration: 900 });
+    if (cam) state.map3d.flyTo({ ...cam, duration: 1000 });
   }
 
   async function initMap3d() {
     if (state.map3dInitStarted) return;
     state.map3dInitStarted = true;
-    const statusEl = q("[data-ny-3d-status]");
-    statusEl.textContent = "正在加载群马 3D 地形…";
+    setNyStatus("正在加载群马 3D 地形…", false);
     try {
       const container = q("#ny-map-3d");
       if (!container) throw new Error("缺少 3D 地图容器");
@@ -1991,7 +2255,7 @@ export async function initNewYearTab(containerEl) {
 
       await Promise.all([loadStylesheet(MAPLIBRE_CSS), loadScript(MAPLIBRE_JS)]);
       const ml = window.maplibregl;
-      const ov = geo.cameras?.overview || { center: [139.195, 36.338], zoom: 10.6, pitch: 48, bearing: -8 };
+      const ov = geo.cameras?.overview || { center: [139.18, 36.36], zoom: 9.8, pitch: 62, bearing: -12 };
 
       const map = new ml.Map({
         container,
@@ -2000,17 +2264,41 @@ export async function initNewYearTab(containerEl) {
         zoom: ov.zoom,
         pitch: ov.pitch,
         bearing: ov.bearing,
-        maxPitch: 76,
-        attributionControl: true,
+        maxPitch: 82,
+        attributionControl: false,
       });
+      const collapseMobileAttrib = () => {
+        if (window.innerWidth > 680) return;
+        const attribEl = container.querySelector(".maplibregl-ctrl-attrib");
+        attribEl?.classList.remove("maplibregl-compact-show");
+        attribEl?.removeAttribute("open");
+      };
+      map.addControl(new ml.AttributionControl({ compact: true }), "bottom-right");
       map.addControl(new ml.NavigationControl({ visualizePitch: true }), "top-right");
+      collapseMobileAttrib();
+      map.once("load", collapseMobileAttrib);
+      setTimeout(collapseMobileAttrib, 400);
+
+      map.on("error", (ev) => {
+        const srcId = ev?.sourceId || "";
+        const msg = String(ev?.error?.message || ev?.error || "");
+        if (srcId === "ny-dem" || srcId === "ny-hillshade-dem" || msg.includes("terrarium") || msg.includes("elevation-tiles")) {
+          state.demErrorCount += 1;
+        }
+      });
 
       const loadTimeout = new Promise((_, reject) => {
-        const t = setTimeout(() => reject(new Error("3D 瓦片加载超时")), 8500);
-        map.once("load", () => clearTimeout(t));
+        const t = setTimeout(() => reject(new Error("3D 瓦片加载超时")), 18000);
+        map.once("style.load", () => clearTimeout(t));
       });
-      await Promise.race([new Promise((r) => map.once("load", r)), loadTimeout]);
+      await Promise.race([new Promise((r) => map.once("style.load", r)), loadTimeout]);
 
+      const layers = map.getStyle()?.layers || [];
+      const waterAnchor = findAnchorId(layers, ["waterway_tunnel", "water"]);
+      const waterFillAnchor = findAnchorId(layers, ["water"]);
+      const labelAnchor = findAnchorId(layers, ["boundary_3", "waterway_line_label"], true);
+
+      // 双 DEM 源：ny-dem 负责 3D 起伏，ny-hillshade-dem 负责锐利山体阴影
       if (!map.getSource("ny-dem")) {
         map.addSource("ny-dem", {
           type: "raster-dem",
@@ -2019,22 +2307,109 @@ export async function initNewYearTab(containerEl) {
           encoding: "terrarium",
           maxzoom: 14,
         });
-        map.setTerrain({ source: "ny-dem", exaggeration: 1.4 });
       }
-      map.addSource("ny-route", { type: "geojson", data: geo });
+      if (!map.getSource("ny-hillshade-dem")) {
+        map.addSource("ny-hillshade-dem", {
+          type: "raster-dem",
+          tiles: [TERRARIUM_DEM],
+          tileSize: 256,
+          encoding: "terrarium",
+          maxzoom: 14,
+        });
+      }
+      map.setTerrain({ source: "ny-dem", exaggeration: state.exaggeration });
+
+      if (typeof map.setSky === "function") {
+        try {
+          map.setSky({
+            "sky-color": "#74B3E8",
+            "sky-horizon-blend": 0.52,
+            "horizon-color": "#E6F0F8",
+            "horizon-fog-blend": 0.48,
+            "fog-color": "#D9E6F2",
+            "fog-ground-blend": 0.22,
+          });
+        } catch {
+          // ignore
+        }
+      }
+
+      map.addSource("ny-gsi-relief", {
+        type: "raster",
+        tiles: [GSI_RELIEF],
+        tileSize: 256,
+        maxzoom: 15,
+        attribution: "国土地理院",
+      });
+      map.addLayer(
+        {
+          id: "ny-relief-basemap",
+          type: "raster",
+          source: "ny-gsi-relief",
+          layout: { visibility: state.basemap === "relief" ? "visible" : "none" },
+          paint: { "raster-opacity": 0.96, "raster-contrast": 0.08 },
+        },
+        waterAnchor
+      );
+
+      map.addLayer(
+        {
+          id: "ny-hillshade",
+          type: "hillshade",
+          source: "ny-hillshade-dem",
+          paint: {
+            "hillshade-exaggeration": 0.85,
+            "hillshade-shadow-color": "#1E293B",
+            "hillshade-highlight-color": "#FFFBEB",
+            "hillshade-accent-color": "#475569",
+            "hillshade-illumination-direction": 315,
+            "hillshade-illumination-anchor": "map",
+          },
+        },
+        waterFillAnchor
+      );
+
+      map.addSource("ny-gsi-satellite", {
+        type: "raster",
+        tiles: [GSI_SATELLITE],
+        tileSize: 256,
+        maxzoom: 18,
+        attribution: "国土地理院",
+      });
+      map.addLayer(
+        {
+          id: "ny-satellite-basemap",
+          type: "raster",
+          source: "ny-gsi-satellite",
+          layout: { visibility: state.basemap === "satellite" ? "visible" : "none" },
+          paint: { "raster-opacity": 0.97, "raster-contrast": 0.06, "raster-saturation": 0.05 },
+        },
+        labelAnchor
+      );
+
+      // 细分地势渐变赛道
+      map.addSource("ny-route-segments", { type: "geojson", data: buildNyRouteSegmentsGeoJson(geo) });
+      map.addLayer({
+        id: "ny-route-active-glow",
+        type: "line",
+        source: "ny-route-segments",
+        layout: { "line-join": "round", "line-cap": "round" },
+        filter: ["==", ["get", "leg"], state.activeLeg],
+        paint: { "line-color": "#FDE047", "line-width": 13, "line-blur": 5, "line-opacity": 0.55 },
+      });
       map.addLayer({
         id: "ny-route-casing",
         type: "line",
-        source: "ny-route",
+        source: "ny-route-segments",
         layout: { "line-join": "round", "line-cap": "round" },
         paint: { "line-color": "#FFFFFF", "line-width": 8.5, "line-opacity": 0.92 },
       });
       map.addLayer({
         id: "ny-route-line",
         type: "line",
-        source: "ny-route",
+        source: "ny-route-segments",
         layout: { "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": "#0F5C55", "line-width": 4.5, "line-opacity": 0.95 },
+        paint: { "line-color": "#0F5C55", "line-width": 4.8, "line-opacity": 0.95 },
       });
       map.on("click", "ny-route-line", (e) => {
         const legNum = Number(e.features?.[0]?.properties?.leg);
@@ -2042,6 +2417,34 @@ export async function initNewYearTab(containerEl) {
       });
       map.on("mouseenter", "ny-route-line", () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", "ny-route-line", () => { map.getCanvas().style.cursor = ""; });
+
+      const releaseFollow = (e) => {
+        if (state.autoFollow && e?.originalEvent) setNyAutoFollow(false);
+      };
+      map.on("dragstart", releaseFollow);
+      map.on("pitchstart", releaseFollow);
+      map.on("rotatestart", releaseFollow);
+      map.on("wheel", releaseFollow);
+
+      // 3D 上毛三山标高牌（赤城山 / 榛名山 / 妙义山）
+      for (const mt of geo.geography?.mountains || []) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `ml-peak-pin${mt.name === "赤城山" ? " is-featured" : ""}`;
+        btn.innerHTML = `<span class="peak-tri">▲</span><span class="peak-name">${escapeHtml(mt.name)}</span><span class="peak-elev">${escapeHtml(mt.elev || "")}</span>`;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setNyAutoFollow(false);
+          map.flyTo({
+            center: mt.coords,
+            zoom: 11.4,
+            pitch: 72,
+            bearing: mt.name === "赤城山" ? -18 : (mt.name === "榛名山" ? 28 : 42),
+            duration: 1100,
+          });
+        });
+        new ml.Marker({ element: btn, anchor: "bottom" }).setLngLat(mt.coords).addTo(map);
+      }
 
       for (const lm of geo.landmarks || []) {
         const btn = document.createElement("button");
@@ -2069,11 +2472,39 @@ export async function initNewYearTab(containerEl) {
 
       state.map3d = map;
       state.map3dReady = true;
-      statusEl.textContent = "3D 群马地形已就绪";
+      setNyBasemap(state.basemap);
       update3dActiveLeg();
+      setNyStatus("正在加载群马高程瓦片…", false);
       renderTickerAndMap(true);
+
+      const checkNyDem = () => {
+        if (!state.map3dReady || state.demVerified) return;
+        state.demCheckAttempts += 1;
+        let elev = null;
+        if (typeof map.queryTerrainElevation === "function") {
+          try {
+            elev = map.queryTerrainElevation([139.193, 36.560]);
+          } catch {
+            elev = null;
+          }
+        }
+        if (elev !== null && Number.isFinite(elev) && elev > 400) {
+          state.demVerified = true;
+          if (state.demCheckTimer) { clearTimeout(state.demCheckTimer); state.demCheckTimer = null; }
+          setNyStatus("3D 群马地形已激活（赤城山 1828m）· 可拖拽旋转", false);
+          return;
+        }
+        if (state.demCheckAttempts >= 3 || (state.demErrorCount >= 3 && state.demCheckAttempts >= 2)) {
+          if (elev === null || elev <= 10) {
+            setNyStatus("高程瓦片加载受限（可切矢量路线图）", true);
+          }
+        }
+      };
+      map.on("idle", checkNyDem);
+      state.demCheckTimer = setTimeout(checkNyDem, 4500);
+      setTimeout(checkNyDem, 9000);
     } catch (err) {
-      statusEl.textContent = `已自动切换矢量图（${err?.message || "离线"}）`;
+      setNyStatus(`已自动切换矢量图（${err?.message || "离线"}）`, true);
       setMapEngine("svg");
     }
   }
@@ -2135,6 +2566,24 @@ export async function initNewYearTab(containerEl) {
       state.runnerMarkers[1].el.style.opacity = km > 0.6 ? "0.95" : "0";
       state.runnerMarkers[2].el.style.background = c3;
       state.runnerMarkers[2].el.style.opacity = km > 1.2 ? "0.9" : "0";
+
+      const now = Date.now();
+      if (state.autoFollow && now > state.followFlyingUntil && now - state.lastFollowUpdateMs >= 140) {
+        state.lastFollowUpdateMs = now;
+        const back = lngLatForKm(Math.max(0, km - 0.35));
+        const ahead = lngLatForKm(Math.min(totalKm, km + 0.65));
+        const targetBearing = haversineKm(back, ahead) > 0.05 ? bearingBetween(back, ahead) : state.smoothedBearing;
+        state.smoothedBearing = lerpBearing(state.smoothedBearing, targetBearing, 0.25);
+        state.map3d.easeTo({
+          center: leadLngLat,
+          zoom: geo.cameras?.follow?.zoom || 12.8,
+          pitch: geo.cameras?.follow?.pitch || 66,
+          bearing: state.smoothedBearing,
+          duration: 220,
+          easing: (t) => t,
+          essential: true,
+        });
+      }
     }
 
     // 同步真实投影 SVG 标记
@@ -2453,9 +2902,38 @@ export async function initNewYearTab(containerEl) {
   });
   root.querySelectorAll("[data-ny-cam]").forEach((b) => {
     b.addEventListener("click", () => {
-      root.querySelectorAll("[data-ny-cam]").forEach((x) => x.classList.remove("active"));
+      const camKey = b.dataset.nyCam;
+      if (camKey === "follow") {
+        fly3dPreset("follow");
+        return;
+      }
+      root.querySelectorAll("[data-ny-cam]").forEach((x) => {
+        x.classList.remove("active");
+        x.classList.remove("is-follow-active");
+      });
       b.classList.add("active");
-      fly3dPreset(b.dataset.nyCam);
+      fly3dPreset(camKey);
+    });
+  });
+  root.querySelectorAll("[data-ny-basemap]").forEach((b) => {
+    b.addEventListener("click", () => {
+      root.querySelectorAll("[data-ny-basemap]").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      setNyBasemap(b.dataset.nyBasemap);
+    });
+  });
+  root.querySelectorAll("[data-ny-exag]").forEach((b) => {
+    b.addEventListener("click", () => {
+      root.querySelectorAll("[data-ny-exag]").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      setNyExaggeration(Number(b.dataset.nyExag));
+    });
+  });
+  root.querySelectorAll("[data-ny-route-color]").forEach((b) => {
+    b.addEventListener("click", () => {
+      root.querySelectorAll("[data-ny-route-color]").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      setNyRouteColorMode(b.dataset.nyRouteColor);
     });
   });
   root.querySelectorAll("[data-ny-leg]").forEach((p) => {

@@ -5,26 +5,26 @@
   "totalDistanceKm": 100.0,
   "cameras": {
     "overview": {
-      "center": [139.188, 36.332],
+      "center": [139.18, 36.36],
       "zoom": 9.8,
-      "pitch": 42,
-      "bearing": -4
+      "pitch": 62,
+      "bearing": -12
     },
     "start": {
-      "center": [139.055, 36.382],
+      "center": [139.055, 36.385],
       "zoom": 12.6,
-      "pitch": 58,
-      "bearing": 18
+      "pitch": 68,
+      "bearing": -22
     },
     "kiryu": {
-      "center": [139.315, 36.395],
-      "zoom": 11.8,
-      "pitch": 55,
-      "bearing": -25
+      "center": [139.295, 36.395],
+      "zoom": 12.0,
+      "pitch": 72,
+      "bearing": -32
     },
     "follow": {
-      "zoom": 12.6,
-      "pitch": 56,
+      "zoom": 12.8,
+      "pitch": 66,
       "bearing": 0
     }
   },
@@ -109,7 +109,9 @@
         "to": "高崎市役所",
         "distanceKm": 12.3,
         "startKm": 0.0,
-        "endKm": 12.3
+        "endKm": 12.3,
+        "startElevM": 105,
+        "endElevM": 95
       },
       "geometry": {
         "type": "LineString",
@@ -134,7 +136,9 @@
         "to": "伊势崎市役所",
         "distanceKm": 21.9,
         "startKm": 12.3,
-        "endKm": 34.2
+        "endKm": 34.2,
+        "startElevM": 95,
+        "endElevM": 62
       },
       "geometry": {
         "type": "LineString",
@@ -160,7 +164,9 @@
         "to": "三菱电机群马工厂",
         "distanceKm": 15.3,
         "startKm": 34.2,
-        "endKm": 49.5
+        "endKm": 49.5,
+        "startElevM": 62,
+        "endElevM": 42
       },
       "geometry": {
         "type": "LineString",
@@ -184,7 +190,9 @@
         "to": "太田市役所",
         "distanceKm": 7.6,
         "startKm": 49.5,
-        "endKm": 57.1
+        "endKm": 57.1,
+        "startElevM": 42,
+        "endElevM": 58
       },
       "geometry": {
         "type": "LineString",
@@ -207,7 +215,9 @@
         "to": "桐生市役所",
         "distanceKm": 15.9,
         "startKm": 57.1,
-        "endKm": 73.0
+        "endKm": 73.0,
+        "startElevM": 58,
+        "endElevM": 118
       },
       "geometry": {
         "type": "LineString",
@@ -231,7 +241,9 @@
         "to": "やまひろ群马工厂",
         "distanceKm": 9.3,
         "startKm": 73.0,
-        "endKm": 82.3
+        "endKm": 82.3,
+        "startElevM": 118,
+        "endElevM": 152
       },
       "geometry": {
         "type": "LineString",
@@ -254,7 +266,9 @@
         "to": "群马县厅",
         "distanceKm": 17.7,
         "startKm": 82.3,
-        "endKm": 100.0
+        "endKm": 100.0,
+        "startElevM": 152,
+        "endElevM": 105
       },
       "geometry": {
         "type": "LineString",
