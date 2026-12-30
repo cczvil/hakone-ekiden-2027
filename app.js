@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261231a";
-import { Hakone3DMap } from "./js/map3d.js?v=20261231a";
-import { initNewYearTab } from "./js/newyear.js?v=20261231a";
-import { setSplitFlap } from "./js/flipclock.js?v=20261231a";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261231b";
+import { Hakone3DMap } from "./js/map3d.js?v=20261231b";
+import { initNewYearTab } from "./js/newyear.js?v=20261231b";
+import { setSplitFlap } from "./js/flipclock.js?v=20261231b";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MY_TEAM_KEY = "hakone2027_my_team";
@@ -42,6 +42,7 @@ const QUIZ_QUESTIONS = [
 const state = {
   course: null, teams: [], teamMap: new Map(), liveStatus: null, rankings: null, entries: null, routeGeo: null,
   athletes: null, athleteIndex: new Map(), activeAthlete: null,
+  replay2026: null, replaySpeed: 1, replayElapsedSec: 0,
   activeTab: "overview",
   mapEngine: "3d", // "3d" | "svg"
   map3d: null,
@@ -467,8 +468,211 @@ function getRunnerForTeamLeg(teamId, legNum) {
   return entry && entry.runner ? entry : null;
 }
 
+function fmtReplayGap(sec) {
+  const s = Math.max(0, Math.round(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `+${m}:${String(r).padStart(2, "0")}`;
+}
+
+function fmtCstFromSec(sec) {
+  const baseSec = 7 * 3600 + Math.round(sec);
+  const hh = Math.floor(baseSec / 3600) % 24;
+  const mm = Math.floor((baseSec % 3600) / 60);
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
+
+function replayMaxSecForDay(d) {
+  if (!state.replay2026) return 19200;
+  return d === "outbound" ? state.replay2026.outboundMaxSec : state.replay2026.inboundMaxSec;
+}
+
+// 计算 2026（第102回）前 10 队在给定比赛秒数下的精确位置与实时排名
+function computeReplay2026Snapshot(d, elapsedSec) {
+  const rp = state.replay2026;
+  if (!rp?.teams?.length) return [];
+  const totalKm = dayMeta(d).totalDistanceKm;
+  const legsByNum = new Map(dayLegs(d).map((l) => [l.leg, l]));
+  const items = rp.teams.map((tm) => {
+    const seq = d === "outbound" ? tm.outboundLegs : tm.inboundLegs;
+    const first = seq[0];
+    const last = seq[seq.length - 1];
+    let status = "racing";
+    let leg = first.leg;
+    let runner = first.runner;
+    let km = 0;
+    let finishSec = Infinity;
+    let localPaceSecPerKm = d === "outbound" ? tm.outboundSec / totalKm : tm.inboundSec / totalKm;
+
+    if (elapsedSec < first.startSec) {
+      status = "waiting";
+      km = 0;
+      leg = first.leg;
+      runner = first.runner;
+    } else if (elapsedSec >= last.endSec) {
+      status = "finished";
+      km = totalKm;
+      leg = last.leg;
+      runner = last.runner;
+      finishSec = d === "outbound" ? tm.outboundSec : tm.overallSec;
+    } else {
+      const seg = seq.find((s) => elapsedSec >= s.startSec && elapsedSec < s.endSec) || last;
+      const meta = legsByNum.get(seg.leg);
+      const ratio = (elapsedSec - seg.startSec) / Math.max(1, seg.sec);
+      km = meta.startKm + ratio * meta.distanceKm;
+      leg = seg.leg;
+      runner = seg.runner;
+      localPaceSecPerKm = seg.sec / Math.max(0.1, meta.distanceKm);
+    }
+    return {
+      teamId: tm.teamId,
+      shortName: tm.shortName,
+      name: tm.name,
+      color: tm.color,
+      textOnColor: tm.textOnColor || "#FFFFFF",
+      leg,
+      runner,
+      km,
+      status,
+      finishSec,
+      startSec: first.startSec,
+      officialRank: tm.overallRank,
+      outboundTime: tm.outboundTime,
+      overallTime: tm.overallTime,
+      avgPaceSecPerKm: localPaceSecPerKm,
+    };
+  });
+
+  items.sort((a, b) => {
+    const ord = { finished: 0, racing: 1, waiting: 2 };
+    if (ord[a.status] !== ord[b.status]) return ord[a.status] - ord[b.status];
+    if (a.status === "finished") return a.finishSec - b.finishSec;
+    if (a.status === "waiting") return a.startSec - b.startSec;
+    return b.km - a.km;
+  });
+
+  const leader = items[0];
+  items.forEach((it, idx) => {
+    it.rank = idx + 1;
+    if (idx === 0) {
+      it.gapLabel = it.status === "finished"
+        ? `完赛 ${d === "outbound" ? it.outboundTime : it.overallTime}`
+        : "领跑";
+    } else if (it.status === "finished") {
+      it.gapLabel = fmtReplayGap(it.finishSec - leader.finishSec);
+    } else if (it.status === "waiting") {
+      const wait = it.startSec - elapsedSec;
+      it.gapLabel = `待发 ${fmtReplayGap(wait)}`;
+    } else {
+      const distGapKm = Math.max(0, leader.km - it.km);
+      const secGap = distGapKm * (it.avgPaceSecPerKm || 180);
+      it.gapLabel = fmtReplayGap(secGap);
+    }
+  });
+  return items;
+}
+
+function renderReplayLeaderboard(items) {
+  const grid = $("replay-lb-grid");
+  if (!grid || !items?.length) return;
+  grid.innerHTML = items.map((it) => `
+    <div class="replay-lb-row ${it.rank === 1 ? "is-leader" : ""}">
+      <span class="replay-lb-rank tnum" style="background:${escapeHtml(it.color)};color:${escapeHtml(it.textOnColor)}">${it.rank}</span>
+      <span class="replay-lb-team">${escapeHtml(it.shortName)}</span>
+      <span class="replay-lb-runner">${escapeHtml(it.runner)} <small>${it.leg}区</small></span>
+      <span class="replay-lb-gap tnum">${escapeHtml(it.gapLabel)}</span>
+    </div>
+  `).join("");
+}
+
+function syncReplayBounds() {
+  const slider = $("sim-slider");
+  if (!slider) return;
+  const maxMin = state.viewMode === "replay"
+    ? Number((replayMaxSecForDay(state.day) / 60).toFixed(2))
+    : 320;
+  slider.max = String(maxMin);
+  if ($("sim-end-bound")) {
+    $("sim-end-bound").textContent = state.viewMode === "replay"
+      ? `${fmtCstFromSec(replayMaxSecForDay(state.day))} 全队完赛`
+      : (state.day === "outbound" ? "12:20 预计完赛" : "12:24 预计完赛");
+  }
+  if ($("sim-start-bound")) {
+    $("sim-start-bound").textContent = state.viewMode === "replay"
+      ? (state.day === "outbound" ? "07:00 齐发" : "07:00 依差起跑")
+      : "07:00 起跑";
+  }
+}
+
+function elevColorHex(elevM) {
+  const e = Number(elevM) || 0;
+  if (e >= 720) return "#DC2626";
+  if (e >= 380) return "#F97316";
+  if (e >= 120) return "#F59E0B";
+  if (e >= 45) return "#22C55E";
+  return "#0EA5A4";
+}
+
+function updateLegendElevation(elevM) {
+  const e = Math.max(0, Math.min(874, Math.round(Number(elevM) || 0)));
+  const dot = $("legend-elev-dot");
+  const nowEl = $("legend-elev-now");
+  if (dot) {
+    dot.style.left = `${((e / 874) * 100).toFixed(1)}%`;
+    dot.style.backgroundColor = elevColorHex(e);
+  }
+  if (nowEl) {
+    nowEl.textContent = `${e}m`;
+  }
+}
+
 function updateRunnersAndTicker(opts = {}) {
   const fast = Boolean(opts.fast);
+  if (state.viewMode === "replay" && state.replay2026) {
+    const items = computeReplay2026Snapshot(state.day, state.replayElapsedSec);
+    const leader = items[0];
+    const leg = legByKm(state.day, leader.km);
+    const ev = interpElev(state.day, leader.km);
+    const lm = nearestLandmark(leg, leader.km);
+    const clockStr = fmtCstFromSec(state.replayElapsedSec);
+    updateLegendElevation(ev);
+
+    // SVG 光标同步前 3 名
+    if (!$("mapsvg-wrapper").hidden) {
+      const p1 = svgPointForKm(state.day, items[0].km);
+      const p2 = svgPointForKm(state.day, items[1]?.km ?? 0);
+      const p3 = svgPointForKm(state.day, items[2]?.km ?? 0);
+      $("runner-dot-1").setAttribute("cx", p1.x.toFixed(1)); $("runner-dot-1").setAttribute("cy", p1.y.toFixed(1)); $("runner-dot-1").setAttribute("fill", items[0].color);
+      $("runner-pulse-1").setAttribute("cx", p1.x.toFixed(1)); $("runner-pulse-1").setAttribute("cy", p1.y.toFixed(1)); $("runner-pulse-1").setAttribute("fill", items[0].color);
+      $("runner-dot-2").setAttribute("cx", p2.x.toFixed(1)); $("runner-dot-2").setAttribute("cy", p2.y.toFixed(1)); $("runner-dot-2").setAttribute("fill", items[1]?.color || "#D6336C"); $("runner-dot-2").style.opacity = "0.95";
+      $("runner-dot-3").setAttribute("cx", p3.x.toFixed(1)); $("runner-dot-3").setAttribute("cy", p3.y.toFixed(1)); $("runner-dot-3").setAttribute("fill", items[2]?.color || "#00995D"); $("runner-dot-3").style.opacity = "0.92";
+      const calloutText = `领跑：${items[0].shortName} · ${items[0].runner}`;
+      $("runner-callout-text").textContent = calloutText;
+    }
+
+    // 3D 地图同步全部 10 队真实精确位置
+    if (state.map3d?.ready) {
+      state.map3d.updateReplayRunners(state.day, items, state.course.routePaths);
+    }
+
+    $("sim-clock-readout").textContent = clockStr;
+    const nowMs = performance.now();
+    if (!fast || !state._lastTickerDomMs || nowMs - state._lastTickerDomMs >= 140) {
+      state._lastTickerDomMs = nowMs;
+      $("ticker-mode-text").textContent = "2026回放";
+      $("ticker-leg-text").textContent = `${leg.name} · 近${lm.name}`;
+      $("ticker-km-text").textContent = `${leader.km.toFixed(1)} km`;
+      $("ticker-time-text").textContent = `${clockStr} CST`;
+      $("ticker-elev-text").textContent = `海拔 ${ev} m`;
+      $("ticker-top3").innerHTML = items.slice(0, 3).map((it) =>
+        `<span class="top3-chip"><span class="top3-rank" style="background:${escapeHtml(it.color)};color:${escapeHtml(it.textOnColor)}">${it.rank}</span><span>${escapeHtml(it.shortName)} · ${escapeHtml(it.runner)}</span><span class="top3-gap tnum">${escapeHtml(it.gapLabel)}</span></span>`
+      ).join("");
+      renderReplayLeaderboard(items);
+      renderElevationChart(leader.km);
+    }
+    return;
+  }
+
   const cur = currentRunnerState();
   const leg = legByKm(cur.day, cur.km);
   const ev = interpElev(cur.day, cur.km);
@@ -507,6 +711,7 @@ function updateRunnersAndTicker(opts = {}) {
   if (state.map3d?.ready) {
     state.map3d.updateRunners(cur.day, cur.km, state.course.routePaths, top3, state.teamMap);
   }
+  updateLegendElevation(ev);
 
   $("sim-clock-readout").textContent = cur.timeCst;
   const nowMs = performance.now();
@@ -583,6 +788,15 @@ function selectLeg(num) {
   if (leg.day !== state.day) { state.day = leg.day; syncDayTabs(); }
   state.activeLegNum = num;
   if (state.viewMode === "sim") { state.simMinutes = leg.startTimeMin; $("sim-slider").value = String(state.simMinutes); }
+  else if (state.viewMode === "replay" && state.replay2026) {
+    const leaderTeam = state.replay2026.teams[0];
+    const seq = leg.day === "outbound" ? leaderTeam.outboundLegs : leaderTeam.inboundLegs;
+    const match = seq.find((s) => s.leg === num);
+    if (match) {
+      state.replayElapsedSec = match.startSec;
+      $("sim-slider").value = (match.startSec / 60).toFixed(2);
+    }
+  }
   if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, state.activeLegNum);
   renderMapSvgBadges();
   renderLegPillsAndDetail();
@@ -595,8 +809,24 @@ function setViewMode(m) {
   state.viewMode = m;
   $("mode-live-btn").classList.toggle("active", m === "live");
   $("mode-sim-btn").classList.toggle("active", m === "sim");
+  $("mode-replay-btn")?.classList.toggle("active", m === "replay");
+  const isReplay = m === "replay";
+  if ($("replay-speed-group")) $("replay-speed-group").hidden = !isReplay;
+  if ($("replay-leaderboard")) $("replay-leaderboard").hidden = !isReplay;
   if (m === "live") { stopSim(); }
-  updateRunnersAndTicker();
+  if (isReplay) {
+    const maxSec = replayMaxSecForDay(state.day);
+    if (state.replayElapsedSec >= maxSec - 2) state.replayElapsedSec = 0;
+    syncReplayBounds();
+    $("sim-slider").value = (state.replayElapsedSec / 60).toFixed(2);
+    $("play-sim-btn").textContent = state.simPlaying ? "⏸ 暂停回放" : "▶ 播放回放";
+  } else {
+    syncReplayBounds();
+    $("sim-slider").value = state.simMinutes.toFixed(2);
+    $("play-sim-btn").textContent = state.simPlaying ? "⏸ 暂停演练" : "▶ 自动演练";
+  }
+  state._lastTickerDomMs = 0;
+  updateRunnersAndTicker({ fast: false });
 }
 function stopSim() {
   state.simPlaying = false;
@@ -605,22 +835,53 @@ function stopSim() {
     state.simTimer = null;
   }
   state._simLastTs = 0;
-  $("play-sim-btn").textContent = "▶ 自动演练";
+  $("play-sim-btn").textContent = state.viewMode === "replay" ? "▶ 播放回放" : "▶ 自动演练";
 }
 function toggleSim() {
   if (state.simPlaying) return stopSim();
-  setViewMode("sim");
-  if (state.simMinutes >= 318) state.simMinutes = 0;
+  if (state.viewMode === "live") setViewMode("sim");
+  const isReplay = state.viewMode === "replay" && Boolean(state.replay2026);
+  if (isReplay) {
+    if (state.replayElapsedSec >= replayMaxSecForDay(state.day) - 2) state.replayElapsedSec = 0;
+  } else if (state.simMinutes >= 318) {
+    state.simMinutes = 0;
+  }
   state.simPlaying = true;
   state._simLastTs = 0;
-  $("play-sim-btn").textContent = "⏸ 暂停演练";
+  $("play-sim-btn").textContent = isReplay ? "⏸ 暂停回放" : "⏸ 暂停演练";
   const step = (ts) => {
     if (!state.simPlaying) return;
     const dtSec = state._simLastTs ? Math.min(0.08, Math.max(0.001, (ts - state._simLastTs) / 1000)) : 0.016;
     state._simLastTs = ts;
+
+    if (state.viewMode === "replay" && state.replay2026) {
+      const maxSec = replayMaxSecForDay(state.day);
+      const snap = computeReplay2026Snapshot(state.day, state.replayElapsedSec);
+      const leadLeg = legByKm(state.day, snap[0]?.km || 0);
+      // 山区 5/6 区略放慢以看清发卡弯超车；支持 1× / 2× / 4×
+      const baseSimSecPerRealSec = (leadLeg.leg === 5 || leadLeg.leg === 6) ? 260 : 420;
+      state.replayElapsedSec = Math.min(maxSec, state.replayElapsedSec + baseSimSecPerRealSec * state.replaySpeed * dtSec);
+      $("sim-slider").value = (state.replayElapsedSec / 60).toFixed(2);
+      const l = legByKm(state.day, computeReplay2026Snapshot(state.day, state.replayElapsedSec)[0]?.km || 0);
+      const legChanged = l.leg !== state.activeLegNum;
+      if (legChanged) {
+        state.activeLegNum = l.leg;
+        if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, l.leg);
+        renderMapSvgBadges();
+        renderLegPillsAndDetail();
+      }
+      updateRunnersAndTicker({ fast: !legChanged });
+      if (state.replayElapsedSec >= maxSec) {
+        updateRunnersAndTicker({ fast: false });
+        stopSim();
+        return;
+      }
+      state.simTimer = requestAnimationFrame(step);
+      return;
+    }
+
     const curKm = kmFromMin(state.day, state.simMinutes);
     const curLeg = legByKm(state.day, curKm);
-    // 山区 5/6 区自动略放慢，方便看清发卡弯与海拔爬升
     const speedMinPerSec = (curLeg.leg === 5 || curLeg.leg === 6) ? 6.2 : 10.5;
     state.simMinutes = Math.min(320, state.simMinutes + speedMinPerSec * dtSec);
     $("sim-slider").value = state.simMinutes.toFixed(2);
@@ -1252,17 +1513,33 @@ function bindEvents() {
   }));
   document.querySelectorAll(".station-node.clickable").forEach((n) => n.addEventListener("click", () => focusLandmarkNode(n.dataset.nodeKey)));
   document.querySelectorAll(".day-tab").forEach((b) => b.addEventListener("click", () => {
-    state.day = b.dataset.day; state.activeLegNum = state.day === "outbound" ? 1 : 6; state.focusedNodeKey = null; state.simMinutes = 0; $("sim-slider").value = "0";
-    syncDayTabs(); if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, state.activeLegNum); renderMapSvgBadges(); renderLegPillsAndDetail(); updateRunnersAndTicker();
+    state.day = b.dataset.day; state.activeLegNum = state.day === "outbound" ? 1 : 6; state.focusedNodeKey = null; state.simMinutes = 0; state.replayElapsedSec = 0; $("sim-slider").value = "0";
+    syncDayTabs(); syncReplayBounds(); if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, state.activeLegNum); renderMapSvgBadges(); renderLegPillsAndDetail(); state._lastTickerDomMs = 0; updateRunnersAndTicker({ fast: false });
   }));
   $("mode-live-btn").addEventListener("click", () => setViewMode("live"));
   $("mode-sim-btn").addEventListener("click", () => setViewMode("sim"));
+  $("mode-replay-btn")?.addEventListener("click", () => setViewMode("replay"));
+  document.querySelectorAll(".speed-btn").forEach((b) => b.addEventListener("click", () => {
+    state.replaySpeed = Number(b.dataset.speed) || 1;
+    document.querySelectorAll(".speed-btn").forEach((x) => x.classList.toggle("active", x === b));
+  }));
   $("play-sim-btn").addEventListener("click", toggleSim);
   $("sim-slider").addEventListener("input", () => {
-    stopSim(); setViewMode("sim"); state.simMinutes = Number($("sim-slider").value);
+    stopSim();
+    if (state.viewMode === "replay" && state.replay2026) {
+      state.replayElapsedSec = Math.max(0, Math.min(replayMaxSecForDay(state.day), Number($("sim-slider").value) * 60));
+      const snap = computeReplay2026Snapshot(state.day, state.replayElapsedSec);
+      const l = legByKm(state.day, snap[0]?.km || 0);
+      if (l.leg !== state.activeLegNum) { state.activeLegNum = l.leg; if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, l.leg); renderMapSvgBadges(); renderLegPillsAndDetail(); }
+      state._lastTickerDomMs = 0;
+      updateRunnersAndTicker({ fast: false });
+      return;
+    }
+    setViewMode("sim"); state.simMinutes = Number($("sim-slider").value);
     const l = legByKm(state.day, kmFromMin(state.day, state.simMinutes));
     if (l.leg !== state.activeLegNum) { state.activeLegNum = l.leg; if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, l.leg); renderMapSvgBadges(); renderLegPillsAndDetail(); }
-    updateRunnersAndTicker();
+    state._lastTickerDomMs = 0;
+    updateRunnersAndTicker({ fast: false });
   });
 
   // 走势
@@ -1425,14 +1702,15 @@ async function pollLive() {
 
 async function init() {
   try {
-    const [courseR, teamsR, liveR, rankR, entriesR, geoR, athR] = await Promise.all([
+    const [courseR, teamsR, liveR, rankR, entriesR, geoR, athR, rpR] = await Promise.all([
       fetch("./data/course.json"),
       fetch("./data/teams.json"),
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json?v=20261231a"),
-      fetch("./data/athletes.json?v=20261231a"),
+      fetch("./data/route-geojson.json?v=20261231b"),
+      fetch("./data/athletes.json?v=20261231b"),
+      fetch("./data/replay-2026.json?v=20261231b"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();
@@ -1442,6 +1720,9 @@ async function init() {
     state.rankings = await rankR.json();
     state.entries = await entriesR.json();
     state.routeGeo = await geoR.json();
+    if (rpR && rpR.ok) {
+      state.replay2026 = await rpR.json();
+    }
     if (athR && athR.ok) {
       state.athletes = await athR.json();
       state.athleteIndex = new Map();

@@ -525,13 +525,21 @@ export class Hakone3DMap {
       syncLmVisibility();
       this.map.on("zoomend", syncLmVisibility);
 
-      // 3 个追踪点（1/2/3 名）— opacityWhenCovered: 1 避免山地遮挡时发灰消失
-      for (let i = 0; i < 3; i++) {
+      // 10 个追踪点池：常规/实时模式显示前 3 名，2026 前十回放模式显示全部 10 队（#1 保留领跑胶囊，#2–10 纯色点，悬停/点击显示详情）
+      for (let i = 0; i < 10; i++) {
         const el = document.createElement("div");
         el.className = i === 0 ? "ml-runner-lead" : "ml-runner-chase";
         if (i === 0) {
-          el.innerHTML = `<span class="ml-runner-label">领跑</span><span class="ml-runner-core"></span>`;
+          el.innerHTML = `<span class="ml-runner-tip"></span><span class="ml-runner-label">领跑</span><span class="ml-runner-core"></span>`;
+        } else {
+          el.innerHTML = `<span class="ml-runner-tip"></span><span class="ml-runner-chase-dot"></span>`;
         }
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const wasOpen = el.classList.contains("is-tip-open");
+          this.runnerMarkers.forEach((rm) => rm.el.classList.remove("is-tip-open"));
+          if (!wasOpen) el.classList.add("is-tip-open");
+        });
         const marker = new ml.Marker({
           element: el,
           anchor: "center",
@@ -539,8 +547,12 @@ export class Hakone3DMap {
         })
           .setLngLat(this.lastLeadCoords)
           .addTo(this.map);
-        this.runnerMarkers.push({ marker, el });
+        this.runnerMarkers.push({ marker, el, lastTip: "", lastColor: "" });
       }
+      this.map.on("click", () => {
+        this.runnerMarkers.forEach((rm) => rm.el.classList.remove("is-tip-open"));
+      });
+      this.map.on("resize", collapseMobileAttrib);
 
       this.ready = true;
       this.initializing = false;
@@ -806,9 +818,15 @@ export class Hakone3DMap {
     this.lastLeadKm = km;
 
     const offsets = [0, -1.8, -3.4];
-    offsets.forEach((off, idx) => {
+    for (let idx = 0; idx < this.runnerMarkers.length; idx++) {
       const m = this.runnerMarkers[idx];
-      if (!m) return;
+      if (!m) continue;
+      if (idx >= 3) {
+        m.el.style.display = "none";
+        continue;
+      }
+      m.el.style.display = "";
+      const off = offsets[idx];
       const targetKm = Math.max(0, km + (km > Math.abs(off) ? off : 0));
       const coords = this.getCoordsForKm(day, targetKm, routePaths);
       m.marker.setLngLat(coords);
@@ -816,13 +834,18 @@ export class Hakone3DMap {
       const tInfo = topTeams[idx];
       const team = tInfo ? teamMap.get(tInfo.teamId) : null;
       const color = team?.tasuki?.primary || "#D70016";
+      const teamLabel = team?.shortName || tInfo?.name || "集团";
+      const tipText = `第${idx + 1}名 · ${teamLabel}${tInfo?.runnerName ? ` · ${tInfo.runnerName}` : ""}${tInfo?.gap ? ` · ${tInfo.gap}` : ""}`;
+      if (m.lastTip !== tipText) {
+        m.lastTip = tipText;
+        const tipEl = m.el.querySelector(".ml-runner-tip");
+        if (tipEl) tipEl.textContent = tipText;
+        m.el.setAttribute("title", tipText);
+      }
       if (idx === 0) {
-        const nextLabel = (() => {
-          const teamLabel = team?.shortName || tInfo?.name || "集团";
-          return tInfo?.runnerName
-            ? `领跑：${teamLabel} · ${tInfo.runnerName}`
-            : `领跑：${teamLabel}`;
-        })();
+        const nextLabel = tInfo?.runnerName
+          ? `领跑：${teamLabel} · ${tInfo.runnerName}`
+          : `领跑：${teamLabel}`;
         if (this.lastLeadTeamId !== color) {
           this.lastLeadTeamId = color;
           const core = m.el.querySelector(".ml-runner-core");
@@ -834,11 +857,74 @@ export class Hakone3DMap {
           if (label) label.textContent = nextLabel;
         }
       } else {
-        m.el.style.background = color;
-        m.el.style.opacity = km > Math.abs(off) * 0.5 ? "0.95" : "0";
+        const dot = m.el.querySelector(".ml-runner-chase-dot");
+        if (dot && m.lastColor !== color) {
+          m.lastColor = color;
+          dot.style.background = color;
+        }
+        m.el.style.opacity = km > Math.abs(off) * 0.5 ? "0.96" : "0";
       }
-    });
+    }
 
+    this._stepFollowCamera(day, km, routePaths);
+  }
+
+  // 2026 前十队真实竞速专用渲染：每队严格按各自真实公里数贴线定位
+  updateReplayRunners(day, rankedItems, routePaths) {
+    if (!this.ready || !rankedItems?.length) return;
+    this.lastRoutePaths = routePaths;
+    const leader = rankedItems[0];
+    this.lastLeadKm = leader.km;
+
+    for (let idx = 0; idx < this.runnerMarkers.length; idx++) {
+      const m = this.runnerMarkers[idx];
+      const item = rankedItems[idx];
+      if (!m || !item) {
+        if (m) m.el.style.display = "none";
+        continue;
+      }
+      m.el.style.display = "";
+      m.el.style.opacity = "1";
+      const coords = this.getCoordsForKm(day, item.km, routePaths);
+      m.marker.setLngLat(coords);
+      if (idx === 0) this.lastLeadCoords = coords;
+
+      const color = item.color || "#D70016";
+      const tipText = `第${item.rank}名 · ${item.shortName} · ${item.runner}（${item.leg}区）· ${item.gapLabel}`;
+      if (m.lastTip !== tipText) {
+        m.lastTip = tipText;
+        const tipEl = m.el.querySelector(".ml-runner-tip");
+        if (tipEl) tipEl.textContent = tipText;
+        m.el.setAttribute("title", tipText);
+      }
+
+      if (idx === 0) {
+        const nextLabel = `领跑：${item.shortName} · ${item.runner}`;
+        if (this.lastLeadTeamId !== color) {
+          this.lastLeadTeamId = color;
+          const core = m.el.querySelector(".ml-runner-core");
+          if (core) core.style.background = color;
+        }
+        if (this.lastLeadLabelText !== nextLabel) {
+          this.lastLeadLabelText = nextLabel;
+          const label = m.el.querySelector(".ml-runner-label");
+          if (label) label.textContent = nextLabel;
+        }
+        m.el.style.zIndex = "10";
+      } else {
+        const dot = m.el.querySelector(".ml-runner-chase-dot");
+        if (dot && m.lastColor !== color) {
+          m.lastColor = color;
+          dot.style.background = color;
+        }
+        m.el.style.zIndex = String(Math.max(2, 9 - idx));
+      }
+    }
+
+    this._stepFollowCamera(day, leader.km, routePaths);
+  }
+
+  _stepFollowCamera(day, km, routePaths) {
     // 丝滑指数阻尼无人机跟拍（每帧 jumpTo 无缝推进，彻底告别 easeTo 重启卡顿与山体穿模）
     const now = performance.now();
     if (this.autoFollow && now > this.followFlyingUntil) {
@@ -847,11 +933,20 @@ export class Hakone3DMap {
       const { coords, bearing: rawBearing } = this.getCoordsAndBearingForKm(day, km, routePaths);
       const targetCam = this.computeClearFollowCamera(coords, rawBearing, km);
 
-      if (!this.camCenter) {
+      if (!this.camCenter || haversineKm(this.camCenter, targetCam.center) > 2.2) {
+        // 大幅拖动滑块或切换往/复路时直接切到新领跑者，避免镜头慢飘跨越几十公里
         this.camCenter = [...targetCam.center];
         this.camZoom = targetCam.zoom;
         this.camPitch = targetCam.pitch;
         this.camBearing = targetCam.bearing;
+        this.smoothedBearing = this.camBearing;
+        this.map.jumpTo({
+          center: this.camCenter,
+          zoom: this.camZoom,
+          pitch: this.camPitch,
+          bearing: this.camBearing,
+        });
+        return;
       }
 
       const posK = 1 - Math.exp(-dtSec * 6.5);

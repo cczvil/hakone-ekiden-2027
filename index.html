@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="箱根驿传" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png" />
-  <link rel="stylesheet" href="./styles.css?v=20261231a" />
+  <link rel="stylesheet" href="./styles.css?v=20261231b" />
 </head>
 <body>
   <!-- ========== 官网风悬浮顶栏：左红白方印 + 居中白底胶囊导航 + 右鲜红攻略块 ========== -->
@@ -275,8 +275,10 @@
                 <div id="map3d-legend" class="map3d-legend" aria-label="海拔热力色标">
                   <span class="legend-kicker">海拔</span>
                   <span class="legend-val tnum">0m</span>
-                  <span class="legend-bar" aria-hidden="true"></span>
+                  <span class="legend-bar" aria-hidden="true"><span id="legend-elev-dot" class="legend-elev-dot"></span></span>
                   <span class="legend-val tnum">874m</span>
+                  <span class="legend-sep" aria-hidden="true">·</span>
+                  <strong id="legend-elev-now" class="legend-now tnum">5m</strong>
                 </div>
               </div>
 
@@ -416,16 +418,29 @@
                 <div class="sim-mode-group">
                   <button id="mode-live-btn" class="chip-btn" type="button">实时赛况模式</button>
                   <button id="mode-sim-btn" class="chip-btn active" type="button">演练模拟滑块</button>
+                  <button id="mode-replay-btn" class="chip-btn" type="button">2026 前十回放</button>
                 </div>
                 <div class="sim-play-group">
+                  <div id="replay-speed-group" class="replay-speed-group" hidden aria-label="回放倍速">
+                    <button class="speed-btn active" data-speed="1" type="button">1×</button>
+                    <button class="speed-btn" data-speed="2" type="button">2×</button>
+                    <button class="speed-btn" data-speed="4" type="button">4×</button>
+                  </div>
                   <button id="play-sim-btn" class="btn btn-red btn-sm" type="button">▶ 自动演练</button>
                   <span id="sim-clock-readout" class="sim-clock tnum">07:00</span>
                 </div>
               </div>
               <div class="slider-row">
-                <span class="slider-bound tnum">07:00 起跑</span>
+                <span id="sim-start-bound" class="slider-bound tnum">07:00 起跑</span>
                 <input id="sim-slider" type="range" min="0" max="320" step="0.1" value="0" aria-label="模拟比赛时间（北京时间07:00起经过分钟数）" />
                 <span id="sim-end-bound" class="slider-bound tnum">12:20 预计完赛</span>
+              </div>
+              <div id="replay-leaderboard" class="replay-leaderboard" hidden aria-label="2026前十队实时排名">
+                <div class="replay-lb-head">
+                  <strong>第102回（2026）前十队实时位置</strong>
+                  <span id="replay-lb-sub">点击或悬停地图圆点查看选手 · 切换「往路/复路」看全程</span>
+                </div>
+                <div id="replay-lb-grid" class="replay-lb-grid"></div>
               </div>
               <p class="sim-footnote">
                 <strong>开源致敬 &amp; 定位说明：</strong>3D 地形交互思路参考开源项目 <code>nagix/hakone-ekiden</code>，采用免 Key 的 MapLibre GL JS + OpenFreeMap + Terrarium DEM。直播当天以「日本速报定点通过时间校准 + 配速平滑插值」推进领跑标记。
@@ -857,6 +872,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=20261231a"></script>
+  <script type="module" src="./app.js?v=20261231b"></script>
 </body>
 </html>

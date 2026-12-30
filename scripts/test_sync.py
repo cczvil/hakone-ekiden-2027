@@ -448,15 +448,16 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20261231a", html)
-        self.assertIn("app.js?v=20261231a", html)
+        self.assertIn("styles.css?v=20261231b", html)
+        self.assertIn("app.js?v=20261231b", html)
         self.assertIn('id="athlete-modal"', html)
         self.assertIn('id="athlete-modal-backdrop"', html)
         app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./data/athletes.json?v=20261231a", app_js)
-        self.assertIn("./data/route-geojson.json?v=20261231a", app_js)
+        self.assertIn("./data/athletes.json?v=20261231b", app_js)
+        self.assertIn("./data/route-geojson.json?v=20261231b", app_js)
+        self.assertIn("./data/replay-2026.json?v=20261231b", app_js)
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
-        self.assertIn("newyear-route-geojson.json?v=20261231a", ny_js)
+        self.assertIn("newyear-route-geojson.json?v=20261231b", ny_js)
         self.assertIn("ny-sun-mark", html)
 
     def test_3d_terrain_suite_integrity(self) -> None:
@@ -593,6 +594,24 @@ class TestSyncLive(unittest.TestCase):
                     self.assertGreater(p.stat().st_size, 1200, f"头像文件过小疑似损坏: {p}")
                     checked_photos += 1
         self.assertEqual(checked_photos, ath["photoCount"])
+
+
+    def test_replay_2026_json_integrity(self) -> None:
+        rp_path = sync_live.DATA_DIR / "replay-2026.json"
+        self.assertTrue(rp_path.is_file(), "缺少 data/replay-2026.json")
+        rp = sync_live.load_json(rp_path)
+        self.assertEqual(rp["edition"], 102)
+        self.assertEqual(len(rp["teams"]), 10)
+        for t in rp["teams"]:
+            self.assertEqual(len(t["outboundLegs"]), 5)
+            self.assertEqual(len(t["inboundLegs"]), 5)
+            self.assertEqual(sum(l["sec"] for l in t["outboundLegs"]), t["outboundSec"])
+            self.assertEqual(sum(l["sec"] for l in t["inboundLegs"]), t["inboundSec"])
+            self.assertEqual(t["outboundSec"] + t["inboundSec"], t["overallSec"])
+        self.assertEqual(rp["teams"][0]["teamId"], "aoyama")
+        self.assertEqual(rp["teams"][0]["overallTime"], "10:37:34")
+        self.assertEqual(rp["teams"][8]["teamId"], "teikyo")
+        self.assertTrue(rp["teams"][8]["inboundMassStart"])
 
 
 if __name__ == "__main__":
