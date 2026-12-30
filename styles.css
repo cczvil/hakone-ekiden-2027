@@ -861,13 +861,49 @@ body.poster-mode .only-poster { display: flex !important; }
 .ml-peak-pin.is-featured .peak-tri { color: #FDE047; font-size: 10px; }
 .ml-peak-pin.is-featured .peak-elev { color: #FDE68A; font-weight: 800; }
 .ml-peak-pin.is-zoom-hidden, .ml-landmark-pin.is-zoom-hidden { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
-.ml-runner-lead { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.ml-runner-label {
-  background: var(--red); color: #FFF; font-size: 11px; font-weight: 800;
-  padding: 2px 7px; border-radius: 999px; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+.ml-runner-lead {
+  position: relative;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 8;
 }
-.ml-runner-core { width: 16px; height: 16px; border-radius: 50%; border: 3px solid #FFF; box-shadow: 0 0 0 6px rgba(215,0,22,0.28); }
-.ml-runner-chase { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #FFF; box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+.ml-runner-label {
+  position: absolute;
+  left: 0;
+  bottom: 14px;
+  transform: translateX(-50%);
+  background: var(--red); color: #FFF; font-size: 11px; font-weight: 800;
+  padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.38);
+  border: 1px solid rgba(255,255,255,0.28);
+}
+.ml-runner-core {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 15px;
+  height: 15px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2.5px solid #FFF;
+  box-shadow: 0 0 0 4px rgba(215,0,22,0.3), 0 2px 8px rgba(0,0,0,0.4);
+  animation: mlRunnerPulse 1.8s ease-out infinite;
+}
+@keyframes mlRunnerPulse {
+  0% { box-shadow: 0 0 0 3px rgba(215,0,22,0.38), 0 2px 8px rgba(0,0,0,0.4); }
+  75% { box-shadow: 0 0 0 11px rgba(215,0,22,0), 0 2px 8px rgba(0,0,0,0.4); }
+  100% { box-shadow: 0 0 0 3px rgba(215,0,22,0), 0 2px 8px rgba(0,0,0,0.4); }
+}
+.ml-runner-chase {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid #FFF;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.38);
+  pointer-events: none;
+  z-index: 6;
+}
 
 /* SVG 路线样式 */
 .route-path { stroke: var(--pine); stroke-width: 5.5; opacity: 0.78; cursor: pointer; }

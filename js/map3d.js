@@ -92,35 +92,56 @@ function bearingBetween(a, b) {
   return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
-function lerpBearing(from, to, t) {
+function lerpAngle(from, to, t) {
   const delta = ((to - from + 540) % 360) - 180;
   return (from + delta * t + 360) % 360;
 }
 
-function sampleLineByRatio(coords, ratio) {
-  const clamped = Math.max(0, Math.min(1, ratio));
-  if (!coords?.length) return [139.42, 35.43];
-  if (clamped <= 0) return coords[0];
-  if (clamped >= 1) return coords[coords.length - 1];
+function destPointKm(coord, bearingDeg, distKm) {
+  const R = 6371;
+  const brng = (bearingDeg * Math.PI) / 180;
+  const d = distKm / R;
+  const lat1 = (coord[1] * Math.PI) / 180;
+  const lon1 = (coord[0] * Math.PI) / 180;
+  const lat2 = Math.asin(Math.sin(lat1) * Math.cos(d) + Math.cos(lat1) * Math.sin(d) * Math.cos(brng));
+  const lon2 = lon1 + Math.atan2(Math.sin(brng) * Math.sin(d) * Math.cos(lat1), Math.cos(d) - Math.sin(lat1) * Math.sin(lat2));
+  return [(lon2 * 180) / Math.PI, (lat2 * 180) / Math.PI];
+}
 
-  const cum = [0];
-  let total = 0;
-  for (let i = 1; i < coords.length; i++) {
-    total += haversineKm(coords[i - 1], coords[i]);
-    cum.push(total);
-  }
-  const target = clamped * total;
-  for (let i = 1; i < cum.length; i++) {
-    if (target <= cum[i]) {
-      const seg = Math.max(1e-6, cum[i] - cum[i - 1]);
-      const t = (target - cum[i - 1]) / seg;
-      return [
-        coords[i - 1][0] + (coords[i][0] - coords[i - 1][0]) * t,
-        coords[i - 1][1] + (coords[i][1] - coords[i - 1][1]) * t,
-      ];
+function buildArcCache(geo) {
+  const cache = new Map();
+  for (const feat of geo.features || []) {
+    const coords = feat.geometry?.coordinates || [];
+    if (!coords.length) continue;
+    const cum = new Float64Array(coords.length);
+    let total = 0;
+    for (let i = 1; i < coords.length; i++) {
+      total += haversineKm(coords[i - 1], coords[i]);
+      cum[i] = total;
     }
+    cache.set(feat.properties.routeIndex, { coords, cum, total });
   }
-  return coords[coords.length - 1];
+  return cache;
+}
+
+function sampleArcByRatio(arc, ratio) {
+  if (!arc || !arc.coords.length) return [139.42, 35.43];
+  const clamped = Math.max(0, Math.min(1, ratio));
+  if (clamped <= 0) return arc.coords[0];
+  if (clamped >= 1) return arc.coords[arc.coords.length - 1];
+  const target = clamped * arc.total;
+  let lo = 1;
+  let hi = arc.cum.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (arc.cum[mid] < target) lo = mid + 1;
+    else hi = mid;
+  }
+  const seg = Math.max(1e-9, arc.cum[lo] - arc.cum[lo - 1]);
+  const t = (target - arc.cum[lo - 1]) / seg;
+  const a = arc.coords[lo - 1];
+  const b = arc.coords[lo];
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 }
 
 function buildRouteSegmentsGeoJson(geo, getElevationFn) {
@@ -203,8 +224,15 @@ export class Hakone3DMap {
     this.routeColorMode = "elevation"; // "elevation" | "leg"
     this.autoFollow = false;
     this.followFlyingUntil = 0;
-    this.lastFollowUpdateMs = 0;
+    this.lastFollowFrameMs = 0;
     this.smoothedBearing = -115;
+    this.camCenter = null;
+    this.camZoom = 12.4;
+    this.camPitch = 56;
+    this.camBearing = -115;
+    this.arcCache = buildArcCache(routeGeoJson);
+    this.lastLeadTeamId = "";
+    this.lastLeadLabelText = "";
 
     this.demErrorCount = 0;
     this.demVerified = false;
@@ -497,14 +525,18 @@ export class Hakone3DMap {
       syncLmVisibility();
       this.map.on("zoomend", syncLmVisibility);
 
-      // 3 个追踪点（1/2/3 名）
+      // 3 个追踪点（1/2/3 名）— opacityWhenCovered: 1 避免山地遮挡时发灰消失
       for (let i = 0; i < 3; i++) {
         const el = document.createElement("div");
         el.className = i === 0 ? "ml-runner-lead" : "ml-runner-chase";
         if (i === 0) {
           el.innerHTML = `<span class="ml-runner-label">领跑</span><span class="ml-runner-core"></span>`;
         }
-        const marker = new ml.Marker({ element: el, anchor: "center" })
+        const marker = new ml.Marker({
+          element: el,
+          anchor: "center",
+          opacityWhenCovered: "1",
+        })
           .setLngLat(this.lastLeadCoords)
           .addTo(this.map);
         this.runnerMarkers.push({ marker, el });
@@ -650,21 +682,91 @@ export class Hakone3DMap {
       routePaths[day].find((s) => km >= s.startKm && km <= s.endKm + 0.001) ||
       routePaths[day][routePaths[day].length - 1];
     const rIdx = Number(seg.pathId.replace("leg-path-", ""));
-    const feat = this.geo.features.find((f) => f.properties.routeIndex === rIdx);
-    if (!feat) return [139.42, 35.43];
+    const arc = this.arcCache.get(rIdx);
+    if (!arc) return [139.42, 35.43];
     const localRatio = (km - seg.startKm) / Math.max(0.001, seg.endKm - seg.startKm);
     const ratio = seg.reverse ? 1 - localRatio : localRatio;
-    return sampleLineByRatio(feat.geometry.coordinates, ratio);
+    return sampleArcByRatio(arc, ratio);
   }
 
   getCoordsAndBearingForKm(day, km, routePaths) {
     const coords = this.getCoordsForKm(day, km, routePaths);
-    const back = this.getCoordsForKm(day, Math.max(0, km - 0.14), routePaths);
     const maxKm = routePaths[day][routePaths[day].length - 1]?.endKm || 107.5;
-    const ahead = this.getCoordsForKm(day, Math.min(maxKm, km + 0.18), routePaths);
+    // 用稍宽的切线窗口平滑掉 5 区发卡弯的剧烈左右摆头
+    const back = this.getCoordsForKm(day, Math.max(0, km - 0.55), routePaths);
+    const ahead = this.getCoordsForKm(day, Math.min(maxKm, km + 0.65), routePaths);
     const dist = haversineKm(back, ahead);
-    const bearing = dist > 0.03 ? bearingBetween(back, ahead) : this.smoothedBearing;
+    const bearing = dist > 0.05 ? bearingBetween(back, ahead) : this.smoothedBearing;
     return { coords, bearing };
+  }
+
+  sampleTerrainElev(coord) {
+    if (!this.map || typeof this.map.queryTerrainElevation !== "function") return null;
+    try {
+      const val = this.map.queryTerrainElevation(coord);
+      return val !== null && Number.isFinite(val) ? val : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // 计算不穿山、不被山脊遮挡的最佳低空跟拍视角
+  computeClearFollowCamera(coords, rawBearing, km) {
+    const baseElev = typeof this.getElevation === "function"
+      ? Number(this.getElevation(this.day, km))
+      : approxHakoneElevation(km);
+    const isMountain = baseElev >= 110;
+    const isHighMountain = baseElev >= 320;
+    const targetZoom = isHighMountain ? 12.1 : (isMountain ? 12.25 : 12.5);
+    let targetPitch = isHighMountain ? 46 : (isMountain ? 50 : 57);
+
+    // 评估某个机位朝向是否有山体遮挡视线（数值越小越通透）
+    const runnerRealElev = this.sampleTerrainElev(coords) ?? baseElev;
+    const exag = this.exaggeration || 2.6;
+    const scoreBearing = (candBearing, pitchDeg) => {
+      const backBearing = (candBearing + 180) % 360;
+      const tanElev = Math.tan(((90 - pitchDeg) * Math.PI) / 180);
+      let worstBlock = -9999;
+      for (const distKm of [0.65, 1.35, 2.2]) {
+        const samplePt = destPointKm(coords, backBearing, distKm);
+        const terrainElev = this.sampleTerrainElev(samplePt);
+        if (terrainElev === null) continue;
+        // 视线在 distKm 处的高度（含地形夸大系数）
+        const sightElev = runnerRealElev + (distKm * 1000 * tanElev) / exag;
+        const block = terrainElev - sightElev;
+        if (block > worstBlock) worstBlock = block;
+      }
+      return worstBlock === -9999 ? 0 : worstBlock;
+    };
+
+    // 山区或视线受阻时，优先在 ±28° / ±56° / ±84° 中挑选最开阔的谷地侧视角
+    let bestBearing = rawBearing;
+    if (isMountain) {
+      let bestScore = Infinity;
+      for (const off of [0, 28, -28, 56, -56, 84, -84]) {
+        const cand = (rawBearing + off + 360) % 360;
+        const block = scoreBearing(cand, targetPitch);
+        // 轻微惩罚过大偏转，避免镜头无故横甩
+        const penalty = Math.max(0, block) + Math.abs(off) * 0.9;
+        if (penalty < bestScore) {
+          bestScore = penalty;
+          bestBearing = cand;
+        }
+      }
+      // 若最佳角度仍有山脊遮挡，自动抬高俯视角度（降低 pitch）越过山脊
+      const finalBlock = scoreBearing(bestBearing, targetPitch);
+      if (finalBlock > 40) {
+        const lift = Math.min(12, Math.ceil((finalBlock - 40) / 35) * 3);
+        targetPitch = Math.max(36, targetPitch - lift);
+      }
+    }
+
+    return {
+      center: coords,
+      zoom: targetZoom,
+      pitch: targetPitch,
+      bearing: bestBearing,
+    };
   }
 
   setAutoFollow(enabled) {
@@ -673,20 +775,21 @@ export class Hakone3DMap {
     this.autoFollow = next;
     this.onFollowChange(next);
     if (next && this.ready && this.map) {
-      let targetBearing = this.smoothedBearing;
+      let rawBearing = this.smoothedBearing;
       if (this.lastRoutePaths) {
-        targetBearing = this.getCoordsAndBearingForKm(this.day, this.lastLeadKm, this.lastRoutePaths).bearing;
+        rawBearing = this.getCoordsAndBearingForKm(this.day, this.lastLeadKm, this.lastRoutePaths).bearing;
       }
-      this.smoothedBearing = targetBearing;
-      const elev = typeof this.getElevation === "function" ? Number(this.getElevation(this.day, this.lastLeadKm)) : approxHakoneElevation(this.lastLeadKm);
-      const isMountain = elev >= 120;
-      this.followFlyingUntil = Date.now() + 950;
+      const cam = this.computeClearFollowCamera(this.lastLeadCoords, rawBearing, this.lastLeadKm);
+      this.smoothedBearing = cam.bearing;
+      this.camCenter = [...cam.center];
+      this.camZoom = cam.zoom;
+      this.camPitch = cam.pitch;
+      this.camBearing = cam.bearing;
+      this.lastFollowFrameMs = performance.now();
+      this.followFlyingUntil = performance.now() + 920;
       this.map.flyTo({
-        center: this.lastLeadCoords,
-        zoom: isMountain ? 13.4 : 12.6,
-        pitch: isMountain ? 74 : 65,
-        bearing: targetBearing,
-        duration: 900,
+        ...cam,
+        duration: 850,
         essential: true,
       });
     }
@@ -714,37 +817,59 @@ export class Hakone3DMap {
       const team = tInfo ? teamMap.get(tInfo.teamId) : null;
       const color = team?.tasuki?.primary || "#D70016";
       if (idx === 0) {
-        const core = m.el.querySelector(".ml-runner-core");
-        const label = m.el.querySelector(".ml-runner-label");
-        if (core) core.style.background = color;
-        if (label) {
+        const nextLabel = (() => {
           const teamLabel = team?.shortName || tInfo?.name || "集团";
-          label.textContent = tInfo?.runnerName
+          return tInfo?.runnerName
             ? `领跑：${teamLabel} · ${tInfo.runnerName}`
             : `领跑：${teamLabel}`;
+        })();
+        if (this.lastLeadTeamId !== color) {
+          this.lastLeadTeamId = color;
+          const core = m.el.querySelector(".ml-runner-core");
+          if (core) core.style.background = color;
+        }
+        if (this.lastLeadLabelText !== nextLabel) {
+          this.lastLeadLabelText = nextLabel;
+          const label = m.el.querySelector(".ml-runner-label");
+          if (label) label.textContent = nextLabel;
         }
       } else {
         m.el.style.background = color;
-        m.el.style.opacity = km > Math.abs(off) * 0.5 ? "0.92" : "0";
+        m.el.style.opacity = km > Math.abs(off) * 0.5 ? "0.95" : "0";
       }
     });
 
-    // 连续低空跟拍：沿切线方向平滑推进，爬坡自动拉近并抬高俯仰角
-    const now = Date.now();
-    if (this.autoFollow && now > this.followFlyingUntil && now - this.lastFollowUpdateMs >= 140) {
-      this.lastFollowUpdateMs = now;
-      const { coords, bearing } = this.getCoordsAndBearingForKm(day, km, routePaths);
-      this.smoothedBearing = lerpBearing(this.smoothedBearing, bearing, 0.22);
-      const elev = typeof this.getElevation === "function" ? Number(this.getElevation(day, km)) : approxHakoneElevation(km);
-      const isMountain = elev >= 120;
-      this.map.easeTo({
-        center: coords,
-        zoom: isMountain ? 13.4 : 12.6,
-        pitch: isMountain ? 74 : 65,
-        bearing: this.smoothedBearing,
-        duration: 220,
-        easing: (t) => t,
-        essential: true,
+    // 丝滑指数阻尼无人机跟拍（每帧 jumpTo 无缝推进，彻底告别 easeTo 重启卡顿与山体穿模）
+    const now = performance.now();
+    if (this.autoFollow && now > this.followFlyingUntil) {
+      const dtSec = Math.min(0.1, Math.max(0.008, (now - (this.lastFollowFrameMs || now)) / 1000));
+      this.lastFollowFrameMs = now;
+      const { coords, bearing: rawBearing } = this.getCoordsAndBearingForKm(day, km, routePaths);
+      const targetCam = this.computeClearFollowCamera(coords, rawBearing, km);
+
+      if (!this.camCenter) {
+        this.camCenter = [...targetCam.center];
+        this.camZoom = targetCam.zoom;
+        this.camPitch = targetCam.pitch;
+        this.camBearing = targetCam.bearing;
+      }
+
+      const posK = 1 - Math.exp(-dtSec * 6.5);
+      const angK = 1 - Math.exp(-dtSec * 2.2);
+      const optK = 1 - Math.exp(-dtSec * 2.4);
+
+      this.camCenter[0] += (targetCam.center[0] - this.camCenter[0]) * posK;
+      this.camCenter[1] += (targetCam.center[1] - this.camCenter[1]) * posK;
+      this.camBearing = lerpAngle(this.camBearing, targetCam.bearing, angK);
+      this.camZoom += (targetCam.zoom - this.camZoom) * optK;
+      this.camPitch += (targetCam.pitch - this.camPitch) * optK;
+      this.smoothedBearing = this.camBearing;
+
+      this.map.jumpTo({
+        center: this.camCenter,
+        zoom: this.camZoom,
+        pitch: this.camPitch,
+        bearing: this.camBearing,
       });
     }
   }

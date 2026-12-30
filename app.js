@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261230g";
-import { Hakone3DMap } from "./js/map3d.js?v=20261230g";
-import { initNewYearTab } from "./js/newyear.js?v=20261230g";
-import { setSplitFlap } from "./js/flipclock.js?v=20261230g";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261231a";
+import { Hakone3DMap } from "./js/map3d.js?v=20261231a";
+import { initNewYearTab } from "./js/newyear.js?v=20261231a";
+import { setSplitFlap } from "./js/flipclock.js?v=20261231a";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MY_TEAM_KEY = "hakone2027_my_team";
@@ -467,7 +467,8 @@ function getRunnerForTeamLeg(teamId, legNum) {
   return entry && entry.runner ? entry : null;
 }
 
-function updateRunnersAndTicker() {
+function updateRunnersAndTicker(opts = {}) {
+  const fast = Boolean(opts.fast);
   const cur = currentRunnerState();
   const leg = legByKm(cur.day, cur.km);
   const ev = interpElev(cur.day, cur.km);
@@ -502,31 +503,36 @@ function updateRunnersAndTicker() {
     $("runner-callout").setAttribute("transform", `translate(${cx.toFixed(1)},${cy.toFixed(1)})`);
   }
 
-  // 同步 3D 地图
+  // 同步 3D 地图（60fps 连续丝滑推进）
   if (state.map3d?.ready) {
     state.map3d.updateRunners(cur.day, cur.km, state.course.routePaths, top3, state.teamMap);
   }
 
-  $("ticker-mode-text").textContent = cur.modeLabel;
-  $("ticker-leg-text").textContent = `${leg.name} · 近${lm.name}`;
-  $("ticker-km-text").textContent = `${cur.km.toFixed(1)} km`;
-  $("ticker-time-text").textContent = `${cur.timeCst} CST`;
-  $("ticker-elev-text").textContent = `海拔 ${ev} m`;
-  $("ticker-top3").innerHTML = top3.slice(0, 3).map((item, idx) => {
-    const t = state.teamMap.get(item.teamId);
-    const col = t?.uniform?.tasukiBg || t?.tasuki?.primary || "#64748B";
-    const teamLabel = t?.shortName || item.name;
-    const ath = item.runnerName ? findAthlete(item.teamId, item.runnerName) : null;
-    const runnerSpan = item.runnerName
-      ? (ath
-          ? ` · <button class="athlete-link" data-open-athlete-team="${escapeHtml(item.teamId)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button">${escapeHtml(item.runnerName)}</button>`
-          : ` · ${escapeHtml(item.runnerName)}`)
-      : "";
-    return `<span class="top3-chip"><span class="top3-rank" style="background:${escapeHtml(col)};color:${escapeHtml(t?.tasuki?.textOnColor || "#FFF")}">${idx + 1}</span><span>${escapeHtml(teamLabel)}${runnerSpan}</span>${item.gap ? `<span class="top3-gap tnum">${escapeHtml(item.gap)}</span>` : ""}</span>`;
-  }).join("");
-  wireAthleteLinks($("ticker-top3"));
   $("sim-clock-readout").textContent = cur.timeCst;
-  renderElevationChart(cur.km);
+  const nowMs = performance.now();
+  const shouldUpdateHeavyDom = !fast || !state._lastTickerDomMs || nowMs - state._lastTickerDomMs >= 140;
+  if (shouldUpdateHeavyDom) {
+    state._lastTickerDomMs = nowMs;
+    $("ticker-mode-text").textContent = cur.modeLabel;
+    $("ticker-leg-text").textContent = `${leg.name} · 近${lm.name}`;
+    $("ticker-km-text").textContent = `${cur.km.toFixed(1)} km`;
+    $("ticker-time-text").textContent = `${cur.timeCst} CST`;
+    $("ticker-elev-text").textContent = `海拔 ${ev} m`;
+    $("ticker-top3").innerHTML = top3.slice(0, 3).map((item, idx) => {
+      const t = state.teamMap.get(item.teamId);
+      const col = t?.uniform?.tasukiBg || t?.tasuki?.primary || "#64748B";
+      const teamLabel = t?.shortName || item.name;
+      const ath = item.runnerName ? findAthlete(item.teamId, item.runnerName) : null;
+      const runnerSpan = item.runnerName
+        ? (ath
+            ? ` · <button class="athlete-link" data-open-athlete-team="${escapeHtml(item.teamId)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button">${escapeHtml(item.runnerName)}</button>`
+            : ` · ${escapeHtml(item.runnerName)}`)
+        : "";
+      return `<span class="top3-chip"><span class="top3-rank" style="background:${escapeHtml(col)};color:${escapeHtml(t?.tasuki?.textOnColor || "#FFF")}">${idx + 1}</span><span>${escapeHtml(teamLabel)}${runnerSpan}</span>${item.gap ? `<span class="top3-gap tnum">${escapeHtml(item.gap)}</span>` : ""}</span>`;
+    }).join("");
+    wireAthleteLinks($("ticker-top3"));
+    renderElevationChart(cur.km);
+  }
 }
 
 function renderLegPillsAndDetail() {
@@ -592,21 +598,49 @@ function setViewMode(m) {
   if (m === "live") { stopSim(); }
   updateRunnersAndTicker();
 }
-function stopSim() { state.simPlaying = false; if (state.simTimer) { clearInterval(state.simTimer); state.simTimer = null; } $("play-sim-btn").textContent = "▶ 自动演练"; }
+function stopSim() {
+  state.simPlaying = false;
+  if (state.simTimer) {
+    cancelAnimationFrame(state.simTimer);
+    state.simTimer = null;
+  }
+  state._simLastTs = 0;
+  $("play-sim-btn").textContent = "▶ 自动演练";
+}
 function toggleSim() {
   if (state.simPlaying) return stopSim();
   setViewMode("sim");
   if (state.simMinutes >= 318) state.simMinutes = 0;
   state.simPlaying = true;
+  state._simLastTs = 0;
   $("play-sim-btn").textContent = "⏸ 暂停演练";
-  state.simTimer = setInterval(() => {
-    state.simMinutes = Math.min(320, state.simMinutes + 2);
-    $("sim-slider").value = String(state.simMinutes);
+  const step = (ts) => {
+    if (!state.simPlaying) return;
+    const dtSec = state._simLastTs ? Math.min(0.08, Math.max(0.001, (ts - state._simLastTs) / 1000)) : 0.016;
+    state._simLastTs = ts;
+    const curKm = kmFromMin(state.day, state.simMinutes);
+    const curLeg = legByKm(state.day, curKm);
+    // 山区 5/6 区自动略放慢，方便看清发卡弯与海拔爬升
+    const speedMinPerSec = (curLeg.leg === 5 || curLeg.leg === 6) ? 6.2 : 10.5;
+    state.simMinutes = Math.min(320, state.simMinutes + speedMinPerSec * dtSec);
+    $("sim-slider").value = state.simMinutes.toFixed(2);
     const l = legByKm(state.day, kmFromMin(state.day, state.simMinutes));
-    if (l.leg !== state.activeLegNum) { state.activeLegNum = l.leg; if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, l.leg); renderMapSvgBadges(); renderLegPillsAndDetail(); }
-    updateRunnersAndTicker();
-    if (state.simMinutes >= 320) stopSim();
-  }, 150);
+    const legChanged = l.leg !== state.activeLegNum;
+    if (legChanged) {
+      state.activeLegNum = l.leg;
+      if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, l.leg);
+      renderMapSvgBadges();
+      renderLegPillsAndDetail();
+    }
+    updateRunnersAndTicker({ fast: !legChanged });
+    if (state.simMinutes >= 320) {
+      updateRunnersAndTicker({ fast: false });
+      stopSim();
+      return;
+    }
+    state.simTimer = requestAnimationFrame(step);
+  };
+  state.simTimer = requestAnimationFrame(step);
 }
 
 /* ========== 频道3：动态排名走势 & 读卖风历代优胜金牌表 ========== */
@@ -1397,8 +1431,8 @@ async function init() {
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json?v=20261230g"),
-      fetch("./data/athletes.json?v=20261230g"),
+      fetch("./data/route-geojson.json?v=20261231a"),
+      fetch("./data/athletes.json?v=20261231a"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();
