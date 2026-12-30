@@ -4,7 +4,7 @@
  * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
  */
 
-import { setSplitFlap } from "./flipclock.js?v=20261230c";
+import { setSplitFlap } from "./flipclock.js?v=20261230d";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "ny-styles";
@@ -37,24 +37,24 @@ const ALUMNI_FILTERS = [
 const TOPIC_ITEMS = [
   {
     badge: "Pickup",
-    meta: "GMO 互联网集团 · 卫冕冠军",
-    title: "「新山神」黑田朝日迎来元旦实业团首秀",
-    desc: "2026 年破大会纪录（4:44:00）首冠后，GMO 迎回箱根 5 区新纪录保持者黑田朝日，搭档太田苍生直指二连霸。",
-    teamId: "gmo",
+    meta: "12/30 官方名单 · 5 区神仙打架",
+    title: "黑田朝日、山川拓马、盐出翔太、山口智规四位 2026 届箱根新星齐聚 5 区",
+    desc: "GMO 卫冕战把黑田朝日排在 5 区 15.9 km，正面对撞丰田山川拓马、旭化成盐出翔太与 SG 控股山口智规；太田苍生暂藏替补席，元旦早间换人悬念拉满。",
+    leg: 5,
   },
   {
     badge: "Pickup",
-    meta: "第 71 回赛制革新",
-    title: "6 区缩至 9.3 km、7 区延至 17.7 km，外籍区间二选一",
-    desc: "第 6 中继所迁至やまひろ群马工厂，国际区间首次改为「4 区或 6 区」自由押注，排兵布阵悬念大增。",
+    meta: "新规首次分化 · 国际区间二选一",
+    title: "富士通把外援基梅里押注 6 区，其余强队集中强攻 4 区",
+    desc: "第 6 中继所迁至やまひろ群马工厂并缩短至 9.3 km；丰田、Logisteed、Honda、JR 东日本、SUBARU、SG 控股均在 4 区排外援，富士通率先押注 6 区发动后程奇袭。",
     leg: 6,
   },
   {
     badge: "",
-    meta: "新设前 10 种子权",
-    title: "终盘 17.7 km 群马县厅决战，前 10 名锁定下届席位",
-    desc: "今年起首度设立种子权，前 10 名直通明年正赛；丰田豪华战舰、旭化成、Logisteed 与 JR 东日本全面混战。",
-    teamId: "toyota",
+    meta: "2 区本土王牌混战 · 替补席暗藏杀招",
+    title: "平林清澄、相泽晃、青木瑠郁、筱原幸太朗决战 21.9 km 最长 2 区",
+    desc: "2 区汇聚多名本土王牌（含 Sanbelx 吉田响）；丰田将田泽廉与吉居骏恭、GMO 将太田苍生与外援特莫伊、旭化成将葛西润留在替补席，赛前换人仍是最大变数。",
+    leg: 2,
   },
 ];
 
@@ -570,6 +570,163 @@ function injectStyles() {
 }
 .ny-spot-btn.primary { background: #FFFFFF; color: var(--corp-dark, #1E2022); border-color: #FFFFFF; }
 .ny-spot-btn:hover { opacity: 0.92; }
+.ny-spot-lineup {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+.ny-spot-leg-cell {
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 6px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ny-spot-leg-cell span { font-size: 10px; color: rgba(255, 255, 255, 0.72); font-weight: 700; }
+.ny-spot-leg-cell strong { font-size: 12.5px; color: #FFFFFF; font-weight: 800; line-height: 1.25; }
+.ny-spot-reserves {
+  width: 100%;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.5;
+}
+.ny-spot-reserves strong { color: #FDE68A; margin-right: 6px; }
+
+/* 10强7区官方出赛总表 */
+.ny-lineup-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+}
+.ny-entries-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #065F46;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ny-matrix-wrap {
+  background: #FFFFFF;
+  border: 1px solid var(--border, #E5E7EB);
+  border-radius: 16px;
+  overflow-x: auto;
+  box-shadow: var(--shadow-sm, 0 2px 10px rgba(26, 29, 33, 0.05));
+}
+.ny-matrix-table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.ny-matrix-table th {
+  background: var(--charcoal, #1E2022);
+  color: #F8FAFC;
+  padding: 10px 8px;
+  text-align: left;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ny-matrix-table th small {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: #CBD5E1;
+}
+.ny-matrix-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--border, #E5E7EB);
+  vertical-align: top;
+  line-height: 1.35;
+}
+.ny-matrix-table tr:last-child td { border-bottom: none; }
+.ny-matrix-table tbody tr:hover { background: #F8FAFC; }
+.ny-mx-team {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+  color: var(--ink, #1A1D21);
+  white-space: nowrap;
+}
+.ny-mx-bar {
+  width: 4px;
+  height: 22px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.ny-mx-bib {
+  font-size: 10px;
+  color: var(--ink-soft, #7E8792);
+  font-weight: 600;
+  display: block;
+}
+.ny-mx-runner { font-weight: 700; color: var(--ink, #1A1D21); white-space: nowrap; }
+.ny-mx-runner.is-star { color: var(--red, #D70016); }
+.ny-intl-tag {
+  display: inline-block;
+  margin-left: 3px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #FEF3C7;
+  color: #92400E;
+  font-size: 9.5px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+.ny-mx-res {
+  font-size: 11px;
+  color: var(--ink-muted, #525B66);
+  min-width: 150px;
+}
+.ny-leg-runners-box {
+  border-top: 1px dashed var(--border, #E5E7EB);
+  padding-top: 11px;
+}
+.ny-leg-runners-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-muted, #525B66);
+  margin-bottom: 7px;
+  display: flex;
+  justify-content: space-between;
+}
+.ny-leg-runners-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.ny-leg-runner-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: var(--surface, #F7F8FA);
+  border: 1px solid var(--border, #E5E7EB);
+  font-size: 11.5px;
+  min-width: 0;
+}
+.ny-leg-runner-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ny-leg-runner-team { color: var(--ink-soft, #7E8792); font-size: 10.5px; flex-shrink: 0; }
+.ny-leg-runner-name { font-weight: 800; color: var(--ink, #1A1D21); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ========== 3. 宽松留白正文容器 ========== */
 .ny-page-wrap {
@@ -1354,6 +1511,7 @@ function injectStyles() {
   .ny-alumni-banner { min-height: 190px; }
   .ny-alumni-banner-copy { padding: 22px 20px; }
   .ny-alumni-grid { grid-template-columns: 1fr; }
+  .ny-spot-lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ny-search-input { width: 100%; min-width: 0; }
   .ny-form-grid { grid-template-columns: 1fr; }
   .ny-field.span-2 { grid-column: span 1; }
@@ -1921,7 +2079,53 @@ export async function initNewYearTab(containerEl) {
         </div>
       </section>
 
-      <!-- C. 箱根毕业明星横幅 + 筛选画廊 -->
+      <!-- C. 10 强 7 区官方出赛总表（12/30 公布） -->
+      <section id="ny-lineup-section">
+        <div class="ny-lineup-head">
+          <div>
+            <span class="ny-dot-label"><span class="dot"></span>Official 7-Leg Order</span>
+            <h2 class="ny-h2">重点 10 强官方 1–7 区出赛名单</h2>
+          </div>
+          <span class="ny-entries-badge">✓ ${escapeHtml(course.entriesLabel || "12/30 官方区间名单已公布")}</span>
+        </div>
+        <div class="ny-matrix-wrap">
+          <table class="ny-matrix-table">
+            <thead>
+              <tr>
+                <th>实业团</th>
+                ${legs.map((l) => `<th>${escapeHtml(l.name)}<small>${Number(l.distanceKm).toFixed(1)}km</small></th>`).join("")}
+                <th>替补（5人）</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${featuredTeams.map((t) => {
+                const lu = t.lineup || {};
+                const alumniNames = new Set(alumni.map((a) => a.runner));
+                const cells = [1, 2, 3, 4, 5, 6, 7].map((n) => {
+                  const name = lu[String(n)] || "—";
+                  const isStar = alumniNames.has(name);
+                  const isIntl = Number(t.intlLeg) === n;
+                  return `<td><span class="ny-mx-runner ${isStar ? "is-star" : ""}">${escapeHtml(name)}</span>${isIntl ? `<span class="ny-intl-tag">外援</span>` : ""}</td>`;
+                }).join("");
+                const resText = (t.reserves || []).join(" · ");
+                return `
+                  <tr>
+                    <td>
+                      <div class="ny-mx-team">
+                        <span class="ny-mx-bar" style="background:${escapeHtml(t.color || "#0F5C55")}"></span>
+                        <div>${escapeHtml(t.shortName || t.name)}${t.bib ? `<span class="ny-mx-bib">#${t.bib}</span>` : ""}</div>
+                      </div>
+                    </td>
+                    ${cells}
+                    <td class="ny-mx-res">${escapeHtml(resText)}</td>
+                  </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- D. 箱根毕业明星横幅 + 筛选画廊 -->
       <section id="ny-alumni-section">
         <div class="ny-alumni-banner">
           <img src="./assets/ny-banner-alumni.jpg" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
@@ -2039,6 +2243,16 @@ export async function initNewYearTab(containerEl) {
       return;
     }
     const relatedCount = alumni.filter((a) => a.corpId === team.id).length;
+    const lineupHtml = team.lineup
+      ? `<div class="ny-spot-lineup">${[1, 2, 3, 4, 5, 6, 7].map((n) => {
+          const rName = team.lineup[String(n)] || "—";
+          const intl = Number(team.intlLeg) === n ? " · 外援" : "";
+          return `<div class="ny-spot-leg-cell"><span>${n}区${intl}</span><strong>${escapeHtml(rName)}</strong></div>`;
+        }).join("")}</div>`
+      : "";
+    const reservesHtml = Array.isArray(team.reserves) && team.reserves.length
+      ? `<div class="ny-spot-reserves"><strong>替补 5 人：</strong>${escapeHtml(team.reserves.join(" · "))}</div>`
+      : "";
     spot.hidden = false;
     spot.style.setProperty("--corp-color", team.color || "#0066CC");
     spot.style.setProperty("--corp-dark", team.colorDark || "#161A20");
@@ -2050,7 +2264,9 @@ export async function initNewYearTab(containerEl) {
       <div class="ny-spot-actions">
         ${relatedCount ? `<button type="button" class="ny-spot-btn primary" data-ny-filter-corp="${escapeHtml(team.id)}">查看本队 ${relatedCount} 位箱根明星</button>` : ""}
         <button type="button" class="ny-spot-btn" data-ny-close-spot>收起</button>
-      </div>`;
+      </div>
+      ${lineupHtml}
+      ${reservesHtml}`;
     spot.querySelector("[data-ny-close-spot]")?.addEventListener("click", () => {
       state.selectedCorpId = "";
       renderCorpSpotlight();
@@ -2550,8 +2766,13 @@ export async function initNewYearTab(containerEl) {
     const c1 = teamMap.get(topTeams[0]?.teamId)?.color || "#D70016";
     const c2 = teamMap.get(topTeams[1]?.teamId)?.color || "#C59B43";
     const c3 = teamMap.get(topTeams[2]?.teamId)?.color || "#0F5C55";
-    const leadShort = teamMap.get(topTeams[0]?.teamId)?.shortName || topTeams[0]?.name || "领跑";
-    const txt = km <= 0.1 ? `${leadShort} · 待起跑` : `领跑：${leadShort} · ${km.toFixed(1)}km`;
+    const leadTeamObj = teamMap.get(topTeams[0]?.teamId);
+    const leadShort = leadTeamObj?.shortName || topTeams[0]?.name || "领跑";
+    const curLegNum = legByKm(km)?.leg || 1;
+    const leadRunner = leadTeamObj?.lineup?.[String(curLegNum)] || "";
+    const txt = km <= 0.1
+      ? (leadRunner ? `${leadShort} · ${leadRunner}（待起跑）` : `${leadShort} · 待起跑`)
+      : (leadRunner ? `领跑：${leadShort} · ${leadRunner}` : `领跑：${leadShort} · ${km.toFixed(1)}km`);
 
     // 同步 3D 标记
     if (state.map3dReady && state.runnerMarkers.length === 3) {
@@ -2646,7 +2867,9 @@ export async function initNewYearTab(containerEl) {
     q("[data-ny-tk-time]").textContent = `${cur.timeCst} CST`;
     q("[data-ny-tk-top3]").innerHTML = cur.topTeams.slice(0, 3).map((item, idx) => {
       const team = teamMap.get(item.teamId);
-      return `<span class="ny-top3-chip"><span class="ny-top3-rank" style="background:${escapeHtml(team?.color || "#475569")}">${idx + 1}</span><span>${escapeHtml(team?.shortName || item.name)}</span>${item.gap ? `<span class="ny-top3-gap">${escapeHtml(item.gap)}</span>` : ""}</span>`;
+      const runner = leg ? team?.lineup?.[String(leg.leg)] : "";
+      const label = runner ? `${team?.shortName || item.name} · ${runner}` : (team?.shortName || item.name);
+      return `<span class="ny-top3-chip"><span class="ny-top3-rank" style="background:${escapeHtml(team?.color || "#475569")}">${idx + 1}</span><span>${escapeHtml(label)}</span>${item.gap ? `<span class="ny-top3-gap">${escapeHtml(item.gap)}</span>` : ""}</span>`;
     }).join("");
 
     q("[data-ny-clock]").textContent = cur.timeCst;
@@ -2670,6 +2893,19 @@ export async function initNewYearTab(containerEl) {
     const active = legs.find((l) => l.leg === state.activeLeg) || legs[0];
     if (!active) return;
     const lms = Array.isArray(active.landmarks) ? active.landmarks : [];
+    const legRunnersHtml = featuredTeams.filter((t) => t.lineup?.[String(active.leg)]).length
+      ? `<div class="ny-leg-runners-box">
+          <div class="ny-leg-runners-title"><span>本区 10 强官方出赛选手</span><span>12/30 名单</span></div>
+          <div class="ny-leg-runners-grid">
+            ${featuredTeams.map((t) => {
+              const r = t.lineup?.[String(active.leg)];
+              if (!r) return "";
+              const intl = Number(t.intlLeg) === active.leg ? "·外" : "";
+              return `<div class="ny-leg-runner-chip"><span class="ny-leg-runner-dot" style="background:${escapeHtml(t.color || "#0F5C55")}"></span><span class="ny-leg-runner-team">${escapeHtml(t.shortName || t.name)}</span><span class="ny-leg-runner-name">${escapeHtml(r)}${intl}</span></div>`;
+            }).join("")}
+          </div>
+        </div>`
+      : "";
     q("[data-ny-leg-detail]").innerHTML = `
       <div class="ny-ld-kicker">
         <span class="ny-ld-num">${escapeHtml(active.name)}</span>
@@ -2682,6 +2918,7 @@ export async function initNewYearTab(containerEl) {
         <div class="ny-stat-box"><span>预计（北京）</span><strong>${escapeHtml(active.startTimeCst)}–${escapeHtml(active.endTimeCst)}</strong></div>
       </div>
       <p class="ny-ld-summary">${escapeHtml(active.summary || "")}</p>
+      ${legRunnersHtml}
       <ul class="ny-lm-list">
         ${lms.map((lm) => `
           <li class="ny-lm-item">

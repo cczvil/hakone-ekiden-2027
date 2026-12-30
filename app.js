@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261230c";
-import { Hakone3DMap } from "./js/map3d.js?v=20261230c";
-import { initNewYearTab } from "./js/newyear.js?v=20261230c";
-import { setSplitFlap } from "./js/flipclock.js?v=20261230c";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261230d";
+import { Hakone3DMap } from "./js/map3d.js?v=20261230d";
+import { initNewYearTab } from "./js/newyear.js?v=20261230d";
+import { setSplitFlap } from "./js/flipclock.js?v=20261230d";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MY_TEAM_KEY = "hakone2027_my_team";

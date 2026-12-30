@@ -448,8 +448,8 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20261230c", html)
-        self.assertIn("app.js?v=20261230c", html)
+        self.assertIn("styles.css?v=20261230d", html)
+        self.assertIn("app.js?v=20261230d", html)
         self.assertIn("ny-sun-mark", html)
 
     def test_3d_terrain_suite_integrity(self) -> None:
@@ -479,6 +479,31 @@ class TestSyncLive(unittest.TestCase):
         html = (sync_live.ROOT / "index.html").read_text(encoding="utf-8")
         for token in ['data-basemap="satellite"', 'data-exag=', 'id="map3d-legend"']:
             self.assertIn(token, html, f"index.html 缺少 {token}")
+
+    def test_newyear_official_1230_lineups(self) -> None:
+        course = sync_newyear.load_json(sync_newyear.COURSE_PATH)
+        self.assertEqual(course.get("entriesStatus"), "published")
+        teams_by_id = {t["id"]: t for t in course.get("featuredTeams", [])}
+        self.assertEqual(len(teams_by_id), 10)
+        for tid, team in teams_by_id.items():
+            lineup = team.get("lineup", {})
+            self.assertEqual(set(lineup.keys()), {str(i) for i in range(1, 8)}, f"{tid} 缺少 1–7 区名单")
+            for k, v in lineup.items():
+                self.assertTrue(v and v != "—", f"{tid} {k}区选手为空")
+            self.assertEqual(len(team.get("reserves", [])), 5, f"{tid} 替补应为 5 人")
+
+        self.assertEqual(teams_by_id["gmo"]["lineup"]["5"], "黑田朝日")
+        self.assertIn("太田苍生", teams_by_id["gmo"]["reserves"])
+        self.assertEqual(teams_by_id["toyota"]["lineup"]["1"], "吉居大和")
+        self.assertEqual(teams_by_id["toyota"]["lineup"]["3"], "铃木芽吹")
+        self.assertEqual(teams_by_id["toyota"]["lineup"]["5"], "山川拓马")
+        self.assertEqual(teams_by_id["asahi"]["lineup"]["5"], "盐出翔太")
+        self.assertEqual(teams_by_id["sumitomo"]["lineup"]["2"], "青木瑠郁")
+        self.assertEqual(teams_by_id["fujitsu"]["lineup"]["2"], "筱原幸太朗")
+        self.assertEqual(teams_by_id["fujitsu"]["lineup"]["3"], "伊藤苍唯")
+        self.assertEqual(teams_by_id["fujitsu"]["intlLeg"], 6)
+        self.assertEqual(teams_by_id["sg_holdings"]["lineup"]["5"], "山口智规")
+        self.assertEqual(teams_by_id["logisteed"]["lineup"]["2"], "平林清澄")
 
 
 if __name__ == "__main__":
