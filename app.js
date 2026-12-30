@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261230d";
-import { Hakone3DMap } from "./js/map3d.js?v=20261230d";
-import { initNewYearTab } from "./js/newyear.js?v=20261230d";
-import { setSplitFlap } from "./js/flipclock.js?v=20261230d";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261230e";
+import { Hakone3DMap } from "./js/map3d.js?v=20261230e";
+import { initNewYearTab } from "./js/newyear.js?v=20261230e";
+import { setSplitFlap } from "./js/flipclock.js?v=20261230e";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MY_TEAM_KEY = "hakone2027_my_team";
@@ -1178,7 +1178,7 @@ async function init() {
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json"),
+      fetch("./data/route-geojson.json?v=20261230e"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();

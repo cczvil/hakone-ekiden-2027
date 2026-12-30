@@ -128,7 +128,8 @@ function buildRouteSegmentsGeoJson(geo, getElevationFn) {
   for (const feat of geo.features || []) {
     const coords = feat.geometry?.coordinates || [];
     if (coords.length < 2) continue;
-    const { routeIndex, outboundLeg, inboundLeg, name } = feat.properties || {};
+    const { routeIndex, outboundLeg, inboundLeg, name, elevations } = feat.properties || {};
+    const hasExactElevs = Array.isArray(elevations) && elevations.length === coords.length;
     const [kmStart, kmEnd] = OUTBOUND_LEG_KM_RANGES[outboundLeg] || [0, 20];
     const cum = [0];
     let total = 0;
@@ -138,12 +139,17 @@ function buildRouteSegmentsGeoJson(geo, getElevationFn) {
     }
     const safeTotal = Math.max(1e-6, total);
     for (let i = 1; i < coords.length; i++) {
-      const midRatio = (cum[i - 1] + cum[i]) / 2 / safeTotal;
-      const midKm = kmStart + midRatio * (kmEnd - kmStart);
-      let elevM = approxHakoneElevation(midKm);
-      if (typeof getElevationFn === "function") {
-        const val = Number(getElevationFn("outbound", midKm));
-        if (Number.isFinite(val)) elevM = val;
+      let elevM;
+      if (hasExactElevs) {
+        elevM = (Number(elevations[i - 1]) + Number(elevations[i])) / 2;
+      } else {
+        const midRatio = (cum[i - 1] + cum[i]) / 2 / safeTotal;
+        const midKm = kmStart + midRatio * (kmEnd - kmStart);
+        elevM = approxHakoneElevation(midKm);
+        if (typeof getElevationFn === "function") {
+          const val = Number(getElevationFn("outbound", midKm));
+          if (Number.isFinite(val)) elevM = val;
+        }
       }
       features.push({
         type: "Feature",
@@ -206,7 +212,7 @@ export class Hakone3DMap {
     this.demCheckAttempts = 0;
 
     this.runnerMarkers = [];
-    this.lastLeadCoords = [139.7654, 35.6859];
+    this.lastLeadCoords = [139.76442, 35.6875];
     this.lastLeadKm = 0;
     this.lastRoutePaths = null;
   }
@@ -384,9 +390,9 @@ export class Hakone3DMap {
         filter: ["==", ["get", "outboundLeg"], this.activeLeg],
         paint: {
           "line-color": "#FDE047",
-          "line-width": 13,
-          "line-blur": 5,
-          "line-opacity": 0.55,
+          "line-width": 10.5,
+          "line-blur": 4,
+          "line-opacity": 0.5,
         },
       });
 
@@ -397,7 +403,7 @@ export class Hakone3DMap {
         layout: { "line-join": "round", "line-cap": "round" },
         paint: {
           "line-color": "#FFFFFF",
-          "line-width": 8.5,
+          "line-width": 7.5,
           "line-opacity": 0.92,
         },
       });
@@ -409,7 +415,7 @@ export class Hakone3DMap {
         layout: { "line-join": "round", "line-cap": "round" },
         paint: {
           "line-color": "#0F5C55",
-          "line-width": 5,
+          "line-width": 4.2,
           "line-opacity": 0.95,
         },
       });
@@ -527,7 +533,7 @@ export class Hakone3DMap {
       let elev = null;
       if (typeof this.map.queryTerrainElevation === "function") {
         try {
-          elev = this.map.queryTerrainElevation([139.0398, 35.2179]);
+          elev = this.map.queryTerrainElevation([139.03866, 35.21767]);
         } catch {
           elev = null;
         }
@@ -613,14 +619,14 @@ export class Hakone3DMap {
       this.map.setPaintProperty("route-line", "line-width", [
         "case",
         ["==", ["get", prop], activeLeg],
-        7.5,
-        4.8,
+        5.6,
+        4.0,
       ]);
       this.map.setPaintProperty("route-line", "line-opacity", [
         "case",
         ["==", ["get", prop], activeLeg],
         0.98,
-        0.82,
+        0.84,
       ]);
     } else {
       this.map.setPaintProperty("route-line", "line-color", [
@@ -632,8 +638,8 @@ export class Hakone3DMap {
       this.map.setPaintProperty("route-line", "line-width", [
         "case",
         ["==", ["get", prop], activeLeg],
-        7.5,
-        4.6,
+        5.6,
+        4.0,
       ]);
       this.map.setPaintProperty("route-line", "line-opacity", 0.95);
     }
@@ -653,11 +659,11 @@ export class Hakone3DMap {
 
   getCoordsAndBearingForKm(day, km, routePaths) {
     const coords = this.getCoordsForKm(day, km, routePaths);
-    const back = this.getCoordsForKm(day, Math.max(0, km - 0.35), routePaths);
+    const back = this.getCoordsForKm(day, Math.max(0, km - 0.14), routePaths);
     const maxKm = routePaths[day][routePaths[day].length - 1]?.endKm || 107.5;
-    const ahead = this.getCoordsForKm(day, Math.min(maxKm, km + 0.65), routePaths);
+    const ahead = this.getCoordsForKm(day, Math.min(maxKm, km + 0.18), routePaths);
     const dist = haversineKm(back, ahead);
-    const bearing = dist > 0.05 ? bearingBetween(back, ahead) : this.smoothedBearing;
+    const bearing = dist > 0.03 ? bearingBetween(back, ahead) : this.smoothedBearing;
     return { coords, bearing };
   }
 
@@ -728,7 +734,7 @@ export class Hakone3DMap {
     if (this.autoFollow && now > this.followFlyingUntil && now - this.lastFollowUpdateMs >= 140) {
       this.lastFollowUpdateMs = now;
       const { coords, bearing } = this.getCoordsAndBearingForKm(day, km, routePaths);
-      this.smoothedBearing = lerpBearing(this.smoothedBearing, bearing, 0.25);
+      this.smoothedBearing = lerpBearing(this.smoothedBearing, bearing, 0.22);
       const elev = typeof this.getElevation === "function" ? Number(this.getElevation(day, km)) : approxHakoneElevation(km);
       const isMountain = elev >= 120;
       this.map.easeTo({

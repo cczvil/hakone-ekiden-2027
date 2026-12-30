@@ -448,8 +448,8 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20261230d", html)
-        self.assertIn("app.js?v=20261230d", html)
+        self.assertIn("styles.css?v=20261230e", html)
+        self.assertIn("app.js?v=20261230e", html)
         self.assertIn("ny-sun-mark", html)
 
     def test_3d_terrain_suite_integrity(self) -> None:
@@ -462,8 +462,17 @@ class TestSyncLive(unittest.TestCase):
         self.assertEqual(by_key["kamiyama"]["elevM"], 1438)
         self.assertGreaterEqual(geo["cameras"]["overview"]["pitch"], 55)
         self.assertGreaterEqual(geo["cameras"]["mountain5"]["pitch"], 70)
+        total_hakone_pts = sum(len(f["geometry"]["coordinates"]) for f in geo["features"])
+        self.assertGreaterEqual(total_hakone_pts, 900)
+        leg5 = next(f for f in geo["features"] if f["properties"]["routeIndex"] == 5)
+        self.assertGreaterEqual(len(leg5["geometry"]["coordinates"]), 400)
+        for f in geo["features"]:
+            elevs = f["properties"].get("elevations", [])
+            self.assertEqual(len(elevs), len(f["geometry"]["coordinates"]))
 
         ny_geo = sync_live.load_json(sync_live.DATA_DIR / "newyear-route-geojson.json")
+        total_ny_pts = sum(len(f["geometry"]["coordinates"]) for f in ny_geo.get("features", []))
+        self.assertGreaterEqual(total_ny_pts, 300)
         for f in ny_geo.get("features", []):
             self.assertIn("startElevM", f["properties"])
             self.assertIn("endElevM", f["properties"])
