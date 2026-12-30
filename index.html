@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="箱根驿传" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png" />
-  <link rel="stylesheet" href="./styles.css?v=20261230e" />
+  <link rel="stylesheet" href="./styles.css?v=20261230g" />
 </head>
 <body>
   <!-- ========== 官网风悬浮顶栏：左红白方印 + 居中白底胶囊导航 + 右鲜红攻略块 ========== -->
@@ -804,6 +804,14 @@
     </div>
   </div>
 
+  <!-- 选手个人档案弹窗（高于球队抽屉层级，不打扰原页面清爽排版） -->
+  <div id="athlete-modal-backdrop" class="drawer-backdrop athlete-backdrop" hidden></div>
+  <div id="athlete-modal" class="athlete-modal" hidden role="dialog" aria-modal="true" aria-labelledby="athlete-modal-name">
+    <div id="athlete-modal-ribbon" class="athlete-modal-ribbon"></div>
+    <button id="athlete-modal-close" class="drawer-close athlete-modal-close" type="button" aria-label="关闭选手档案">✕</button>
+    <div id="athlete-modal-body" class="athlete-modal-body"></div>
+  </div>
+
   <!-- 手机底部大拇指 5 Tab 导航 -->
   <nav class="mobile-bottom-nav no-poster" role="tablist" aria-label="手机端导航">
     <button class="mb-tab active" data-tab="overview" type="button"><span class="mb-icon">◉</span><span>总览</span></button>
@@ -849,6 +857,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=20261230e"></script>
+  <script type="module" src="./app.js?v=20261230g"></script>
 </body>
 </html>

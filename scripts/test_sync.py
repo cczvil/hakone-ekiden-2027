@@ -448,8 +448,15 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20261230e", html)
-        self.assertIn("app.js?v=20261230e", html)
+        self.assertIn("styles.css?v=20261230g", html)
+        self.assertIn("app.js?v=20261230g", html)
+        self.assertIn('id="athlete-modal"', html)
+        self.assertIn('id="athlete-modal-backdrop"', html)
+        app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn("./data/athletes.json?v=20261230g", app_js)
+        self.assertIn("./data/route-geojson.json?v=20261230g", app_js)
+        ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
+        self.assertIn("newyear-route-geojson.json?v=20261230g", ny_js)
         self.assertIn("ny-sun-mark", html)
 
     def test_3d_terrain_suite_integrity(self) -> None:
@@ -557,6 +564,35 @@ class TestSyncLive(unittest.TestCase):
         self.assertEqual(fin["timeCst"], "12:59")
         self.assertEqual([t["teamId"] for t in fin["topTeams"]], ["gmo", "logisteed", "toyota"])
         self.assertEqual([t["gap"] for t in fin["topTeams"]], ["完赛夺冠", "+2:27", "+3:12"])
+
+
+    def test_athletes_json_integrity(self) -> None:
+        ath_path = sync_live.DATA_DIR / "athletes.json"
+        self.assertTrue(ath_path.is_file(), "缺少 data/athletes.json")
+        ath = sync_live.load_json(ath_path)
+        entries = sync_live.load_json(import_entries.ENTRIES_PATH)
+        self.assertEqual(ath["edition"], 103)
+        self.assertEqual(ath["count"], 336)
+        self.assertEqual(len(ath["teams"]), 21)
+        self.assertEqual(ath["photoCount"], 336)
+        self.assertGreaterEqual(ath["historyCount"], 100)
+
+        checked_photos = 0
+        for tid, leg_map in entries["teams"].items():
+            team_list = ath["teams"][tid]
+            self.assertEqual(len(team_list), 16, f"{tid} 应有 16 名选手")
+            expected_names = {leg_map[str(i)]["runner"] for i in range(1, 11)} | {r["runner"] for r in entries["reserves"][tid]}
+            actual_names = {a["name"] for a in team_list}
+            self.assertEqual(actual_names, expected_names, f"{tid} 选手姓名与 entries.json 不一致")
+            for a in team_list:
+                for field in ("jpName", "kana", "enName", "highSchool", "faculty", "dob", "officialUrl"):
+                    self.assertTrue(a.get(field), f"{tid} {a['name']} 缺少 {field}")
+                if a.get("photo"):
+                    p = sync_live.ROOT / a["photo"].lstrip("./")
+                    self.assertTrue(p.is_file(), f"头像文件不存在: {p}")
+                    self.assertGreater(p.stat().st_size, 1200, f"头像文件过小疑似损坏: {p}")
+                    checked_photos += 1
+        self.assertEqual(checked_photos, ath["photoCount"])
 
 
 if __name__ == "__main__":

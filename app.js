@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261230e";
-import { Hakone3DMap } from "./js/map3d.js?v=20261230e";
-import { initNewYearTab } from "./js/newyear.js?v=20261230e";
-import { setSplitFlap } from "./js/flipclock.js?v=20261230e";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261230g";
+import { Hakone3DMap } from "./js/map3d.js?v=20261230g";
+import { initNewYearTab } from "./js/newyear.js?v=20261230g";
+import { setSplitFlap } from "./js/flipclock.js?v=20261230g";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MY_TEAM_KEY = "hakone2027_my_team";
@@ -41,6 +41,7 @@ const QUIZ_QUESTIONS = [
 
 const state = {
   course: null, teams: [], teamMap: new Map(), liveStatus: null, rankings: null, entries: null, routeGeo: null,
+  athletes: null, athleteIndex: new Map(), activeAthlete: null,
   activeTab: "overview",
   mapEngine: "3d", // "3d" | "svg"
   map3d: null,
@@ -515,9 +516,15 @@ function updateRunnersAndTicker() {
     const t = state.teamMap.get(item.teamId);
     const col = t?.uniform?.tasukiBg || t?.tasuki?.primary || "#64748B";
     const teamLabel = t?.shortName || item.name;
-    const labelWithRunner = item.runnerName ? `${teamLabel} · ${item.runnerName}` : teamLabel;
-    return `<span class="top3-chip"><span class="top3-rank" style="background:${escapeHtml(col)};color:${escapeHtml(t?.tasuki?.textOnColor || "#FFF")}">${idx + 1}</span><span>${escapeHtml(labelWithRunner)}</span>${item.gap ? `<span class="top3-gap tnum">${escapeHtml(item.gap)}</span>` : ""}</span>`;
+    const ath = item.runnerName ? findAthlete(item.teamId, item.runnerName) : null;
+    const runnerSpan = item.runnerName
+      ? (ath
+          ? ` · <button class="athlete-link" data-open-athlete-team="${escapeHtml(item.teamId)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button">${escapeHtml(item.runnerName)}</button>`
+          : ` · ${escapeHtml(item.runnerName)}`)
+      : "";
+    return `<span class="top3-chip"><span class="top3-rank" style="background:${escapeHtml(col)};color:${escapeHtml(t?.tasuki?.textOnColor || "#FFF")}">${idx + 1}</span><span>${escapeHtml(teamLabel)}${runnerSpan}</span>${item.gap ? `<span class="top3-gap tnum">${escapeHtml(item.gap)}</span>` : ""}</span>`;
   }).join("");
+  wireAthleteLinks($("ticker-top3"));
   $("sim-clock-readout").textContent = cur.timeCst;
   renderElevationChart(cur.km);
 }
@@ -531,12 +538,17 @@ function renderLegPillsAndDetail() {
   const leg = state.course.legs.find((l) => l.leg === state.activeLegNum);
   const stars = "★".repeat(leg.difficulty) + "☆".repeat(5 - leg.difficulty);
   const top5 = leg.recordTop5 || [];
+  const formatRecRunner = (r) => {
+    const hit = findAthleteByGlobalName(r.runner, r.team);
+    if (!hit) return escapeHtml(r.runner);
+    return `<button class="athlete-link" data-open-athlete-team="${escapeHtml(hit.teamId)}" data-open-athlete-name="${escapeHtml(hit.athlete.name)}" type="button">${escapeHtml(r.runner)}</button>`;
+  };
   const allTimeHtml = top5.length
-    ? `<div class="leg-alltime-row"><span><strong>区间纪录：</strong>${escapeHtml(top5[0].runner)}${top5[0].grade ? `（${escapeHtml(top5[0].grade)}）` : ""} · ${escapeHtml(top5[0].team)}</span><span class="tnum"><strong style="color:var(--red)">${escapeHtml(top5[0].time)}</strong>（${escapeHtml(top5[0].edition)}）</span></div>
+    ? `<div class="leg-alltime-row"><span><strong>区间纪录：</strong>${formatRecRunner(top5[0])}${top5[0].grade ? `（${escapeHtml(top5[0].grade)}）` : ""} · ${escapeHtml(top5[0].team)}</span><span class="tnum"><strong style="color:var(--red)">${escapeHtml(top5[0].time)}</strong>（${escapeHtml(top5[0].edition)}）</span></div>
        <details class="leg-top5-details">
          <summary>查看本区历代前五（${escapeHtml(leg.recordTop5Since || "截至第102回")}）</summary>
          <table class="leg-top5-table"><tbody>
-           ${top5.map((r) => `<tr><td class="t5-rank tnum">${r.rank}</td><td><strong>${escapeHtml(r.runner)}</strong>${r.grade ? ` <small>${escapeHtml(r.grade)}</small>` : ""}<div class="t5-school">${escapeHtml(r.team)} · ${escapeHtml(r.edition)}</div></td><td class="t5-time tnum">${escapeHtml(r.time)}</td></tr>`).join("")}
+           ${top5.map((r) => `<tr><td class="t5-rank tnum">${r.rank}</td><td><strong>${formatRecRunner(r)}</strong>${r.grade ? ` <small>${escapeHtml(r.grade)}</small>` : ""}<div class="t5-school">${escapeHtml(r.team)} · ${escapeHtml(r.edition)}</div></td><td class="t5-time tnum">${escapeHtml(r.time)}</td></tr>`).join("")}
          </tbody></table>
          <p class="leg-top5-note">数据整理自箱根驿传官网历史区间纪录（截至第102回）。</p>
        </details>`
@@ -550,12 +562,13 @@ function renderLegPillsAndDetail() {
       <div class="stat-box"><span>预计（北京）</span><strong class="tnum">${leg.startTimeCst}–${leg.endTimeCst}</strong></div>
       <div class="stat-box"><span>难度</span><strong>${stars}</strong></div>
     </div>
-    <div class="record-box"><div><strong>第102回区间赏：</strong>${escapeHtml(leg.record102.runner)}（${escapeHtml(leg.record102.team)}）</div><div class="tnum"><strong>${escapeHtml(leg.record102.time)}</strong> · <span style="color:var(--red)">${escapeHtml(leg.record102.note)}</span></div></div>
+    <div class="record-box"><div><strong>第102回区间赏：</strong>${formatRecRunner(leg.record102)}（${escapeHtml(leg.record102.team)}）</div><div class="tnum"><strong>${escapeHtml(leg.record102.time)}</strong> · <span style="color:var(--red)">${escapeHtml(leg.record102.note)}</span></div></div>
     ${allTimeHtml}
     <ul class="landmarks-list">
       ${leg.landmarks.map((lm) => `<li class="landmark-item"><span class="lm-time tnum">${escapeHtml(lm.timeCst)}</span><div><div class="lm-head"><span class="lm-name">${escapeHtml(lm.name)}</span><span class="lm-meta tnum">${lm.legKm}km · ${lm.elevation}m</span></div><div class="lm-tip">${escapeHtml(lm.tip)}</div></div></li>`).join("")}
     </ul>
   `;
+  wireAthleteLinks($("leg-detail-card"));
 }
 
 function selectLeg(num) {
@@ -749,10 +762,16 @@ function renderMatrix() {
     const te = entries.teams?.[t.id] || {};
     return `<tr class="${state.myTeamId === t.id ? "is-my-team-row" : ""}"><td><button class="team-inline" data-open-team="${escapeHtml(t.id)}" type="button">${renderUniformSvg(t, { size: "sm", showTasuki: false })}<span>${escapeHtml(t.shortName)}${state.myTeamId === t.id ? " ★" : ""}</span></button></td>${legs.map((n) => {
       const it = te[String(n)];
-      return it ? `<td>${escapeHtml(it.runner)}${it.grade ? ` <small>${escapeHtml(it.grade)}</small>` : ""}${it.isChange ? `<span class="change-tag">变更</span>` : ""}</td>` : `<td class="matrix-pending-cell">12/29 待公布</td>`;
+      if (!it) return `<td class="matrix-pending-cell">12/29 待公布</td>`;
+      const hasAth = Boolean(findAthlete(t.id, it.runner));
+      const nmHtml = hasAth
+        ? `<button class="matrix-athlete-btn" data-open-athlete-team="${escapeHtml(t.id)}" data-open-athlete-name="${escapeHtml(it.runner)}" type="button">${escapeHtml(it.runner)}</button>`
+        : escapeHtml(it.runner);
+      return `<td>${nmHtml}${it.grade ? ` <small>${escapeHtml(it.grade)}</small>` : ""}${it.isChange ? `<span class="change-tag">变更</span>` : ""}</td>`;
     }).join("")}</tr>`;
   }).join("");
   $("matrix-tbody").querySelectorAll("[data-open-team]").forEach((b) => b.addEventListener("click", () => openTeamDrawer(b.dataset.openTeam)));
+  wireAthleteLinks($("matrix-tbody"));
 }
 
 function openTeamDrawer(id) {
@@ -773,15 +792,31 @@ function openTeamDrawer(id) {
     </div>
   `;
   const pHtml = t.keyPlayers?.length
-    ? `<ul class="drawer-player-list">${t.keyPlayers.map((p) => `<li><strong>${escapeHtml(p.name)}</strong>${p.grade && p.grade !== "-" ? `（${escapeHtml(p.grade)}）` : ""} — ${escapeHtml(p.note)}</li>`).join("")}</ul>`
+    ? `<ul class="drawer-player-list">${t.keyPlayers.map((p) => {
+        const ath = findAthlete(t.id, p.name);
+        const text = `<strong>${escapeHtml(p.name)}</strong>${p.grade && p.grade !== "-" ? `（${escapeHtml(p.grade)}）` : ""} — ${escapeHtml(p.note)}`;
+        return ath
+          ? `<li><button class="athlete-link-row" data-open-athlete-team="${escapeHtml(t.id)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button"><span>${text}</span><span class="athlete-link-caret" aria-hidden="true">›</span></button></li>`
+          : `<li>${text}</li>`;
+      }).join("")}</ul>`
     : `<p style="font-size:13px;color:var(--ink-soft)">重点选手待 12 月 29 日区间名单公布后补充。</p>`;
   const eGrid = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => {
     const it = te[String(n)];
-    return `<div class="drawer-entry-cell"><strong>${n}区</strong>${it ? `${escapeHtml(it.runner)}${it.isChange ? `<span class="change-tag">变更</span>` : ""}` : `<span style="color:var(--ink-soft)">12/29待公布</span>`}</div>`;
+    if (!it) return `<div class="drawer-entry-cell"><strong>${n}区</strong><span style="color:var(--ink-soft)">12/29待公布</span></div>`;
+    const ath = findAthlete(t.id, it.runner);
+    return ath
+      ? `<div class="drawer-entry-cell"><button class="athlete-entry-btn" data-open-athlete-team="${escapeHtml(t.id)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button"><span class="athlete-entry-left"><strong>${n}区</strong><span class="athlete-entry-name">${escapeHtml(it.runner)}</span>${it.isChange ? `<span class="change-tag">变更</span>` : ""}</span><span class="athlete-link-caret" aria-hidden="true">›</span></button></div>`
+      : `<div class="drawer-entry-cell"><strong>${n}区</strong>${escapeHtml(it.runner)}${it.isChange ? `<span class="change-tag">变更</span>` : ""}</div>`;
   }).join("");
   const reserves = state.entries?.reserves?.[t.id] || [];
   const reservesHtml = reserves.length
-    ? `<div class="drawer-reserves-list">${reserves.map((r) => `<span class="drawer-reserve-chip">${escapeHtml(r.runner)}${r.grade ? `<small>${escapeHtml(r.grade)}</small>` : ""}</span>`).join("")}</div>`
+    ? `<div class="drawer-reserves-list">${reserves.map((r) => {
+        const ath = findAthlete(t.id, r.runner);
+        const label = `${escapeHtml(r.runner)}${r.grade ? `<small>${escapeHtml(r.grade)}</small>` : ""}`;
+        return ath
+          ? `<button class="drawer-reserve-chip athlete-link-chip" data-open-athlete-team="${escapeHtml(t.id)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button">${label}</button>`
+          : `<span class="drawer-reserve-chip">${label}</span>`;
+      }).join("")}</div>`
     : `<p style="font-size:12.5px;color:var(--ink-soft);margin:0;">暂无候补名单数据（比赛日早晨最多可替换 6 人，单日最多 4 人）。</p>`;
   $("drawer-body").innerHTML = `
     <p style="font-weight:700;font-size:15px;margin:0 0 8px;">${escapeHtml(t.headline)}</p>
@@ -791,15 +826,196 @@ function openTeamDrawer(id) {
       <button id="drawer-rank-btn" class="btn btn-outline btn-sm" type="button">看走势图 →</button>
     </div>
     <h4>已核实注目选手</h4>${pHtml}
-    <h4>第 103 回 1–10 区出战名单</h4><div class="drawer-entries-grid">${eGrid}</div>
+    <h4>第 103 回 1–10 区出战名单 <small style="font-family:var(--font-sans);font-size:11px;font-weight:500;color:var(--ink-soft)">· 点击姓名看资料</small></h4><div class="drawer-entries-grid">${eGrid}</div>
     <h4>候补 6 人（当日变更候选）</h4>${reservesHtml}
   `;
   $("drawer-fav-btn").addEventListener("click", () => { setMyTeam(t.id); openTeamDrawer(t.id); });
   $("drawer-rank-btn").addEventListener("click", () => { closeTeamDrawer(); state.rankEdition = "102"; state.rankFocusTeamId = t.id; switchTab("rankings"); renderRankingsTeamChips(); renderRankingsChart(); });
+  wireAthleteLinks($("drawer-body"));
   $("team-drawer-backdrop").hidden = false;
   $("team-drawer").hidden = false;
 }
 function closeTeamDrawer() { $("team-drawer-backdrop").hidden = true; $("team-drawer").hidden = true; }
+
+/* ========== 选手个人档案弹窗（全 21 校 336 人统一小入口） ========== */
+function findAthlete(teamId, name) {
+  if (!teamId || !name) return null;
+  const hit = state.athleteIndex.get(`${teamId}::${name}`);
+  if (hit) return hit;
+  const list = state.athletes?.teams?.[teamId] || [];
+  return list.find((a) => a.name === name || a.jpName === name) || null;
+}
+
+function findAthleteByGlobalName(runnerName, teamLabel) {
+  if (!runnerName || !state.athletes?.teams) return null;
+  const label = String(teamLabel || "");
+  for (const t of state.teams) {
+    const names = [t.name, t.jpName, t.shortName, ...(t.aliases || [])];
+    if (!names.some((n) => n && (label.includes(n) || n.includes(label)))) continue;
+    const hit = findAthlete(t.id, runnerName);
+    if (hit) return { teamId: t.id, athlete: hit };
+  }
+  return null;
+}
+
+function wireAthleteLinks(container) {
+  if (!container) return;
+  container.querySelectorAll("[data-open-athlete-team][data-open-athlete-name]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openAthleteModal(btn.dataset.openAthleteTeam, btn.dataset.openAthleteName);
+    });
+  });
+}
+
+function parsePbSeconds(val) {
+  if (!val) return Infinity;
+  const parts = String(val).trim().split(":").map(Number);
+  if (parts.some((n) => Number.isNaN(n))) return Infinity;
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return Infinity;
+}
+
+function renderAthletePbCard(label, val, eliteSec, eliteBadge) {
+  const sec = parsePbSeconds(val);
+  const isElite = val && sec < eliteSec;
+  return `
+    <div class="ath-pb-card ${isElite ? "is-elite" : ""}">
+      <div class="ath-pb-label">${escapeHtml(label)}</div>
+      <div class="ath-pb-val ${val ? "" : "is-empty"}">${val ? escapeHtml(val) : "无记录"}</div>
+      ${isElite ? `<span class="ath-pb-tag">${escapeHtml(eliteBadge)}</span>` : ""}
+    </div>
+  `;
+}
+
+function monogramChar(ath) {
+  const s = String(ath.name || ath.jpName || "").trim();
+  if (!s) return "選";
+  // Prefer first Chinese/kanji character or first 2 latin/kana letters
+  if (/^[\u4e00-\u9fff々]/.test(s)) return s.slice(0, 1);
+  return s.slice(0, 2);
+}
+
+function openAthleteModal(teamId, name) {
+  const modal = $("athlete-modal");
+  const backdrop = $("athlete-modal-backdrop");
+  const body = $("athlete-modal-body");
+  if (!modal || !backdrop || !body) return;
+  const t = state.teamMap.get(teamId);
+  const list = state.athletes?.teams?.[teamId] || [];
+  const idx = list.findIndex((a) => a.name === name || a.jpName === name);
+  if (!t || idx === -1) return;
+  const ath = list[idx];
+  state.activeAthlete = { teamId, index: idx };
+
+  $("athlete-modal-ribbon").style.background = tasukiBg(t.tasuki);
+  const avatarBg = t.uniform?.tasukiBg || t.tasuki?.primary || "#334155";
+  const avatarText = t.tasuki?.textOnColor || "#FFFFFF";
+  const avatarHtml = ath.photo
+    ? `<img class="ath-avatar-img" src="${escapeHtml(ath.photo)}" alt="${escapeHtml(ath.name)} 官方证件照" loading="eager" />`
+    : `<div class="ath-monogram" style="background:${escapeHtml(avatarBg)};color:${escapeHtml(avatarText)}"><span class="ath-monogram-ch">${escapeHtml(monogramChar(ath))}</span><span class="ath-monogram-sub">${escapeHtml(t.shortName)}</span></div>`;
+
+  const roleBadge = ath.role === "starter"
+    ? `<span class="ath-badge ath-badge-role">正选 ${ath.leg}区</span>`
+    : `<span class="ath-badge ath-badge-reserve">候补替补</span>`;
+  const capBadge = ath.isCaptain ? `<span class="ath-badge ath-badge-cap">主将</span>` : "";
+  const chgBadge = ath.isChange ? `<span class="ath-badge ath-badge-chg">当日变更</span>` : "";
+  const gradeAge = [ath.grade, ath.age ? `${ath.age}岁` : ""].filter(Boolean).join(" · ");
+
+  const pbHtml = `
+    <div class="ath-pb-grid">
+      ${renderAthletePbCard("5000m PB", ath.pb5k, 14 * 60, "13分台")}
+      ${renderAthletePbCard("10000m PB", ath.pb10k, 28 * 60, "27分台")}
+      ${renderAthletePbCard("半马 PB", ath.pbHalf, 61 * 60, "60分台")}
+    </div>
+  `;
+
+  const bioHtml = ath.bio
+    ? `<div class="ath-note-box"><span class="ath-note-label">手册看点</span>${escapeHtml(ath.bio)}</div>`
+    : "";
+  const commentHtml = ath.officialComment
+    ? `<div class="ath-comment-box"><span class="ath-note-label">官网本人寄语（原文）</span>${escapeHtml(ath.officialComment)}</div>`
+    : "";
+
+  const metaItems = [];
+  if (ath.univName) metaItems.push({ k: "所属大学", v: ath.univName, full: true });
+  if (ath.highSchool) metaItems.push({ k: "出身高校", v: ath.highSchool });
+  if (ath.faculty) metaItems.push({ k: "学部・学科", v: ath.faculty });
+  if (ath.dob) metaItems.push({ k: "出生日期", v: ath.dob });
+  if (ath.assoc) metaItems.push({ k: "登录陆协", v: ath.assoc });
+  if (ath.nationality) metaItems.push({ k: "国籍", v: ath.nationality });
+  const metaHtml = metaItems.length
+    ? `<div class="ath-meta-grid">${metaItems.map((m) => `<div class="ath-meta-item ${m.full ? "full" : ""}"><div class="ath-meta-k">${escapeHtml(m.k)}</div><div class="ath-meta-v">${escapeHtml(m.v)}</div></div>`).join("")}</div>`
+    : "";
+
+  const hist = ath.hakoneHistory || [];
+  const histHtml = hist.length
+    ? `<h4 class="ath-section-title">箱根驿传过往战绩 <small>99–102回已核实</small></h4>
+       <table class="ath-hist-table">
+         <thead><tr><th>届数</th><th>区间</th><th>学年</th><th>区间名次</th><th>用时</th></tr></thead>
+         <tbody>
+           ${hist.map((h) => {
+             const isWin = Number(h.rank) === 1;
+             return `<tr>
+               <td class="tnum">${escapeHtml(h.edition)}回</td>
+               <td>${escapeHtml(h.leg)}区</td>
+               <td>${escapeHtml(h.grade)}年</td>
+               <td><span class="ath-hist-rank tnum ${isWin ? "is-winner" : ""}">第${escapeHtml(h.rank)}名</span>${h.note ? `<span class="ath-hist-note">${escapeHtml(h.note)}</span>` : ""}</td>
+               <td class="tnum">${escapeHtml(h.time)}</td>
+             </tr>`;
+           }).join("")}
+         </tbody>
+       </table>`
+    : "";
+
+  const prevIdx = (idx - 1 + list.length) % list.length;
+  const nextIdx = (idx + 1) % list.length;
+  const extLinks = [];
+  if (ath.officialUrl) extLinks.push(`<a class="ath-ext-link" href="${escapeHtml(ath.officialUrl)}" target="_blank" rel="noopener noreferrer">大学名鉴 ↗</a>`);
+  if (ath.yomiuriUrl && ath.yomiuriUrl !== ath.officialUrl) extLinks.push(`<a class="ath-ext-link" href="${escapeHtml(ath.yomiuriUrl)}" target="_blank" rel="noopener noreferrer">读卖档案 ↗</a>`);
+
+  body.innerHTML = `
+    <div class="ath-head">
+      <div class="ath-avatar-wrap">${avatarHtml}</div>
+      <div class="ath-identity">
+        <div class="ath-badges">
+          <span class="ath-badge ath-badge-team" style="background:${escapeHtml(avatarBg)};color:${escapeHtml(avatarText)}">${escapeHtml(t.shortName)}</span>
+          ${roleBadge}${capBadge}${chgBadge}
+        </div>
+        <h3 id="athlete-modal-name" class="ath-name">${escapeHtml(ath.name)}</h3>
+        <div class="ath-name-jp">${escapeHtml(ath.jpNameSpaced || ath.jpName)}${ath.kana ? ` · ${escapeHtml(ath.kana)}` : ""}${ath.enName ? ` · ${escapeHtml(ath.enName)}` : ""}</div>
+        <div class="ath-subline">${escapeHtml(gradeAge)}${ath.univName ? ` · ${escapeHtml(ath.univName)}` : ""}</div>
+      </div>
+    </div>
+    ${pbHtml}
+    ${bioHtml}
+    ${commentHtml}
+    ${metaHtml}
+    ${histHtml}
+    <div class="ath-footer">
+      <div class="ath-pager">
+        <button id="ath-prev-btn" class="ath-pager-btn" type="button" title="${escapeHtml(list[prevIdx].name)}">← 上一位</button>
+        <button id="ath-next-btn" class="ath-pager-btn" type="button" title="${escapeHtml(list[nextIdx].name)}">下一位 →</button>
+      </div>
+      <div class="ath-ext-links">${extLinks.join("")}</div>
+    </div>
+    <p class="ath-source-caption">客观数据取自第103回官方登记表（hakone-ekiden.jp）${ath.photo ? (String(ath.photoSource || "").includes("yomiuri") ? "，头像取自读卖新闻103回官方名鉴" : "，头像取自大学陆上竞技部官网") : "，暂用校色徽章"}；同校 ${idx + 1}/${list.length}。</p>
+  `;
+
+  $("ath-prev-btn").addEventListener("click", () => openAthleteModal(teamId, list[prevIdx].name));
+  $("ath-next-btn").addEventListener("click", () => openAthleteModal(teamId, list[nextIdx].name));
+
+  backdrop.hidden = false;
+  modal.hidden = false;
+  body.scrollTop = 0;
+}
+
+function closeAthleteModal() {
+  state.activeAthlete = null;
+  if ($("athlete-modal-backdrop")) $("athlete-modal-backdrop").hidden = true;
+  if ($("athlete-modal")) $("athlete-modal").hidden = true;
+}
 
 function wmoToCn(code) {
   const c = Number(code);
@@ -1040,11 +1256,14 @@ function bindEvents() {
   }));
   $("team-search").addEventListener("input", () => { state.searchQuery = $("team-search").value; renderTeams(); renderMatrix(); });
 
-  // 抽屉 & 日历 & 截图 & 添加到桌面
+  // 抽屉 & 选手弹窗 & 日历 & 截图 & 添加到桌面
   $("close-drawer-btn").addEventListener("click", closeTeamDrawer);
   $("team-drawer-backdrop").addEventListener("click", closeTeamDrawer);
+  $("athlete-modal-close")?.addEventListener("click", closeAthleteModal);
+  $("athlete-modal-backdrop")?.addEventListener("click", closeAthleteModal);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if ($("athlete-modal") && !$("athlete-modal").hidden) { closeAthleteModal(); return; }
       if (!$("team-drawer").hidden) closeTeamDrawer();
       if (!$("a2hs-modal").hidden) closeA2hsModal();
       if ($("group-qr-modal") && !$("group-qr-modal").hidden) closeGroupQrModal();
@@ -1172,13 +1391,14 @@ async function pollLive() {
 
 async function init() {
   try {
-    const [courseR, teamsR, liveR, rankR, entriesR, geoR] = await Promise.all([
+    const [courseR, teamsR, liveR, rankR, entriesR, geoR, athR] = await Promise.all([
       fetch("./data/course.json"),
       fetch("./data/teams.json"),
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json?v=20261230e"),
+      fetch("./data/route-geojson.json?v=20261230g"),
+      fetch("./data/athletes.json?v=20261230g"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();
@@ -1188,6 +1408,16 @@ async function init() {
     state.rankings = await rankR.json();
     state.entries = await entriesR.json();
     state.routeGeo = await geoR.json();
+    if (athR && athR.ok) {
+      state.athletes = await athR.json();
+      state.athleteIndex = new Map();
+      for (const [tid, list] of Object.entries(state.athletes.teams || {})) {
+        for (const a of list) {
+          state.athleteIndex.set(`${tid}::${a.name}`, a);
+          if (a.jpName) state.athleteIndex.set(`${tid}::${a.jpName}`, a);
+        }
+      }
+    }
 
     if (state.liveStatus.mode === "live" || state.liveStatus.mode === "finished") {
       state.viewMode = "live"; state.day = state.liveStatus.day || "outbound"; state.activeLegNum = state.liveStatus.leg || 1;

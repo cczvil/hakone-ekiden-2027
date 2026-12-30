@@ -56,7 +56,9 @@ body.poster-mode .only-poster { display: flex !important; }
 #a2hs-modal[hidden],
 #a2hs-modal-backdrop[hidden],
 #group-qr-modal[hidden],
-#group-qr-backdrop[hidden] { display: none !important; }
+#group-qr-backdrop[hidden],
+#athlete-modal[hidden],
+#athlete-modal-backdrop[hidden] { display: none !important; }
 
 /* ========== 官网风悬浮导航（复刻 hakone-ekiden.jp） ========== */
 .site-header {
@@ -1097,6 +1099,485 @@ body.poster-mode .only-poster { display: flex !important; }
 .drawer-entries-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .drawer-entry-cell { background: var(--surface); border-radius: 7px; padding: 6px 9px; font-size: 12px; }
 .drawer-entry-cell strong { color: var(--red); margin-right: 4px; }
+
+/* ========== 选手小入口与个人档案弹窗（零侵入清爽风格） ========== */
+.athlete-link {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: inline;
+  border-bottom: 1px dashed rgba(26, 29, 33, 0.24);
+  transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+.athlete-link:hover,
+.athlete-link:focus-visible {
+  color: var(--red);
+  border-bottom-color: var(--red);
+  outline: none;
+}
+.athlete-link-chip {
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+.athlete-link-chip:hover,
+.athlete-link-chip:focus-visible {
+  border-color: var(--red);
+  color: var(--red);
+  background: #FFF6F7;
+  transform: translateY(-1px);
+  outline: none;
+}
+.athlete-link-row {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.athlete-link-row:hover strong,
+.athlete-link-row:focus-visible strong {
+  color: var(--red);
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 3px;
+}
+.athlete-link-row:focus-visible { outline: none; }
+.athlete-link-caret {
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.athlete-link-row:hover .athlete-link-caret,
+.athlete-entry-btn:hover .athlete-link-caret {
+  color: var(--red);
+  transform: translateX(2px);
+}
+.athlete-entry-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  text-align: left;
+  cursor: pointer;
+}
+.athlete-entry-btn:hover .athlete-entry-name,
+.athlete-entry-btn:focus-visible .athlete-entry-name {
+  color: var(--red);
+}
+.athlete-entry-btn:focus-visible { outline: none; }
+.athlete-entry-left {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.drawer-entry-cell:hover {
+  background: #FFF6F7;
+}
+.drawer-entry-cell strong { color: var(--red); margin-right: 2px; flex-shrink: 0; }
+.matrix-athlete-btn {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 2px 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-bottom: 1px dashed rgba(26, 29, 33, 0.22);
+  transition: color 0.14s ease, border-color 0.14s ease;
+}
+.matrix-athlete-btn:hover,
+.matrix-athlete-btn:focus-visible {
+  color: var(--red);
+  border-bottom-color: var(--red);
+  outline: none;
+}
+
+.athlete-backdrop { z-index: 110; }
+.athlete-modal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 120;
+  width: min(472px, calc(100vw - 24px));
+  max-height: min(86vh, 760px);
+  background: var(--white);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.32);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: athleteModalIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes athleteModalIn {
+  from { opacity: 0; transform: translate(-50%, -47%) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.athlete-modal-ribbon {
+  height: 9px;
+  width: 100%;
+  flex-shrink: 0;
+}
+.athlete-modal-close {
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(4px);
+}
+.athlete-modal-body {
+  overflow-y: auto;
+  padding: 18px 22px 0;
+  -webkit-overflow-scrolling: touch;
+}
+.ath-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding-right: 36px;
+  margin-bottom: 13px;
+}
+.ath-avatar-wrap {
+  width: 84px;
+  height: 84px;
+  border-radius: 16px;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+  border: 2px solid #FFFFFF;
+  position: relative;
+  background: var(--surface);
+}
+.ath-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+}
+.ath-monogram {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-family: var(--font-serif);
+  font-weight: 800;
+  position: relative;
+  overflow: hidden;
+}
+.ath-monogram::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% 58%;
+  width: 24px;
+  transform: rotate(22deg);
+  background: rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+}
+.ath-monogram-ch {
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.ath-monogram-sub {
+  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+.ath-identity { min-width: 0; flex: 1; }
+.ath-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.ath-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  line-height: 1.4;
+}
+.ath-badge-team {
+  color: #FFFFFF;
+  border: 1px solid rgba(26, 29, 33, 0.14);
+}
+.ath-badge-role { background: var(--charcoal); color: #FFFFFF; }
+.ath-badge-reserve { background: #EEF2F6; color: var(--ink-muted); }
+.ath-badge-cap { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.ath-badge-chg { background: var(--red-soft); color: var(--red); }
+.ath-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 25px;
+  line-height: 1.18;
+  color: var(--ink);
+}
+.ath-name-jp {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  word-break: break-word;
+}
+.ath-subline {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.ath-pb-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 11px;
+}
+.ath-pb-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 8px 9px;
+  text-align: center;
+  position: relative;
+}
+.ath-pb-card.is-elite {
+  background: linear-gradient(180deg, #FFFDF5 0%, #FEF6DF 100%);
+  border-color: #E7CE8A;
+}
+.ath-pb-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+.ath-pb-val {
+  margin-top: 3px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.ath-pb-val.is-empty { color: var(--ink-soft); font-weight: 500; font-size: 13.5px; }
+.ath-pb-tag {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #B45309;
+  color: #FFFFFF;
+}
+
+.ath-note-box {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #FBF8F1;
+  border-left: 3px solid var(--gold);
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.ath-note-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #9A6F1C;
+  margin-bottom: 2px;
+  display: block;
+}
+.ath-comment-box {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+.ath-comment-box .ath-note-label { color: var(--ink-soft); }
+
+.ath-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 12px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 11px;
+}
+.ath-meta-item { min-width: 0; }
+.ath-meta-item.full { grid-column: 1 / -1; }
+.ath-meta-k { font-size: 10.5px; color: var(--ink-soft); font-weight: 600; }
+.ath-meta-v { font-size: 12.5px; color: var(--ink); font-weight: 600; word-break: break-word; }
+
+.ath-section-title {
+  margin: 14px 0 8px;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ath-section-title small {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.ath-hist-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}
+.ath-hist-table th,
+.ath-hist-table td {
+  padding: 6px 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.ath-hist-table th {
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.ath-hist-rank { font-weight: 800; }
+.ath-hist-rank.is-winner { color: var(--red); }
+.ath-hist-note {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.ath-footer {
+  position: sticky;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px -22px 0;
+  padding: 10px 22px 10px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.ath-source-caption {
+  margin: 0 -22px;
+  padding: 0 22px 12px;
+  background: #FFFFFF;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.ath-pager { display: flex; gap: 6px; }
+.ath-pager-btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+.ath-pager-btn:hover { border-color: var(--red); color: var(--red); background: #FFF8F9; }
+.ath-ext-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.ath-ext-link {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: none;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.ath-ext-link:hover { color: var(--red); border-color: #F1C4CA; background: #FFF8F9; }
+
+@media (max-width: 640px) {
+  .athlete-modal {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    transform: none;
+    width: 100vw;
+    max-height: 88vh;
+    border-radius: 20px 20px 0 0;
+    animation: athleteSheetIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes athleteSheetIn {
+    from { opacity: 0.4; transform: translateY(32px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .athlete-modal-body {
+    padding: 16px 16px 0;
+  }
+  .ath-footer {
+    margin: 10px -16px 0;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .ath-source-caption {
+    margin: 0 -16px;
+    padding: 0 16px 12px;
+  }
+  .ath-avatar-wrap { width: 76px; height: 76px; border-radius: 14px; }
+  .ath-name { font-size: 22px; }
+  .ath-pb-val { font-size: 14.5px; }
+}
 
 /* ========== 频道 5：观赛攻略 ========== */
 .guide-hero-banner { position: relative; border-radius: var(--radius-lg); overflow: hidden; height: 240px; }
