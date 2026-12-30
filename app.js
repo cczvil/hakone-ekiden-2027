@@ -1,6 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js";
-import { Hakone3DMap } from "./js/map3d.js";
-import { initNewYearTab } from "./js/newyear.js";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261230b";
+import { Hakone3DMap } from "./js/map3d.js?v=20261230b";
+import { initNewYearTab } from "./js/newyear.js?v=20261230b";
+import { setSplitFlap } from "./js/flipclock.js?v=20261230b";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MY_TEAM_KEY = "hakone2027_my_team";
@@ -127,7 +128,7 @@ function switchTab(tab, updateHash = true) {
   if (!["overview", "map", "rankings", "teams", "guide", "newyear"].includes(tab)) tab = "overview";
   state.activeTab = tab;
   document.querySelectorAll(".tab-panel").forEach((p) => { const a = p.id === `tab-${tab}`; p.hidden = !a; p.classList.toggle("active", a); });
-  document.querySelectorAll(".nav-tab, .mb-tab").forEach((b) => { const a = b.dataset.tab === tab; b.classList.toggle("active", a); b.setAttribute("aria-selected", String(a)); });
+  document.querySelectorAll(".nav-tab, .mb-tab, .ny-header-pill").forEach((b) => { const a = b.dataset.tab === tab; b.classList.toggle("active", a); b.setAttribute("aria-selected", String(a)); });
   if (updateHash) history.replaceState(null, "", `#${tab}`);
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (tab === "map") {
@@ -231,10 +232,10 @@ function updateCountdown() {
   const h = Math.floor((diff % 86400000) / 3600000);
   const m = Math.floor((diff % 3600000) / 60000);
   const s = Math.floor((diff % 60000) / 1000);
-  $("cd-days").textContent = String(d).padStart(2, "0");
-  $("cd-hours").textContent = String(h).padStart(2, "0");
-  $("cd-mins").textContent = String(m).padStart(2, "0");
-  $("cd-secs").textContent = String(s).padStart(2, "0");
+  setSplitFlap($("cd-days"), String(d).padStart(2, "0"));
+  setSplitFlap($("cd-hours"), String(h).padStart(2, "0"));
+  setSplitFlap($("cd-mins"), String(m).padStart(2, "0"));
+  setSplitFlap($("cd-secs"), String(s).padStart(2, "0"));
 }
 
 function renderNtvBand() {
@@ -1006,13 +1007,45 @@ function bindEvents() {
     if (e.key === "Escape") {
       if (!$("team-drawer").hidden) closeTeamDrawer();
       if (!$("a2hs-modal").hidden) closeA2hsModal();
+      if ($("group-qr-modal") && !$("group-qr-modal").hidden) closeGroupQrModal();
     }
   });
   $("download-ics-btn").addEventListener("click", downloadIcs);
   setupA2hs();
-  const togglePoster = (f) => { state.posterMode = typeof f === "boolean" ? f : !state.posterMode; document.body.classList.toggle("poster-mode", state.posterMode); $("toggle-poster-btn").setAttribute("aria-pressed", String(state.posterMode)); };
-  $("toggle-poster-btn").addEventListener("click", () => togglePoster());
-  $("exit-poster-btn").addEventListener("click", () => togglePoster(false));
+  setupGroupQrModal();
+  document.querySelectorAll("[data-copy-handle]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const handle = btn.dataset.copyHandle || "Zev带你看比赛";
+      const platform = btn.dataset.platform || "小红书 / 抖音";
+      const toast = $("creator-copy-toast");
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(handle);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+      if (toast) {
+        toast.textContent = copied
+          ? `已复制「${handle}」，打开${platform}搜索即可关注`
+          : `请打开${platform}搜索「${handle}」关注`;
+      }
+      if (btn.id === "qr-copy-handle-btn") {
+        const origLabel = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = origLabel;
+        btn.textContent = copied ? "已复制 ✓" : `请搜索：${handle}`;
+        btn.classList.toggle("is-copied", copied);
+        clearTimeout(btn._copyResetTimer);
+        btn._copyResetTimer = setTimeout(() => {
+          btn.textContent = origLabel;
+          btn.classList.remove("is-copied");
+        }, 1800);
+      }
+    });
+  });
+  const togglePoster = (f) => { state.posterMode = typeof f === "boolean" ? f : !state.posterMode; document.body.classList.toggle("poster-mode", state.posterMode); $("toggle-poster-btn")?.setAttribute("aria-pressed", String(state.posterMode)); };
+  $("toggle-poster-btn")?.addEventListener("click", () => togglePoster());
+  $("exit-poster-btn")?.addEventListener("click", () => togglePoster(false));
 
   // 站长校准（仅 ?admin=1 可见）
   $("close-admin-btn").addEventListener("click", () => { $("admin-panel").hidden = true; });
@@ -1023,6 +1056,22 @@ function bindEvents() {
   $("admin-form").addEventListener("submit", (e) => { e.preventDefault(); state.liveStatus = buildAdminPayload(); state.day = state.liveStatus.day; state.activeLegNum = state.liveStatus.leg; syncDayTabs(); switchTab("map"); setViewMode("live"); $("admin-feedback").textContent = "已预览！"; });
   $("copy-json-btn").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("admin-json-preview").textContent); $("admin-feedback").textContent = "已复制"; } catch { $("admin-feedback").textContent = "请手动复制"; } });
   $("download-json-btn").addEventListener("click", () => { const blob = new Blob([$("admin-json-preview").textContent + "\n"], { type: "application/json" }); const u = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = u; a.download = "live-status.json"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u); });
+}
+
+function openGroupQrModal() {
+  if (!$("group-qr-backdrop") || !$("group-qr-modal")) return;
+  $("group-qr-backdrop").hidden = false;
+  $("group-qr-modal").hidden = false;
+}
+function closeGroupQrModal() {
+  if (!$("group-qr-backdrop") || !$("group-qr-modal")) return;
+  $("group-qr-backdrop").hidden = true;
+  $("group-qr-modal").hidden = true;
+}
+function setupGroupQrModal() {
+  $("open-group-qr-btn")?.addEventListener("click", openGroupQrModal);
+  $("group-qr-close")?.addEventListener("click", closeGroupQrModal);
+  $("group-qr-backdrop")?.addEventListener("click", closeGroupQrModal);
 }
 
 function openA2hsModal() {
@@ -1126,7 +1175,7 @@ async function init() {
 
     const params = new URLSearchParams(window.location.search);
     if (params.get("admin") === "1") $("admin-panel").hidden = false;
-    if (params.get("poster") === "1") { state.posterMode = true; document.body.classList.add("poster-mode"); $("toggle-poster-btn").setAttribute("aria-pressed", "true"); }
+    if (params.get("poster") === "1") { state.posterMode = true; document.body.classList.add("poster-mode"); $("toggle-poster-btn")?.setAttribute("aria-pressed", "true"); }
     const h = window.location.hash.replace("#", "");
     if (["overview", "map", "rankings", "teams", "guide", "newyear"].includes(h)) switchTab(h, false);
 

@@ -4,6 +4,8 @@
  * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
  */
 
+import { setSplitFlap } from "./flipclock.js?v=20261230b";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "ny-styles";
 const POLL_INTERVAL_MS = 60_000;
@@ -199,7 +201,55 @@ function injectStyles() {
 .ny-hero-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(16, 20, 26, 0.42) 0%, rgba(16, 20, 26, 0.62) 55%, rgba(16, 20, 26, 0.84) 100%);
+  background: linear-gradient(180deg, rgba(16, 20, 26, 0.36) 0%, rgba(16, 20, 26, 0.56) 55%, rgba(16, 20, 26, 0.84) 100%);
+}
+.ny-festive-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ny-mote {
+  position: absolute;
+  bottom: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF7D6 0%, #FACC15 55%, rgba(245, 158, 11, 0) 100%);
+  opacity: 0;
+  animation: nyMoteFloat var(--ny-dur, 9s) linear var(--ny-delay, 0s) infinite;
+}
+@keyframes nyMoteFloat {
+  0% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0; }
+  18% { opacity: 0.72; }
+  75% { opacity: 0.48; }
+  100% { transform: translate3d(var(--ny-drift, 24px), -560px, 0) scale(1.2); opacity: 0; }
+}
+.ny-seal-badge {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #F0CC74;
+  background: linear-gradient(135deg, rgba(180, 0, 26, 0.88) 0%, rgba(128, 0, 18, 0.92) 100%);
+  color: #FFF4CC;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  margin: 0 auto 14px;
+  box-shadow: 0 4px 16px rgba(180, 0, 26, 0.38);
+}
+.ny-seal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FDE68A;
+  box-shadow: 0 0 8px rgba(253, 230, 138, 0.9);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-mote { animation: none !important; opacity: 0; }
 }
 .ny-hero-content {
   position: relative;
@@ -256,20 +306,7 @@ function injectStyles() {
   gap: 4px;
 }
 .ny-cd-num {
-  min-width: 66px;
-  height: 68px;
-  border-radius: 10px;
-  background: rgba(18, 22, 27, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  backdrop-filter: blur(8px);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-serif, Georgia, serif);
-  font-size: 34px;
-  font-weight: 800;
-  color: #FFFFFF;
-  font-variant-numeric: tabular-nums;
+  display: inline-block;
 }
 .ny-cd-unit {
   font-size: 13px;
@@ -1176,7 +1213,6 @@ function injectStyles() {
 @media (max-width: 680px) {
   .ny-hero-visual { min-height: 440px; }
   .ny-hero-content { padding: 72px 16px 46px; }
-  .ny-cd-num { min-width: 52px; height: 56px; font-size: 26px; }
   .ny-page-wrap { padding: 34px 14px 48px; gap: 44px; }
   .ny-band-inner { padding: 0 14px; }
   .ny-tasuki-col { flex: 0 0 80px; }
@@ -1559,7 +1595,18 @@ export async function initNewYearTab(containerEl) {
     <section class="ny-hero-visual">
       <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
       <div class="ny-hero-scrim" aria-hidden="true"></div>
+      <div class="ny-festive-layer" aria-hidden="true">
+        <span class="ny-mote" style="left:10%;width:8px;height:8px;--ny-dur:8.5s;--ny-delay:0s;--ny-drift:28px;"></span>
+        <span class="ny-mote" style="left:22%;width:6px;height:6px;--ny-dur:10.5s;--ny-delay:1.8s;--ny-drift:-20px;"></span>
+        <span class="ny-mote" style="left:36%;width:9px;height:9px;--ny-dur:9.2s;--ny-delay:3.2s;--ny-drift:18px;"></span>
+        <span class="ny-mote" style="left:51%;width:6px;height:6px;--ny-dur:11s;--ny-delay:0.9s;--ny-drift:-24px;"></span>
+        <span class="ny-mote" style="left:65%;width:8px;height:8px;--ny-dur:8.8s;--ny-delay:2.5s;--ny-drift:26px;"></span>
+        <span class="ny-mote" style="left:78%;width:7px;height:7px;--ny-dur:9.8s;--ny-delay:4.1s;--ny-drift:-16px;"></span>
+        <span class="ny-mote" style="left:89%;width:9px;height:9px;--ny-dur:10.2s;--ny-delay:1.2s;--ny-drift:-22px;"></span>
+        <span class="ny-mote" style="left:44%;width:5px;height:5px;--ny-dur:7.8s;--ny-delay:4.8s;--ny-drift:14px;"></span>
+      </div>
       <div class="ny-hero-content">
+        <div class="ny-seal-badge"><span class="ny-seal-dot" aria-hidden="true"></span><span>謹賀新年 · 2027 元旦特别篇</span></div>
         <div class="ny-hero-kicker">第 <strong>71</strong> 回 · 2027 年 1 月 1 日</div>
         <h1 class="ny-hero-title">全日本实业团对抗驿传（新年驿传）</h1>
         <div class="ny-cd-label" data-ny-cd-label>距 2027-01-01 鸣枪起跑还有</div>
@@ -2250,10 +2297,10 @@ export async function initNewYearTab(containerEl) {
     else if (lv.mode === "live") labelEl.textContent = "2027 新年驿传正在进行";
     else labelEl.textContent = "已过计划起跑时间 · 等待最新战况";
     const safe = Math.max(0, diff);
-    q("[data-ny-cd-d]").textContent = String(Math.floor(safe / 86400000)).padStart(2, "0");
-    q("[data-ny-cd-h]").textContent = String(Math.floor((safe % 86400000) / 3600000)).padStart(2, "0");
-    q("[data-ny-cd-m]").textContent = String(Math.floor((safe % 3600000) / 60000)).padStart(2, "0");
-    q("[data-ny-cd-s]").textContent = String(Math.floor((safe % 60000) / 1000)).padStart(2, "0");
+    setSplitFlap(q("[data-ny-cd-d]"), String(Math.floor(safe / 86400000)).padStart(2, "0"));
+    setSplitFlap(q("[data-ny-cd-h]"), String(Math.floor((safe % 86400000) / 3600000)).padStart(2, "0"));
+    setSplitFlap(q("[data-ny-cd-m]"), String(Math.floor((safe % 3600000) / 60000)).padStart(2, "0"));
+    setSplitFlap(q("[data-ny-cd-s]"), String(Math.floor((safe % 60000) / 1000)).padStart(2, "0"));
   }
 
   /* ========== 箱根毕业明星筛选画廊 ========== */

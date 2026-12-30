@@ -427,6 +427,31 @@ class TestSyncLive(unittest.TestCase):
                 self.assertTrue(photo_path.is_file(), f"头像文件不存在: {photo_path}")
                 self.assertGreater(photo_path.stat().st_size, 5000, f"头像文件异常过小: {photo_path}")
 
+    def test_flipclock_and_onsite_addendum(self) -> None:
+        flip_js = (sync_live.ROOT / "js" / "flipclock.js").read_text(encoding="utf-8")
+        self.assertIn("export function setSplitFlap(", flip_js)
+        self.assertIn("is-flipping", flip_js)
+        routes_text = json.dumps(self.course["watchGuide"].get("onsiteRoutes", []), ensure_ascii=False)
+        self.assertIn("19:52", routes_text)
+        self.assertIn("22:20", routes_text)
+        self.assertIn("Royal Host", routes_text)
+        self.assertIn("牛なべ右近", routes_text)
+
+    def test_header_newyear_pill_and_5tab_bottom_nav(self) -> None:
+        html = (sync_live.ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="newyear-header-btn"', html)
+        self.assertNotIn('id="toggle-poster-btn"', html)
+        nav_match = html.split('<nav class="mobile-bottom-nav', 1)[1].split("</nav>", 1)[0]
+        self.assertEqual(nav_match.count('class="mb-tab'), 5)
+        self.assertIn('class="creator-strip', html)
+        self.assertIn('data-copy-handle="Zev带你看比赛"', html)
+        self.assertIn('id="open-group-qr-btn"', html)
+        self.assertIn('id="group-qr-modal"', html)
+        self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
+        self.assertIn("styles.css?v=20261230b", html)
+        self.assertIn("app.js?v=20261230b", html)
+        self.assertIn("ny-sun-mark", html)
+
 
 if __name__ == "__main__":
     unittest.main()
