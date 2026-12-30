@@ -505,6 +505,50 @@ class TestSyncLive(unittest.TestCase):
         self.assertEqual(teams_by_id["sg_holdings"]["lineup"]["5"], "山口智规")
         self.assertEqual(teams_by_id["logisteed"]["lineup"]["2"], "平林清澄")
 
+    def test_jaic_auto_parser_and_halfwidth_matching(self) -> None:
+        course = sync_newyear.load_json(sync_newyear.COURSE_PATH)
+        prerace_kyougi = '<a href="rel001.html">オーダー・リスト</a><a href="rel00100.html">エントリー・リスト</a>'
+        self.assertEqual(sync_newyear.detect_jaic_latest_leg(prerace_kyougi), (0, False))
+
+        midrace_kyougi = '<a href="rel00101t.html">チーム順リスト</a><a href="rel00103t.html">チーム順リスト</a>'
+        self.assertEqual(sync_newyear.detect_jaic_latest_leg(midrace_kyougi), (3, False))
+
+        finished_kyougi = '<a href="rel001.html">総合成績</a><a href="rel00107t.html">チーム順リスト</a>'
+        self.assertEqual(sync_newyear.detect_jaic_latest_leg(finished_kyougi), (7, True))
+
+        sample_leg1_html = """
+        <table>
+          <tr><td>1</td><td>34:23</td><td>2</td><td>ロジスティード</td><td>東日本</td></tr>
+          <tr><td>2</td><td>34:24</td><td>19</td><td>中国電力</td><td>中 国</td></tr>
+          <tr><td>3</td><td>34:25</td><td>8</td><td>Ｈｏｎｄａ</td><td>東日本</td></tr>
+          <tr><td>4</td><td>34:28</td><td>1</td><td>GMOｲﾝﾀｰﾈｯﾄ</td><td>東日本</td></tr>
+        </table>
+        """
+        parsed = sync_newyear.parse_jaic_team_standings(sample_leg1_html, course, leg_num=1, is_finished=False)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["mode"], "live")
+        self.assertEqual(parsed["leg"], 1)
+        self.assertEqual(parsed["km"], 12.3)
+        self.assertEqual(parsed["timeCst"], "08:49")
+        self.assertEqual(parsed["source"], "jaic_official")
+        self.assertEqual([t["teamId"] for t in parsed["topTeams"]], ["logisteed", "team_19", "honda"])
+        self.assertEqual([t["name"] for t in parsed["topTeams"]], ["Logisteed", "中国电力", "Honda"])
+        self.assertEqual([t["gap"] for t in parsed["topTeams"]], ["领跑", "+0:01", "+0:02"])
+
+        sample_fin_html = """
+        <table>
+          <tr><td>1</td><td>4:44:00<br>NGR</td><td>1</td><td>GMOｲﾝﾀｰﾈｯﾄ</td><td>東日本</td></tr>
+          <tr><td>2</td><td>4:46:27</td><td>2</td><td>ロジスティード</td><td>東日本</td></tr>
+          <tr><td>3</td><td>4:47:12</td><td>3</td><td>トヨタ自動車</td><td>中 部</td></tr>
+        </table>
+        """
+        fin = sync_newyear.parse_jaic_team_standings(sample_fin_html, course, leg_num=7, is_finished=True)
+        self.assertEqual(fin["mode"], "finished")
+        self.assertEqual(fin["km"], 100.0)
+        self.assertEqual(fin["timeCst"], "12:59")
+        self.assertEqual([t["teamId"] for t in fin["topTeams"]], ["gmo", "logisteed", "toyota"])
+        self.assertEqual([t["gap"] for t in fin["topTeams"]], ["完赛夺冠", "+2:27", "+3:12"])
+
 
 if __name__ == "__main__":
     unittest.main()
