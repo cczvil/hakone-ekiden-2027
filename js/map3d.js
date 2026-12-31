@@ -519,7 +519,10 @@ export class Hakone3DMap {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "ml-landmark-pin";
-        btn.innerHTML = `<span class="pin-dot"></span><span class="pin-txt">${lm.name}</span>`;
+        const dotCls = lm.key === "peak"
+          ? "pin-dot is-peak"
+          : ((lm.key === "otemachi" || lm.key === "ashinoko") ? "pin-dot is-terminal" : "pin-dot");
+        btn.innerHTML = `<span class="${dotCls}"></span><span class="pin-txt">${lm.name}</span>`;
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           this.onSelectNode(lm.key);

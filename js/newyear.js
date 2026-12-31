@@ -4,14 +4,14 @@
  * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
  */
 
-import { setSplitFlap } from "./flipclock.js?v=20261231e";
+import { setSplitFlap } from "./flipclock.js?v=20270101a";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "ny-styles";
 const POLL_INTERVAL_MS = 60_000;
 const COURSE_URL = "./data/newyear-course.json";
 const LIVE_URL = "./data/newyear-live.json";
-const GEO_URL = "./data/newyear-route-geojson.json?v=20261231e";
+const GEO_URL = "./data/newyear-route-geojson.json?v=20270101a";
 
 const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
 const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
@@ -1147,6 +1147,38 @@ function injectStyles() {
 .ny-chip-btn.active { background: var(--charcoal, #1E2022); border-color: var(--charcoal, #1E2022); color: #FFFFFF; }
 .ny-chip-btn.is-red { background: var(--red, #D70016); border-color: var(--red, #D70016); color: #FFFFFF; }
 .ny-chip-btn.is-red:hover { background: var(--red-dark, #B00012); color: #FFFFFF; }
+.ny-chip-btn.is-live-primary {
+  display: inline-flex; align-items: center; gap: 6px;
+  border-color: rgba(215, 0, 22, 0.42); color: var(--red, #D70016); background: #FFFFFF; font-weight: 800;
+}
+.ny-chip-btn.is-live-primary .ny-live-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--red, #D70016); flex-shrink: 0;
+}
+.ny-chip-btn.is-live-primary.active {
+  background: var(--red, #D70016); border-color: var(--red, #D70016); color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(215, 0, 22, 0.24);
+}
+.ny-chip-btn.is-live-primary.active .ny-live-dot { background: #FFFFFF; animation: nyDotPulse 1.8s infinite; }
+.ny-chip-btn.is-quiet {
+  border-color: var(--border, #E5E7EB); background: #FFFFFF; color: var(--ink-muted, #525B66);
+  font-size: 11.5px; padding: 4px 10px; font-weight: 600;
+}
+.ny-chip-btn.is-quiet:hover, .ny-chip-btn.is-quiet[aria-expanded="true"] {
+  border-color: var(--border-strong, #CBD5E1); color: var(--ink, #1A1D21); background: #F1F5F9;
+}
+.ny-chip-btn.is-play {
+  border-color: var(--border-strong, #CBD5E1); background: #FFFFFF; color: var(--ink, #1A1D21); font-weight: 700;
+}
+.ny-chip-btn.is-play:hover { border-color: var(--charcoal, #1E2022); background: var(--charcoal, #1E2022); color: #FFFFFF; }
+.ny-sim-drawer {
+  padding: 10px 12px; border-radius: 10px;
+  background: #F8FAFC; border: 1px solid var(--border, #E5E7EB);
+  display: flex; flex-direction: column; gap: 9px;
+}
+.ny-sim-drawer[hidden] { display: none !important; }
+.ny-sim-drawer-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
 .ny-sim-clock {
   font-family: var(--font-serif, Georgia, serif);
   font-size: 19px;
@@ -1490,14 +1522,22 @@ function injectStyles() {
   gap: 2px;
 }
 .ny-ml-pin .dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--pine, #0F5C55);
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: #FFFFFF;
+  border: 2.5px solid var(--pine, #0F5C55);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.34);
+  margin-bottom: 2px;
 }
-.ny-ml-pin .dot.is-start { background: var(--red, #D70016); width: 13px; height: 13px; }
+.ny-ml-pin .dot.is-start {
+  width: 12px;
+  height: 12px;
+  background: #B91C1C;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.28), 0 2px 6px rgba(0, 0, 0, 0.36);
+}
 .ny-ml-pin .txt {
   background: rgba(255, 255, 255, 0.94);
   color: #1A1D21;
@@ -1799,7 +1839,7 @@ export async function initNewYearTab(containerEl) {
     live,
     previewLive: null,
     activeLeg: Number(live?.leg || legs[0]?.leg || 1),
-    viewMode: live?.mode && live.mode !== "pre_race" ? "live" : "sim",
+    viewMode: "live",
     userOverrodeMode: false,
     mapEngine: "3d", // "3d" | "svg"
     simMin: 0,
@@ -1947,7 +1987,7 @@ export async function initNewYearTab(containerEl) {
   root.innerHTML = `
     <!-- 1. 全幅群马日出 Hero -->
     <section class="ny-hero-visual">
-      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20261231e" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
+      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101a" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
       <div class="ny-hero-scrim" aria-hidden="true"></div>
       <div class="ny-festive-layer" aria-hidden="true">
         <span class="ny-mote" style="left:10%;width:8px;height:8px;--ny-dur:8.5s;--ny-delay:0s;--ny-drift:28px;"></span>
@@ -2115,20 +2155,25 @@ export async function initNewYearTab(containerEl) {
             <div class="ny-controls">
               <div class="ny-controls-top">
                 <div class="ny-btn-group">
-                  <button type="button" class="ny-chip-btn" data-ny-mode="live">实时赛况</button>
-                  <button type="button" class="ny-chip-btn" data-ny-mode="sim">演练模拟</button>
-                  <button type="button" class="ny-chip-btn is-red" data-ny-play>▶ 自动演练</button>
+                  <button type="button" class="ny-chip-btn is-live-primary active" data-ny-mode="live"><span class="ny-live-dot" aria-hidden="true"></span>实时赛况</button>
+                  <span class="ny-sim-clock" data-ny-clock>${escapeHtml(startTimeCst)}</span>
+                  <button type="button" class="ny-chip-btn is-xs" data-ny-live-refresh>↻ 刷新</button>
                 </div>
-                <span class="ny-sim-clock" data-ny-clock>${escapeHtml(startTimeCst)}</span>
+                <button type="button" class="ny-chip-btn is-quiet" data-ny-sim-toggle aria-expanded="false">模拟演练 ▾</button>
               </div>
-              <div class="ny-live-strip" data-ny-live-strip hidden>
-                <span data-ny-live-text>实时追踪中</span>
-                <button type="button" class="ny-chip-btn is-xs" data-ny-live-refresh>↻ 立即刷新</button>
+              <div class="ny-live-strip" data-ny-live-strip>
+                <span data-ny-live-text>赛前待机 · 2027-01-01 ${escapeHtml(startTimeCst)} CST 起跑后自动切换实时追踪</span>
               </div>
-              <div class="ny-slider-row" data-ny-slider-row>
-                <span class="ny-slider-bound">${escapeHtml(startTimeCst)} 起跑</span>
-                <input type="range" min="0" max="${totalEndMin}" step="1" value="0" aria-label="新年驿传演练时间进度" data-ny-slider>
-                <span class="ny-slider-bound">${escapeHtml(fmtCstFromStart(startTimeCst, totalEndMin))} 完赛</span>
+              <div class="ny-sim-drawer" data-ny-sim-drawer hidden>
+                <div class="ny-sim-drawer-bar">
+                  <button type="button" class="ny-chip-btn is-xs" data-ny-mode="sim">演练模式</button>
+                  <button type="button" class="ny-chip-btn is-xs is-play" data-ny-play>▶ 播放演练</button>
+                </div>
+                <div class="ny-slider-row" data-ny-slider-row>
+                  <span class="ny-slider-bound">${escapeHtml(startTimeCst)} 起跑</span>
+                  <input type="range" min="0" max="${totalEndMin}" step="1" value="0" aria-label="新年驿传演练时间进度" data-ny-slider>
+                  <span class="ny-slider-bound">${escapeHtml(fmtCstFromStart(startTimeCst, totalEndMin))} 完赛</span>
+                </div>
               </div>
               <p class="ny-map-footnote">路线基于群马县厅、高崎、伊势崎、三菱电机群马工厂（岩松町）、太田、桐生与新中继所やまひろ群马工厂（赤堀鹿岛町）真实 WGS-84 坐标绘制；如遇网络受限或无 WebGL，将自动切换至群马矢量路线图。</p>
             </div>
@@ -2190,7 +2235,7 @@ export async function initNewYearTab(containerEl) {
       <!-- D. 箱根毕业明星横幅 + 筛选画廊 -->
       <section id="ny-alumni-section">
         <div class="ny-alumni-banner">
-          <img src="./assets/ny-banner-alumni.jpg?v=20261231e" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
+          <img src="./assets/ny-banner-alumni.jpg?v=20270101a" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
           <div class="ny-alumni-scrim" aria-hidden="true"></div>
           <div class="ny-alumni-banner-copy">
             <span class="ny-dot-label light"><span class="dot"></span>Hakone → Corporate</span>
@@ -2792,12 +2837,25 @@ export async function initNewYearTab(containerEl) {
       for (let i = 0; i < 3; i++) {
         const markerEl = document.createElement("div");
         markerEl.className = i === 0 ? "ml-runner-lead" : "ml-runner-chase";
-        if (i === 0) markerEl.innerHTML = `<span class="ml-runner-label">领跑</span><span class="ml-runner-core"></span>`;
+        if (i === 0) {
+          markerEl.innerHTML = `<span class="ml-runner-tip"></span><span class="ml-runner-label">领跑</span><span class="ml-runner-core"></span>`;
+        } else {
+          markerEl.innerHTML = `<span class="ml-runner-tip"></span><span class="ml-runner-chase-dot"></span>`;
+        }
+        markerEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const wasOpen = markerEl.classList.contains("is-tip-open");
+          state.runnerMarkers.forEach((rm) => rm.el.classList.remove("is-tip-open"));
+          if (!wasOpen) markerEl.classList.add("is-tip-open");
+        });
         const marker = new ml.Marker({ element: markerEl, anchor: "center", opacityWhenCovered: "1" })
           .setLngLat(state.lastLeadLngLat)
           .addTo(map);
         state.runnerMarkers.push({ marker, el: markerEl });
       }
+      map.on("click", () => {
+        state.runnerMarkers.forEach((rm) => rm.el.classList.remove("is-tip-open"));
+      });
 
       state.map3d = map;
       state.map3dReady = true;
@@ -2911,10 +2969,21 @@ export async function initNewYearTab(containerEl) {
       const coreNode = state.runnerMarkers[0].el.querySelector(".ml-runner-core");
       if (labelNode) labelNode.textContent = txt;
       if (coreNode) coreNode.style.background = c1;
-      state.runnerMarkers[1].el.style.background = c2;
-      state.runnerMarkers[1].el.style.opacity = c2Info.show ? "0.95" : "0";
-      state.runnerMarkers[2].el.style.background = c3;
-      state.runnerMarkers[2].el.style.opacity = c3Info.show ? "0.9" : "0";
+      for (const idx of [0, 1, 2]) {
+        const tInfo = topTeams[idx];
+        const tObj = tInfo ? teamMap.get(tInfo.teamId) : null;
+        const rName = tObj?.lineup?.[String(curLegNum)] || "";
+        const tip = `第${idx + 1}名 · ${tObj?.shortName || tInfo?.name || "集团"}${rName ? ` · ${rName}` : ""}${tInfo?.gap ? ` · ${tInfo.gap}` : ""}`;
+        const tipNode = state.runnerMarkers[idx].el.querySelector(".ml-runner-tip");
+        if (tipNode) tipNode.textContent = tip;
+        state.runnerMarkers[idx].el.setAttribute("title", tip);
+      }
+      const c2Dot = state.runnerMarkers[1].el.querySelector(".ml-runner-chase-dot");
+      if (c2Dot) c2Dot.style.background = c2;
+      state.runnerMarkers[1].el.style.opacity = c2Info.show ? "0.96" : "0";
+      const c3Dot = state.runnerMarkers[2].el.querySelector(".ml-runner-chase-dot");
+      if (c3Dot) c3Dot.style.background = c3;
+      state.runnerMarkers[2].el.style.opacity = c3Info.show ? "0.94" : "0";
 
       const now = Date.now();
       if (state.autoFollow && now > state.followFlyingUntil && now - state.lastFollowUpdateMs >= 140) {
@@ -3000,17 +3069,19 @@ export async function initNewYearTab(containerEl) {
       return `<span class="ny-top3-chip"><span class="ny-top3-rank" style="background:${escapeHtml(team?.color || "#475569")}">${idx + 1}</span><span>${escapeHtml(label)}</span>${item.gap ? `<span class="ny-top3-gap">${escapeHtml(item.gap)}</span>` : ""}</span>`;
     }).join("");
 
-    const isLiveRacing = state.viewMode === "live" && cur.raceMode === "live" && !cur.isPreview;
-    const sliderRow = q("[data-ny-slider-row]");
-    const playBtn = q("[data-ny-play]");
+    const isLiveMode = state.viewMode === "live" && !cur.isPreview;
+    const simDrawer = q("[data-ny-sim-drawer]");
+    const simToggle = q("[data-ny-sim-toggle]");
     const liveStrip = q("[data-ny-live-strip]");
     const liveText = q("[data-ny-live-text]");
-    if (sliderRow) sliderRow.hidden = isLiveRacing;
-    if (playBtn) playBtn.hidden = isLiveRacing;
+    if (simDrawer && simToggle && !cur.isPreview) {
+      if (isLiveMode && state.simPlaying === false) {
+        // 仅在处于实时模式时收起抽屉
+      }
+    }
     if (liveStrip && liveText) {
-      const showStrip = state.viewMode === "live" && !cur.isPreview;
-      liveStrip.hidden = !showStrip;
-      if (showStrip) {
+      liveStrip.hidden = !isLiveMode;
+      if (isLiveMode) {
         if (cur.raceMode === "live") {
           const ago = cur.diffMin > 0 ? `（约 ${cur.diffMin} 分钟前校准）` : "（刚刚校准）";
           liveText.textContent = `实时追踪中 · 官方定点 ${cur.calibratedTimeCst} CST${ago} · 每 5 秒按配速平滑推进`;
@@ -3022,7 +3093,7 @@ export async function initNewYearTab(containerEl) {
       }
     }
 
-    if (isLiveRacing && leg && leg.leg !== state.activeLeg) {
+    if (state.viewMode === "live" && cur.raceMode === "live" && !cur.isPreview && leg && leg.leg !== state.activeLeg) {
       state.activeLeg = leg.leg;
       update3dActiveLeg();
       renderLegBadges();
@@ -3105,7 +3176,7 @@ export async function initNewYearTab(containerEl) {
   function stopSim() {
     state.simPlaying = false;
     if (state.simTimer) { clearInterval(state.simTimer); state.simTimer = null; }
-    q("[data-ny-play]").textContent = "▶ 自动演练";
+    q("[data-ny-play]").textContent = "▶ 播放演练";
   }
 
   function toggleSim() {
@@ -3343,12 +3414,30 @@ export async function initNewYearTab(containerEl) {
   root.querySelectorAll("[data-ny-leg]").forEach((p) => {
     p.addEventListener("click", () => selectLeg(Number(p.dataset.nyLeg)));
   });
+  q("[data-ny-sim-toggle]")?.addEventListener("click", () => {
+    const drawer = q("[data-ny-sim-drawer]");
+    const btn = q("[data-ny-sim-toggle]");
+    if (!drawer || !btn) return;
+    const willOpen = drawer.hidden;
+    drawer.hidden = !willOpen;
+    btn.setAttribute("aria-expanded", String(willOpen));
+    btn.textContent = willOpen ? "收起演练 ▴" : "模拟演练 ▾";
+  });
   root.querySelectorAll("[data-ny-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.previewLive = null;
       state.viewMode = btn.dataset.nyMode;
       state.userOverrodeMode = state.viewMode !== "live";
-      if (state.viewMode === "live") stopSim();
+      const drawer = q("[data-ny-sim-drawer]");
+      const toggleBtn = q("[data-ny-sim-toggle]");
+      if (state.viewMode === "live") {
+        stopSim();
+        if (drawer) drawer.hidden = true;
+        if (toggleBtn) { toggleBtn.setAttribute("aria-expanded", "false"); toggleBtn.textContent = "模拟演练 ▾"; }
+      } else {
+        if (drawer) drawer.hidden = false;
+        if (toggleBtn) { toggleBtn.setAttribute("aria-expanded", "true"); toggleBtn.textContent = "收起演练 ▴"; }
+      }
       renderTickerAndMap();
     });
   });

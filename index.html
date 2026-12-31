@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="箱根驿传" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png" />
-  <link rel="stylesheet" href="./styles.css?v=20261231e" />
+  <link rel="stylesheet" href="./styles.css?v=20270101a" />
 </head>
 <body>
   <!-- ========== 官网风悬浮顶栏：左红白方印 + 居中白底胶囊导航 + 右鲜红攻略块 ========== -->
@@ -100,7 +100,7 @@
     <section id="tab-overview" class="tab-panel active" role="tabpanel" aria-label="总览与入坑">
       <!-- 全屏大手町起跑主视觉 Hero（对标 hakone-ekiden.jp 官网） -->
       <div class="hero-visual">
-        <img class="hero-bg-img" src="./assets/hero-start.jpg?v=20261231e" fetchpriority="high" decoding="async" alt="东京大手町箱根驿传冬日清晨起跑氛围画面" />
+        <img class="hero-bg-img" src="./assets/hero-start.jpg?v=20270101a" fetchpriority="high" decoding="async" alt="东京大手町箱根驿传冬日清晨起跑氛围画面" />
         <div class="hero-scrim" aria-hidden="true"></div>
         <div class="hero-overlay-content">
           <div class="hero-kicker">第 <span class="hero-num">103</span> 回</div>
@@ -188,7 +188,7 @@
         <!-- 《强风吹拂》现实对照（配箱根芦之湖冬季摄影大片） -->
         <div class="section-spacer">
           <div class="kaze-feature-banner">
-            <img src="./assets/scene-hakone.jpg?v=20261231e" loading="lazy" decoding="async" alt="冬日清晨箱根芦之湖红鸟居与富士山" />
+            <img src="./assets/scene-hakone.jpg?v=20270101a" loading="lazy" decoding="async" alt="冬日清晨箱根芦之湖红鸟居与富士山" />
             <div class="kaze-banner-scrim"></div>
             <div class="kaze-banner-copy">
               <span class="red-dot-label light"><span class="dot"></span>Anime → Reality</span>
@@ -439,35 +439,42 @@
             <div class="sim-controls no-poster">
               <div class="sim-header">
                 <div class="sim-mode-group">
-                  <button id="mode-live-btn" class="chip-btn" type="button">实时赛况模式</button>
-                  <button id="mode-sim-btn" class="chip-btn active" type="button">演练模拟滑块</button>
-                  <button id="mode-replay-btn" class="chip-btn" type="button">2026 前十回放</button>
-                </div>
-                <div class="sim-play-group">
-                  <div id="replay-speed-group" class="replay-speed-group" hidden aria-label="回放倍速">
-                    <button class="speed-btn active" data-speed="1" type="button">1×</button>
-                    <button class="speed-btn" data-speed="2" type="button">2×</button>
-                    <button class="speed-btn" data-speed="4" type="button">4×</button>
-                  </div>
-                  <button id="play-sim-btn" class="btn btn-red btn-sm" type="button">▶ 自动演练</button>
+                  <button id="mode-live-btn" class="chip-btn chip-btn-live active" type="button"><span class="live-btn-dot" aria-hidden="true"></span>实时赛况</button>
                   <span id="sim-clock-readout" class="sim-clock tnum">07:00</span>
+                  <button id="live-refresh-btn" class="chip-btn chip-btn-xs" type="button">↻ 刷新</button>
                 </div>
+                <button id="sim-tools-toggle" class="chip-btn chip-btn-quiet" type="button" aria-expanded="false" aria-controls="sim-tools-drawer">演练 / 回放 ▾</button>
               </div>
-              <div id="live-sync-strip" class="live-sync-strip" hidden>
-                <span id="live-sync-text">实时追踪中 · 官方定点校准</span>
-                <button id="live-refresh-btn" class="chip-btn chip-btn-xs" type="button">↻ 立即刷新</button>
+              <div id="live-sync-strip" class="live-sync-strip">
+                <span id="live-sync-text">赛前待机 · 2027-01-02 07:00 CST 起跑后自动切换实时追踪</span>
               </div>
-              <div id="sim-slider-wrap" class="slider-row">
-                <span id="sim-start-bound" class="slider-bound tnum">07:00 起跑</span>
-                <input id="sim-slider" type="range" min="0" max="320" step="0.1" value="0" aria-label="模拟比赛时间（北京时间07:00起经过分钟数）" />
-                <span id="sim-end-bound" class="slider-bound tnum">12:20 预计完赛</span>
-              </div>
-              <div id="replay-leaderboard" class="replay-leaderboard" hidden aria-label="2026前十队实时排名">
-                <div class="replay-lb-head">
-                  <strong>第102回（2026）前十队实时位置</strong>
-                  <span id="replay-lb-sub">点击或悬停地图圆点查看选手 · 切换「往路/复路」看全程</span>
+              <div id="sim-tools-drawer" class="sim-tools-drawer" hidden>
+                <div class="sim-drawer-bar">
+                  <div class="sim-drawer-modes">
+                    <button id="mode-sim-btn" class="chip-btn chip-btn-xs" type="button">模拟演练</button>
+                    <button id="mode-replay-btn" class="chip-btn chip-btn-xs" type="button">2026 前十回放</button>
+                  </div>
+                  <div class="sim-play-group">
+                    <div id="replay-speed-group" class="replay-speed-group" hidden aria-label="回放倍速">
+                      <button class="speed-btn active" data-speed="1" type="button">1×</button>
+                      <button class="speed-btn" data-speed="2" type="button">2×</button>
+                      <button class="speed-btn" data-speed="4" type="button">4×</button>
+                    </div>
+                    <button id="play-sim-btn" class="chip-btn chip-btn-xs chip-btn-play" type="button">▶ 播放演练</button>
+                  </div>
                 </div>
-                <div id="replay-lb-grid" class="replay-lb-grid"></div>
+                <div id="sim-slider-wrap" class="slider-row">
+                  <span id="sim-start-bound" class="slider-bound tnum">07:00 起跑</span>
+                  <input id="sim-slider" type="range" min="0" max="320" step="0.1" value="0" aria-label="模拟比赛时间（北京时间07:00起经过分钟数）" />
+                  <span id="sim-end-bound" class="slider-bound tnum">12:20 预计完赛</span>
+                </div>
+                <div id="replay-leaderboard" class="replay-leaderboard" hidden aria-label="2026前十队实时排名">
+                  <div class="replay-lb-head">
+                    <strong>第102回（2026）前十队实时位置</strong>
+                    <span id="replay-lb-sub">点击或悬停地图圆点查看选手 · 切换「往路/复路」看全程</span>
+                  </div>
+                  <div id="replay-lb-grid" class="replay-lb-grid"></div>
+                </div>
               </div>
               <p class="sim-footnote">
                 <strong>开源致敬 &amp; 定位说明：</strong>3D 地形交互思路参考开源项目 <code>nagix/hakone-ekiden</code>，采用免 Key 的 MapLibre GL JS + OpenFreeMap + Terrarium DEM。直播当天以「日本速报定点通过时间校准 + 配速平滑插值」推进领跑标记。
@@ -489,7 +496,7 @@
     <section id="tab-rankings" class="tab-panel" role="tabpanel" aria-label="动态排名走势与历代冠军" hidden>
       <!-- Sportsnavi 风金色富士山奔跑横幅 -->
       <div class="gold-fuji-banner">
-        <img src="./assets/banner-fuji.jpg?v=20261231e" loading="lazy" decoding="async" alt="浮世绘风格金底富士山与箱根驿传跑者" />
+        <img src="./assets/banner-fuji.jpg?v=20270101a" loading="lazy" decoding="async" alt="浮世绘风格金底富士山与箱根驿传跑者" />
         <div class="gold-banner-text">
           <span class="gold-ed-badge">第 103 回</span>
           <h2>箱根驿传 · 走势与荣耀</h2>
@@ -639,7 +646,7 @@
     <section id="tab-guide" class="tab-panel" role="tabpanel" aria-label="中国观众实战攻略" hidden>
       <div class="page-wrap">
         <div class="guide-hero-banner">
-          <img src="./assets/scene-hakone.jpg?v=20261231e" loading="lazy" decoding="async" alt="冬日箱根芦之湖与富士山" />
+          <img src="./assets/scene-hakone.jpg?v=20270101a" loading="lazy" decoding="async" alt="冬日箱根芦之湖与富士山" />
           <div class="guide-hero-scrim"></div>
           <div class="guide-hero-inner">
             <span class="red-dot-label light"><span class="dot"></span>Spectator Guide</span>
@@ -899,6 +906,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=20261231e"></script>
+  <script type="module" src="./app.js?v=20270101a"></script>
 </body>
 </html>

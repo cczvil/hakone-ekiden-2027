@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261231e";
-import { Hakone3DMap } from "./js/map3d.js?v=20261231e";
-import { initNewYearTab } from "./js/newyear.js?v=20261231e";
-import { setSplitFlap } from "./js/flipclock.js?v=20261231e";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101a";
+import { Hakone3DMap } from "./js/map3d.js?v=20270101a";
+import { initNewYearTab } from "./js/newyear.js?v=20270101a";
+import { setSplitFlap } from "./js/flipclock.js?v=20270101a";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MY_TEAM_KEY = "hakone2027_my_team";
@@ -52,7 +52,7 @@ const state = {
   myTeamId: localStorage.getItem(MY_TEAM_KEY) || "",
   quizAnswers: { vibe: "triple", moment: "mountain", color: "red" },
   day: "outbound", activeLegNum: 1, focusedNodeKey: null,
-  viewMode: "sim", simMinutes: 0, simPlaying: false, simTimer: null,
+  viewMode: "live", simMinutes: 0, simPlaying: false, simTimer: null,
   pollTimer: null, liveTickTimer: null, countdownTimer: null, userOverrodeMode: false,
   rankEdition: "102", rankFocusTeamId: null, rankRevealCount: 5, rankReplayTimer: null,
   teamsView: "wall", matrixDay: "outbound", filterGroup: "all", searchQuery: "",
@@ -866,7 +866,7 @@ function syncDayTabs() {
 function ensureAthletesLoaded() {
   if (state.athletes) return Promise.resolve(state.athletes);
   if (state.athletesPromise) return state.athletesPromise;
-  state.athletesPromise = fetch("./data/athletes.json?v=20261231e")
+  state.athletesPromise = fetch("./data/athletes.json?v=20270101a")
     .then((r) => {
       if (!r.ok) throw new Error("选手档案加载失败");
       return r.json();
@@ -892,7 +892,7 @@ function ensureAthletesLoaded() {
 function ensureReplayLoaded() {
   if (state.replay2026) return Promise.resolve(state.replay2026);
   if (state.replayPromise) return state.replayPromise;
-  state.replayPromise = fetch("./data/replay-2026.json?v=20261231e")
+  state.replayPromise = fetch("./data/replay-2026.json?v=20270101a")
     .then((r) => {
       if (!r.ok) throw new Error("回放数据加载失败");
       return r.json();
@@ -915,12 +915,21 @@ function setViewMode(m, fromUser = false) {
   $("mode-sim-btn").classList.toggle("active", m === "sim");
   $("mode-replay-btn")?.classList.toggle("active", m === "replay");
   const isReplay = m === "replay";
-  const isLiveRacing = m === "live" && state.liveStatus?.mode === "live";
+  const drawer = $("sim-tools-drawer");
+  const toggleBtn = $("sim-tools-toggle");
+  const liveStrip = $("live-sync-strip");
   if ($("replay-speed-group")) $("replay-speed-group").hidden = !isReplay;
   if ($("replay-leaderboard")) $("replay-leaderboard").hidden = !isReplay;
-  if ($("sim-slider-wrap")) $("sim-slider-wrap").hidden = isLiveRacing;
-  if ($("play-sim-btn")) $("play-sim-btn").hidden = isLiveRacing;
-  if (m === "live") { stopSim(); }
+  if (m === "live") {
+    stopSim();
+    if (drawer) drawer.hidden = true;
+    if (toggleBtn) { toggleBtn.setAttribute("aria-expanded", "false"); toggleBtn.textContent = "演练 / 回放 ▾"; }
+    if (liveStrip) liveStrip.hidden = false;
+  } else {
+    if (drawer) drawer.hidden = false;
+    if (toggleBtn) { toggleBtn.setAttribute("aria-expanded", "true"); toggleBtn.textContent = "收起演练 ▴"; }
+    if (liveStrip) liveStrip.hidden = true;
+  }
   if (isReplay) {
     if (!state.replay2026) {
       $("play-sim-btn").textContent = "加载中…";
@@ -942,7 +951,7 @@ function setViewMode(m, fromUser = false) {
   } else {
     syncReplayBounds();
     $("sim-slider").value = state.simMinutes.toFixed(2);
-    $("play-sim-btn").textContent = state.simPlaying ? "⏸ 暂停演练" : "▶ 自动演练";
+    $("play-sim-btn").textContent = state.simPlaying ? "⏸ 暂停演练" : "▶ 播放演练";
   }
   state._lastTickerDomMs = 0;
   updateRunnersAndTicker({ fast: false });
@@ -954,7 +963,7 @@ function stopSim() {
     state.simTimer = null;
   }
   state._simLastTs = 0;
-  $("play-sim-btn").textContent = state.viewMode === "replay" ? "▶ 播放回放" : "▶ 自动演练";
+  $("play-sim-btn").textContent = state.viewMode === "replay" ? "▶ 播放回放" : "▶ 播放演练";
 }
 function toggleSim() {
   if (state.simPlaying) return stopSim();
@@ -1668,6 +1677,15 @@ function bindEvents() {
   $("mode-live-btn").addEventListener("click", () => setViewMode("live", true));
   $("mode-sim-btn").addEventListener("click", () => setViewMode("sim", true));
   $("mode-replay-btn")?.addEventListener("click", () => setViewMode("replay", true));
+  $("sim-tools-toggle")?.addEventListener("click", () => {
+    const drawer = $("sim-tools-drawer");
+    const btn = $("sim-tools-toggle");
+    if (!drawer || !btn) return;
+    const willOpen = drawer.hidden;
+    drawer.hidden = !willOpen;
+    btn.setAttribute("aria-expanded", String(willOpen));
+    btn.textContent = willOpen ? "收起演练 ▴" : "演练 / 回放 ▾";
+  });
   document.querySelectorAll(".speed-btn").forEach((b) => b.addEventListener("click", () => {
     state.replaySpeed = Number(b.dataset.speed) || 1;
     document.querySelectorAll(".speed-btn").forEach((x) => x.classList.toggle("active", x === b));
@@ -1983,7 +2001,7 @@ async function init() {
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json?v=20261231e"),
+      fetch("./data/route-geojson.json?v=20270101a"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();
@@ -2017,6 +2035,7 @@ async function init() {
     renderGuide();
     populateAdmin();
     bindEvents();
+    setViewMode(state.viewMode, false);
 
     const params = new URLSearchParams(window.location.search);
     if (params.get("admin") === "1") $("admin-panel").hidden = false;

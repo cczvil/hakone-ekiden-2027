@@ -448,16 +448,16 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20261231e", html)
-        self.assertIn("app.js?v=20261231e", html)
+        self.assertIn("styles.css?v=20270101a", html)
+        self.assertIn("app.js?v=20270101a", html)
         self.assertIn('id="athlete-modal"', html)
         self.assertIn('id="athlete-modal-backdrop"', html)
         app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./data/athletes.json?v=20261231e", app_js)
-        self.assertIn("./data/route-geojson.json?v=20261231e", app_js)
-        self.assertIn("./data/replay-2026.json?v=20261231e", app_js)
+        self.assertIn("./data/athletes.json?v=20270101a", app_js)
+        self.assertIn("./data/route-geojson.json?v=20270101a", app_js)
+        self.assertIn("./data/replay-2026.json?v=20270101a", app_js)
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
-        self.assertIn("newyear-route-geojson.json?v=20261231e", ny_js)
+        self.assertIn("newyear-route-geojson.json?v=20270101a", ny_js)
         self.assertIn("ny-sun-mark", html)
 
     def test_3d_terrain_suite_integrity(self) -> None:
@@ -668,6 +668,25 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn("*/5 0-5 1 1 *", wf)
         self.assertIn("--auto-jaic", wf)
         self.assertNotIn("预演", wf)
+
+    def test_live_first_controls_and_diamond_relay_pins(self) -> None:
+        html = (sync_live.ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="sim-tools-drawer"', html)
+        self.assertIn('id="sim-tools-toggle"', html)
+        self.assertNotIn('id="play-sim-btn" class="btn btn-red', html)
+
+        app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('viewMode: "live"', app_js)
+
+        css = (sync_live.ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertIn("rotate(45deg)", css)
+        self.assertIn("is-zoom-hidden { display: none !important; }", css)
+
+        ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
+        self.assertIn('viewMode: "live"', ny_js)
+        self.assertIn("rotate(45deg)", ny_js)
+        self.assertIn("ml-runner-chase-dot", ny_js)
+        self.assertIn("data-ny-sim-drawer", ny_js)
 
 
 if __name__ == "__main__":
