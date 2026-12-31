@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="箱根驿传" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png" />
-  <link rel="stylesheet" href="./styles.css?v=20270101a" />
+  <link rel="stylesheet" href="./styles.css?v=20270101b" />
 </head>
 <body>
   <!-- ========== 官网风悬浮顶栏：左红白方印 + 居中白底胶囊导航 + 右鲜红攻略块 ========== -->
@@ -100,7 +100,7 @@
     <section id="tab-overview" class="tab-panel active" role="tabpanel" aria-label="总览与入坑">
       <!-- 全屏大手町起跑主视觉 Hero（对标 hakone-ekiden.jp 官网） -->
       <div class="hero-visual">
-        <img class="hero-bg-img" src="./assets/hero-start.jpg?v=20270101a" fetchpriority="high" decoding="async" alt="东京大手町箱根驿传冬日清晨起跑氛围画面" />
+        <img class="hero-bg-img" src="./assets/hero-start.jpg?v=20270101b" fetchpriority="high" decoding="async" alt="东京大手町箱根驿传冬日清晨起跑氛围画面" />
         <div class="hero-scrim" aria-hidden="true"></div>
         <div class="hero-overlay-content">
           <div class="hero-kicker">第 <span class="hero-num">103</span> 回</div>
@@ -188,7 +188,7 @@
         <!-- 《强风吹拂》现实对照（配箱根芦之湖冬季摄影大片） -->
         <div class="section-spacer">
           <div class="kaze-feature-banner">
-            <img src="./assets/scene-hakone.jpg?v=20270101a" loading="lazy" decoding="async" alt="冬日清晨箱根芦之湖红鸟居与富士山" />
+            <img src="./assets/scene-hakone.jpg?v=20270101b" loading="lazy" decoding="async" alt="冬日清晨箱根芦之湖红鸟居与富士山" />
             <div class="kaze-banner-scrim"></div>
             <div class="kaze-banner-copy">
               <span class="red-dot-label light"><span class="dot"></span>Anime → Reality</span>
@@ -448,6 +448,18 @@
               <div id="live-sync-strip" class="live-sync-strip">
                 <span id="live-sync-text">赛前待机 · 2027-01-02 07:00 CST 起跑后自动切换实时追踪</span>
               </div>
+              <div id="live-leaderboard" class="live-leaderboard" aria-label="箱根驿传实时排名">
+                <div class="live-lb-head">
+                  <div class="live-lb-title-group">
+                    <strong>实时排名</strong>
+                    <span id="live-lb-meta" class="live-lb-meta">赛前待机</span>
+                  </div>
+                  <button id="live-lb-expand-btn" class="chip-btn chip-btn-xs chip-btn-quiet" type="button" hidden aria-expanded="false">展开全部 ▾</button>
+                </div>
+                <div id="live-lb-body" class="live-lb-body"></div>
+                <div id="live-lb-pinned" class="live-lb-pinned" hidden></div>
+                <div id="live-lb-legend" class="live-lb-legend" hidden></div>
+              </div>
               <div id="sim-tools-drawer" class="sim-tools-drawer" hidden>
                 <div class="sim-drawer-bar">
                   <div class="sim-drawer-modes">
@@ -476,9 +488,6 @@
                   <div id="replay-lb-grid" class="replay-lb-grid"></div>
                 </div>
               </div>
-              <p class="sim-footnote">
-                <strong>开源致敬 &amp; 定位说明：</strong>3D 地形交互思路参考开源项目 <code>nagix/hakone-ekiden</code>，采用免 Key 的 MapLibre GL JS + OpenFreeMap + Terrarium DEM。直播当天以「日本速报定点通过时间校准 + 配速平滑插值」推进领跑标记。
-              </p>
             </div>
           </div>
 
@@ -496,7 +505,7 @@
     <section id="tab-rankings" class="tab-panel" role="tabpanel" aria-label="动态排名走势与历代冠军" hidden>
       <!-- Sportsnavi 风金色富士山奔跑横幅 -->
       <div class="gold-fuji-banner">
-        <img src="./assets/banner-fuji.jpg?v=20270101a" loading="lazy" decoding="async" alt="浮世绘风格金底富士山与箱根驿传跑者" />
+        <img src="./assets/banner-fuji.jpg?v=20270101b" loading="lazy" decoding="async" alt="浮世绘风格金底富士山与箱根驿传跑者" />
         <div class="gold-banner-text">
           <span class="gold-ed-badge">第 103 回</span>
           <h2>箱根驿传 · 走势与荣耀</h2>
@@ -511,16 +520,16 @@
             <h2 class="official-h2">各中继所动态排名推移图</h2>
           </div>
           <div class="segmented-control">
-            <button class="rank-ed-tab active" data-edition="102" type="button">第102回复盘</button>
-            <button class="rank-ed-tab" data-edition="103" type="button">第103回实时</button>
+            <button class="rank-ed-tab active" data-edition="103" type="button">第103回实时</button>
+            <button class="rank-ed-tab" data-edition="102" type="button">第102回复盘</button>
           </div>
         </div>
 
         <div class="official-panel">
           <div class="panel-head-dark">
             <div>
-              <h3 id="rankings-title">第102回（2026）往路真实排名推移</h3>
-              <p id="rankings-subtitle">经典复盘示范 · 数据源自日本公开官方通过记录</p>
+              <h3 id="rankings-title">第103回（2027）往路实时排名推移</h3>
+              <p id="rankings-subtitle">将于 2027 年 1 月 2 日北京时间 07:00 开赛后随各中继所速报点亮。</p>
             </div>
             <div class="rankings-actions">
               <button id="replay-rankings-btn" class="btn btn-red btn-sm" type="button">▶ 逐区回放大逆转</button>
@@ -563,28 +572,25 @@
           </div>
         </div>
 
-        <!-- 第102回前10名 -->
+        <!-- 第102回前10名（默认折叠收起，优先聚焦本届实时排名） -->
         <div class="section-spacer">
-          <div class="official-sec-head">
-            <div>
-              <span class="red-dot-label"><span class="dot"></span>Top 10 Split</span>
-              <h2 class="official-h2">第 102 回（2026）前 10 名往复路对比</h2>
+          <details class="onsite-routes-details">
+            <summary>查看去年（第 102 回）前 10 名往复路对比</summary>
+            <div class="table-wrap champ-table-wrap">
+              <table class="pro-table">
+                <thead>
+                  <tr>
+                    <th>综合排名</th>
+                    <th>大学</th>
+                    <th class="num">往路名次</th>
+                    <th class="num">复路名次</th>
+                    <th>关键评价</th>
+                  </tr>
+                </thead>
+                <tbody id="top10-table-body"></tbody>
+              </table>
             </div>
-          </div>
-          <div class="table-wrap champ-table-wrap">
-            <table class="pro-table">
-              <thead>
-                <tr>
-                  <th>综合排名</th>
-                  <th>大学</th>
-                  <th class="num">往路名次</th>
-                  <th class="num">复路名次</th>
-                  <th>关键评价</th>
-                </tr>
-              </thead>
-              <tbody id="top10-table-body"></tbody>
-            </table>
-          </div>
+          </details>
         </div>
       </div>
     </section>
@@ -646,7 +652,7 @@
     <section id="tab-guide" class="tab-panel" role="tabpanel" aria-label="中国观众实战攻略" hidden>
       <div class="page-wrap">
         <div class="guide-hero-banner">
-          <img src="./assets/scene-hakone.jpg?v=20270101a" loading="lazy" decoding="async" alt="冬日箱根芦之湖与富士山" />
+          <img src="./assets/scene-hakone.jpg?v=20270101b" loading="lazy" decoding="async" alt="冬日箱根芦之湖与富士山" />
           <div class="guide-hero-scrim"></div>
           <div class="guide-hero-inner">
             <span class="red-dot-label light"><span class="dot"></span>Spectator Guide</span>
@@ -853,6 +859,26 @@
     </div>
   </div>
 
+  <!-- 自愿打赏「请喝热咖啡」双码弹窗（已裁除二维码图片中的姓名） -->
+  <div id="tip-modal-backdrop" class="drawer-backdrop" hidden></div>
+  <div id="tip-modal" class="qr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="tip-modal-title">
+    <div class="qr-modal-accent" aria-hidden="true"></div>
+    <button id="tip-modal-close" class="drawer-close qr-modal-close" type="button" aria-label="关闭赞赏弹窗">✕</button>
+    <div class="qr-modal-body">
+      <div class="qr-modal-kicker">自愿支持 · 感谢陪伴</div>
+      <h3 id="tip-modal-title">请站长喝杯热咖啡 ☕</h3>
+      <p class="qr-modal-sub">整理不易，觉得有用可以自愿请喝个热咖啡</p>
+      <div class="tip-tabs" role="tablist" aria-label="选择支持方式">
+        <button class="tip-tab active is-wechat" type="button" role="tab" aria-selected="true" data-tip-channel="wechat">微信支付</button>
+        <button class="tip-tab" type="button" role="tab" aria-selected="false" data-tip-channel="alipay">支付宝</button>
+      </div>
+      <div class="qr-frame tip-qr-frame">
+        <img id="tip-qr-img" src="./assets/tip-wechat.jpg?v=20270101b" loading="lazy" decoding="async" alt="微信收款码" width="420" height="420" />
+      </div>
+      <p id="tip-qr-hint" class="qr-modal-fallback">微信内长按识别或扫一扫 · 金额随意，心意最重要</p>
+    </div>
+  </div>
+
   <!-- 选手个人档案弹窗（高于球队抽屉层级，不打扰原页面清爽排版） -->
   <div id="athlete-modal-backdrop" class="drawer-backdrop athlete-backdrop" hidden></div>
   <div id="athlete-modal" class="athlete-modal" hidden role="dialog" aria-modal="true" aria-labelledby="athlete-modal-name">
@@ -884,6 +910,9 @@
         <button id="open-group-qr-btn" class="creator-btn primary" type="button" aria-haspopup="dialog" aria-controls="group-qr-modal">
           <span aria-hidden="true">💬</span><span>扫码进伴看群</span>
         </button>
+        <button id="open-tip-modal-btn" class="creator-btn tip" type="button" aria-haspopup="dialog" aria-controls="tip-modal">
+          <span aria-hidden="true">☕</span><span>请喝热咖啡</span>
+        </button>
         <button class="creator-btn xhs" type="button" data-copy-handle="Zev带你看比赛" data-platform="小红书" title="点击复制小红书账号名">
           <span aria-hidden="true">📕</span><span>小红书</span>
         </button>
@@ -906,6 +935,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=20270101a"></script>
+  <script type="module" src="./app.js?v=20270101b"></script>
 </body>
 </html>

@@ -4,14 +4,16 @@
  * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
  */
 
-import { setSplitFlap } from "./flipclock.js?v=20270101a";
+import { setSplitFlap } from "./flipclock.js?v=20270101b";
+
+const NY_SPOTLIGHT_POOL = ["gmo", "toyota", "asahi", "honda", "fujitsu", "sg_holdings", "logisteed"];
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "ny-styles";
 const POLL_INTERVAL_MS = 60_000;
 const COURSE_URL = "./data/newyear-course.json";
 const LIVE_URL = "./data/newyear-live.json";
-const GEO_URL = "./data/newyear-route-geojson.json?v=20270101a";
+const GEO_URL = "./data/newyear-route-geojson.json?v=20270101b";
 
 const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
 const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
@@ -970,7 +972,7 @@ function injectStyles() {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   justify-content: flex-start;
 }
-.ny-cam-row-sub[hidden], .ny-live-strip[hidden], .ny-slider-row[hidden] { display: none !important; }
+.ny-cam-row-sub[hidden], .ny-live-strip[hidden], .ny-live-lb[hidden], .ny-live-lb-pinned[hidden], .ny-live-lb-legend[hidden], .ny-lb-expand-btn[hidden], .ny-slider-row[hidden] { display: none !important; }
 .ny-cam-right-tools { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
 .ny-cam-sub-toggle {
   border: 1px solid rgba(255, 255, 255, 0.24);
@@ -1002,6 +1004,106 @@ function injectStyles() {
   color: #7F1D1D;
   font-size: 12px;
   font-weight: 600;
+}
+.ny-live-lb {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--border, #E5E7EB);
+}
+.ny-live-lb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+.ny-live-lb-title { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.ny-live-lb-head strong { color: var(--ink, #1A1D21); font-size: 13px; }
+.ny-live-lb-meta { color: var(--ink-soft, #7E8792); font-size: 11px; }
+.ny-live-lb-prerace {
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--surface, #F7F8FA);
+  border: 1px dashed var(--border-strong, #CBD5E1);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-muted, #525B66);
+}
+.ny-live-lb-prerace strong { color: var(--ink, #1A1D21); }
+.ny-live-lb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+}
+.ny-live-lb-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #FFFFFF;
+  border: 1px solid var(--border, #E5E7EB);
+  font-size: 12px;
+  min-width: 0;
+}
+.ny-live-lb-row.is-leader { background: #FFF5F6; border-color: #F4C0C6; }
+.ny-live-lb-row.is-spotlight { border-color: rgba(15, 92, 85, 0.35); background: #F8FCFB; }
+.ny-live-lb-rank {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+.ny-live-lb-team { font-weight: 700; color: var(--ink, #1A1D21); white-space: nowrap; }
+.ny-live-lb-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(15, 92, 85, 0.12);
+  color: #0F5C55;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ny-live-lb-runner {
+  color: var(--ink-muted, #525B66);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+}
+.ny-live-lb-gap {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted, #525B66);
+  white-space: nowrap;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.ny-live-lb-row.is-leader .ny-live-lb-gap { color: var(--red, #D70016); }
+.ny-live-lb-pinned {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border-strong, #CBD5E1);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ny-live-lb-pinned-label { font-size: 10.5px; font-weight: 700; color: var(--ink-soft, #7E8792); }
+.ny-live-lb-legend { margin-top: 7px; font-size: 11px; color: var(--ink-soft, #7E8792); line-height: 1.45; }
+@media (max-width: 640px) {
+  .ny-live-lb-grid { grid-template-columns: 1fr; gap: 4px; }
+  .ny-live-lb-row { padding: 4px 7px; font-size: 11.5px; }
 }
 .ny-chip-btn.is-xs { padding: 3px 9px; font-size: 11.5px; }
 .ny-cam-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; }
@@ -1840,6 +1942,7 @@ export async function initNewYearTab(containerEl) {
     previewLive: null,
     activeLeg: Number(live?.leg || legs[0]?.leg || 1),
     viewMode: "live",
+    liveLbExpanded: false,
     userOverrodeMode: false,
     mapEngine: "3d", // "3d" | "svg"
     simMin: 0,
@@ -1925,14 +2028,21 @@ export async function initNewYearTab(containerEl) {
       gap: i === 0 ? "待起跑" : "",
     }));
     const topTeams = lv?.topTeams?.length ? lv.topTeams : defaultTop;
+    const standings = lv?.standings?.length ? lv.standings : topTeams;
 
     if (state.previewLive) {
       return {
         km: Number(lv.km || 0),
         timeCst: lv.timeCst || startTimeCst,
+        calibratedTimeCst: lv.timeCst || startTimeCst,
+        checkpoint: lv.checkpoint || "",
+        diffMin: 0,
+        paceMinPerKm: Math.max(2.2, Number(lv.paceMinPerKm || 2.9)),
+        raceMode: lv.mode || "live",
         modeLabel: "本地预览",
         isPreview: true,
         topTeams,
+        standings,
         note: lv.note || "",
       };
     }
@@ -1958,12 +2068,14 @@ export async function initNewYearTab(containerEl) {
         km,
         timeCst: displayTimeCst,
         calibratedTimeCst: lv.timeCst || displayTimeCst,
+        checkpoint: lv.checkpoint || "",
         diffMin: Math.round(diffMin),
         paceMinPerKm,
         raceMode: lv.mode,
         modeLabel: lv.mode === "finished" ? "已完赛" : "实时追踪",
         isPreview: false,
         topTeams,
+        standings,
         note: lv.note || "",
       };
     }
@@ -1972,12 +2084,14 @@ export async function initNewYearTab(containerEl) {
       km: kmFromMin(state.simMin),
       timeCst: fmtCstFromStart(startTimeCst, state.simMin),
       calibratedTimeCst: fmtCstFromStart(startTimeCst, state.simMin),
+      checkpoint: "",
       diffMin: 0,
       paceMinPerKm: 2.9,
       raceMode: lv?.mode || "pre_race",
       modeLabel: state.viewMode === "live" ? "赛前待机" : "演练模拟",
       isPreview: false,
       topTeams,
+      standings,
       note: lv?.note || "",
     };
   }
@@ -1987,7 +2101,7 @@ export async function initNewYearTab(containerEl) {
   root.innerHTML = `
     <!-- 1. 全幅群马日出 Hero -->
     <section class="ny-hero-visual">
-      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101a" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
+      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101b" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
       <div class="ny-hero-scrim" aria-hidden="true"></div>
       <div class="ny-festive-layer" aria-hidden="true">
         <span class="ny-mote" style="left:10%;width:8px;height:8px;--ny-dur:8.5s;--ny-delay:0s;--ny-drift:28px;"></span>
@@ -2164,6 +2278,18 @@ export async function initNewYearTab(containerEl) {
               <div class="ny-live-strip" data-ny-live-strip>
                 <span data-ny-live-text>赛前待机 · 2027-01-01 ${escapeHtml(startTimeCst)} CST 起跑后自动切换实时追踪</span>
               </div>
+              <div class="ny-live-lb" data-ny-live-lb aria-label="新年驿传实时排名">
+                <div class="ny-live-lb-head">
+                  <div class="ny-live-lb-title">
+                    <strong>实时排名</strong>
+                    <span class="ny-live-lb-meta" data-ny-lb-meta>赛前待机</span>
+                  </div>
+                  <button type="button" class="ny-chip-btn is-xs is-quiet ny-lb-expand-btn" data-ny-lb-expand hidden aria-expanded="false">展开全部 ▾</button>
+                </div>
+                <div class="ny-live-lb-body" data-ny-lb-body></div>
+                <div class="ny-live-lb-pinned" data-ny-live-lb-pinned hidden></div>
+                <div class="ny-live-lb-legend" data-ny-live-lb-legend hidden></div>
+              </div>
               <div class="ny-sim-drawer" data-ny-sim-drawer hidden>
                 <div class="ny-sim-drawer-bar">
                   <button type="button" class="ny-chip-btn is-xs" data-ny-mode="sim">演练模式</button>
@@ -2175,7 +2301,6 @@ export async function initNewYearTab(containerEl) {
                   <span class="ny-slider-bound">${escapeHtml(fmtCstFromStart(startTimeCst, totalEndMin))} 完赛</span>
                 </div>
               </div>
-              <p class="ny-map-footnote">路线基于群马县厅、高崎、伊势崎、三菱电机群马工厂（岩松町）、太田、桐生与新中继所やまひろ群马工厂（赤堀鹿岛町）真实 WGS-84 坐标绘制；如遇网络受限或无 WebGL，将自动切换至群马矢量路线图。</p>
             </div>
           </div>
 
@@ -2235,7 +2360,7 @@ export async function initNewYearTab(containerEl) {
       <!-- D. 箱根毕业明星横幅 + 筛选画廊 -->
       <section id="ny-alumni-section">
         <div class="ny-alumni-banner">
-          <img src="./assets/ny-banner-alumni.jpg?v=20270101a" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
+          <img src="./assets/ny-banner-alumni.jpg?v=20270101b" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
           <div class="ny-alumni-scrim" aria-hidden="true"></div>
           <div class="ny-alumni-banner-copy">
             <span class="ny-dot-label light"><span class="dot"></span>Hakone → Corporate</span>
@@ -2834,13 +2959,13 @@ export async function initNewYearTab(containerEl) {
       }
 
       state.runnerMarkers = [];
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 6; i++) {
         const markerEl = document.createElement("div");
         markerEl.className = i === 0 ? "ml-runner-lead" : "ml-runner-chase";
         if (i === 0) {
           markerEl.innerHTML = `<span class="ml-runner-tip"></span><span class="ml-runner-label">领跑</span><span class="ml-runner-core"></span>`;
         } else {
-          markerEl.innerHTML = `<span class="ml-runner-tip"></span><span class="ml-runner-chase-dot"></span>`;
+          markerEl.innerHTML = `<span class="ml-runner-tip"></span><span class="ml-runner-pill"></span><span class="ml-runner-chase-dot"></span>`;
         }
         markerEl.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -2856,6 +2981,8 @@ export async function initNewYearTab(containerEl) {
       map.on("click", () => {
         state.runnerMarkers.forEach((rm) => rm.el.classList.remove("is-tip-open"));
       });
+      map.on("zoom", () => layoutNySpotlightPills());
+      map.on("moveend", () => layoutNySpotlightPills());
 
       state.map3d = map;
       state.map3dReady = true;
@@ -2929,14 +3056,181 @@ export async function initNewYearTab(containerEl) {
     }
   }
 
-  function drawRunnersAtKm(km, topTeams, paceMinPerKm = 2.9) {
+  function buildNyMapRunners(standings, legNum) {
+    const fullStandings = (standings || []).map((item, idx) => {
+      const team = teamMap.get(item.teamId);
+      const runnerName = legNum ? (team?.lineup?.[String(legNum)] || "") : "";
+      return {
+        ...item,
+        rank: Number(item.rank) || (idx + 1),
+        shortName: team?.shortName || item.name,
+        color: team?.color || "#475569",
+        runnerName,
+      };
+    });
+    const top3 = fullStandings.slice(0, 3).map((item, idx) => ({
+      ...item,
+      kind: idx === 0 ? "lead" : "chase",
+    }));
+    const used = new Set(top3.map((x) => x.teamId));
+    const spotlightIds = new Set();
+    const extras = [];
+    for (const tid of NY_SPOTLIGHT_POOL) {
+      if (extras.length >= 2) break;
+      if (used.has(tid)) continue;
+      const hit = fullStandings.find((s) => s.teamId === tid);
+      if (!hit) continue;
+      used.add(tid);
+      spotlightIds.add(tid);
+      extras.push({
+        ...hit,
+        kind: "spotlight",
+        badgeText: `${hit.shortName} ${hit.rank}位`,
+      });
+    }
+    return {
+      mapRunners: [...top3, ...extras],
+      spotlightIds,
+      fullStandings,
+    };
+  }
+
+  function renderNyLiveLbRow(item, spotlightIds) {
+    const isLeader = item.rank === 1;
+    const isSpot = spotlightIds.has(item.teamId);
+    const cls = ["ny-live-lb-row", isLeader ? "is-leader" : "", isSpot ? "is-spotlight" : ""].filter(Boolean).join(" ");
+    const tagHtml = isSpot ? `<span class="ny-live-lb-tag">关注</span>` : "";
+    const runnerHtml = item.runnerName ? escapeHtml(item.runnerName) : "—";
+    return `<div class="${cls}">
+      <span class="ny-live-lb-rank" style="background:${escapeHtml(item.color)}">${item.rank}</span>
+      <span class="ny-live-lb-team">${escapeHtml(item.shortName)}</span>${tagHtml}
+      <span class="ny-live-lb-runner">${runnerHtml}</span>
+      <span class="ny-live-lb-gap">${escapeHtml(item.gap || "")}</span>
+    </div>`;
+  }
+
+  function renderNyLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners) {
+    const wrap = q("[data-ny-live-lb]");
+    if (!wrap) return;
+    const show = state.viewMode === "live" || cur.isPreview;
+    wrap.hidden = !show;
+    if (!show) return;
+    const metaEl = q("[data-ny-lb-meta]");
+    const expandBtn = q("[data-ny-lb-expand]");
+    const bodyEl = q("[data-ny-lb-body]");
+    const pinnedEl = q("[data-ny-live-lb-pinned]");
+    const legendEl = q("[data-ny-live-lb-legend]");
+
+    if (cur.raceMode === "pre_race" && !cur.isPreview) {
+      if (metaEl) metaEl.textContent = "赛前待机";
+      if (expandBtn) expandBtn.hidden = true;
+      if (pinnedEl) { pinnedEl.hidden = true; pinnedEl.innerHTML = ""; }
+      if (legendEl) { legendEl.hidden = true; legendEl.innerHTML = ""; }
+      if (bodyEl) {
+        bodyEl.innerHTML = `<div class="ny-live-lb-prerace"><strong>2027-01-01 ${escapeHtml(startTimeCst)} CST 开跑后自动展示实时排名</strong><br />第 1 中继所通过后同步 JAIC 官方全 37 队顺位（默认显示前 10 名，可展开全部）；地图同步标注「实时前 3 名 + 2 支热门企业队（GMO / 丰田 / 旭化成等）」，掉出前 10 自动置底钉住。</div>`;
+      }
+      return;
+    }
+
+    const totalCount = fullStandings.length;
+    const cpLabel = cur.checkpoint ? `${cur.checkpoint} · ` : "";
+    if (metaEl) {
+      metaEl.textContent = `${cpLabel}${cur.calibratedTimeCst || cur.timeCst} CST · 共 ${totalCount} 队${leg ? ` · ${leg.name}` : ""}`;
+    }
+    const canExpand = totalCount > 10;
+    if (expandBtn) {
+      expandBtn.hidden = !canExpand;
+      expandBtn.setAttribute("aria-expanded", String(state.liveLbExpanded));
+      expandBtn.textContent = state.liveLbExpanded ? "收起至前 10 ▴" : `展开全部 ${totalCount} 队 ▾`;
+    }
+    const visible = state.liveLbExpanded ? fullStandings : fullStandings.slice(0, 10);
+    if (bodyEl) {
+      bodyEl.innerHTML = `<div class="ny-live-lb-grid">${visible.map((it) => renderNyLiveLbRow(it, spotlightIds)).join("")}</div>`;
+    }
+    const pinnedItems = !state.liveLbExpanded
+      ? fullStandings.filter((it) => it.rank > 10 && spotlightIds.has(it.teamId))
+      : [];
+    if (pinnedEl) {
+      if (pinnedItems.length) {
+        pinnedEl.hidden = false;
+        pinnedEl.innerHTML = `<div class="ny-live-lb-pinned-label">掉出前 10 · 热门队当前位置</div><div class="ny-live-lb-grid">${pinnedItems.map((it) => renderNyLiveLbRow(it, spotlightIds)).join("")}</div>`;
+      } else {
+        pinnedEl.hidden = true;
+        pinnedEl.innerHTML = "";
+      }
+    }
+    const extras = (mapRunners || []).slice(3);
+    if (legendEl) {
+      if (extras.length) {
+        const desc = extras.map((e) => `${e.shortName}（${e.rank}位）`).join("、");
+        legendEl.hidden = false;
+        legendEl.textContent = `地图已标：实时前 3 名 + ${desc}（点击圆点可查看选手与秒差）`;
+      } else {
+        legendEl.hidden = true;
+        legendEl.innerHTML = "";
+      }
+    }
+  }
+
+  function layoutNySpotlightPills() {
+    if (!state.map3dReady || !state.map3d || !state.runnerMarkers.length) return;
+    const occupied = [];
+    const lead = state.runnerMarkers[0];
+    if (lead && lead.el.style.display !== "none") {
+      const lp = state.map3d.project(lead.marker.getLngLat());
+      const leadText = lead.el.querySelector(".ml-runner-label")?.textContent || "领跑";
+      const lw = Math.max(76, Math.min(200, leadText.length * 10.5 + 22));
+      occupied.push({ x1: lp.x - lw / 2 - 4, x2: lp.x + lw / 2 + 4, y1: lp.y - 40, y2: lp.y - 10 });
+      occupied.push({ x1: lp.x - 10, x2: lp.x + 10, y1: lp.y - 10, y2: lp.y + 10 });
+    }
+    const intersects = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+    for (let idx = 1; idx < state.runnerMarkers.length; idx++) {
+      const m = state.runnerMarkers[idx];
+      if (!m || m.el.style.display === "none" || !m.el.classList.contains("is-spotlight")) continue;
+      const pill = m.el.querySelector(".ml-runner-pill");
+      if (!pill || !pill.textContent) continue;
+      const p = state.map3d.project(m.marker.getLngLat());
+      const w = Math.max(54, Math.min(130, pill.textContent.length * 9.5 + 16));
+      const h = 19;
+      const candidates = [
+        { mode: "above", y1: p.y - 11 - h, y2: p.y - 11, val: 11 },
+        { mode: "below", y1: p.y + 12, y2: p.y + 12 + h, val: 12 },
+        { mode: "below", y1: p.y + 34, y2: p.y + 34 + h, val: 34 },
+        { mode: "below", y1: p.y + 56, y2: p.y + 56 + h, val: 56 },
+        { mode: "above-far", y1: p.y - 42 - h, y2: p.y - 42, val: 42 },
+      ];
+      let chosen = candidates[0];
+      for (const c of candidates) {
+        const box = { x1: p.x - w / 2 - 3, x2: p.x + w / 2 + 3, y1: c.y1, y2: c.y2 };
+        if (!occupied.some((o) => intersects(box, o))) {
+          chosen = c;
+          break;
+        }
+      }
+      occupied.push({ x1: p.x - w / 2 - 3, x2: p.x + w / 2 + 3, y1: chosen.y1, y2: chosen.y2 });
+      m.el.classList.toggle("is-pill-below", chosen.mode === "below");
+      m.el.classList.toggle("is-pill-above-far", chosen.mode === "above-far");
+      if (chosen.mode === "below") {
+        m.el.style.setProperty("--pill-top", `${chosen.val}px`);
+      } else if (chosen.mode === "above-far") {
+        m.el.style.setProperty("--pill-bottom", `${chosen.val}px`);
+      }
+    }
+  }
+
+  function drawRunnersAtKm(km, mapRunners, paceMinPerKm = 2.9) {
     const safePace = Math.max(2.2, Number(paceMinPerKm) || 2.9);
+    const list = Array.isArray(mapRunners) ? mapRunners : [];
     const computeChase = (idx, fallbackOff) => {
-      const gapSec = parseNyGapSeconds(topTeams[idx]?.gap);
+      const item = list[idx];
+      const isExtra = item?.kind === "spotlight";
+      const gapSec = parseNyGapSeconds(item?.gap);
       if (gapSec !== null) {
-        const kmGap = gapSec === 0 ? 0.06 * idx : Math.max(0.08, (gapSec / 60) / safePace);
+        const rankOrder = Number(item?.rank) || (idx + 1);
+        const kmGap = gapSec === 0 ? 0.05 * Math.min(rankOrder, 4) : Math.max(0.08, (gapSec / 60) / safePace);
         return { km: Math.max(0, km - kmGap), show: km > 0.02 };
       }
+      if (isExtra) return { km: 0, show: false };
       return {
         km: Math.max(0, km - (km > Math.abs(fallbackOff) ? Math.abs(fallbackOff) : 0)),
         show: km > (idx === 1 ? 0.6 : 1.2),
@@ -2949,41 +3243,71 @@ export async function initNewYearTab(containerEl) {
     const chase3LngLat = lngLatForKm(c3Info.km);
     state.lastLeadLngLat = leadLngLat;
 
-    const c1 = teamMap.get(topTeams[0]?.teamId)?.color || "#D70016";
-    const c2 = teamMap.get(topTeams[1]?.teamId)?.color || "#C59B43";
-    const c3 = teamMap.get(topTeams[2]?.teamId)?.color || "#0F5C55";
-    const leadTeamObj = teamMap.get(topTeams[0]?.teamId);
-    const leadShort = leadTeamObj?.shortName || topTeams[0]?.name || "领跑";
+    const c1 = list[0]?.color || teamMap.get(list[0]?.teamId)?.color || "#D70016";
+    const c2 = list[1]?.color || teamMap.get(list[1]?.teamId)?.color || "#C59B43";
+    const c3 = list[2]?.color || teamMap.get(list[2]?.teamId)?.color || "#0F5C55";
+    const leadTeamObj = teamMap.get(list[0]?.teamId);
+    const leadShort = list[0]?.shortName || leadTeamObj?.shortName || list[0]?.name || "领跑";
     const curLegNum = legByKm(km)?.leg || 1;
-    const leadRunner = leadTeamObj?.lineup?.[String(curLegNum)] || "";
+    const leadRunner = list[0]?.runnerName || leadTeamObj?.lineup?.[String(curLegNum)] || "";
     const txt = km <= 0.1
       ? (leadRunner ? `${leadShort} · ${leadRunner}（待起跑）` : `${leadShort} · 待起跑`)
       : (leadRunner ? `领跑：${leadShort} · ${leadRunner}` : `领跑：${leadShort} · ${km.toFixed(1)}km`);
 
-    // 同步 3D 标记
-    if (state.map3dReady && state.runnerMarkers.length === 3) {
-      state.runnerMarkers[0].marker.setLngLat(leadLngLat);
-      state.runnerMarkers[1].marker.setLngLat(chase2LngLat);
-      state.runnerMarkers[2].marker.setLngLat(chase3LngLat);
-      const labelNode = state.runnerMarkers[0].el.querySelector(".ml-runner-label");
-      const coreNode = state.runnerMarkers[0].el.querySelector(".ml-runner-core");
-      if (labelNode) labelNode.textContent = txt;
-      if (coreNode) coreNode.style.background = c1;
-      for (const idx of [0, 1, 2]) {
-        const tInfo = topTeams[idx];
-        const tObj = tInfo ? teamMap.get(tInfo.teamId) : null;
-        const rName = tObj?.lineup?.[String(curLegNum)] || "";
-        const tip = `第${idx + 1}名 · ${tObj?.shortName || tInfo?.name || "集团"}${rName ? ` · ${rName}` : ""}${tInfo?.gap ? ` · ${tInfo.gap}` : ""}`;
-        const tipNode = state.runnerMarkers[idx].el.querySelector(".ml-runner-tip");
-        if (tipNode) tipNode.textContent = tip;
-        state.runnerMarkers[idx].el.setAttribute("title", tip);
+    // 同步 3D 标记（最多 6 个槽位：领跑 + 2 追击 + 最多 2 热门焦点队）
+    if (state.map3dReady && state.runnerMarkers.length >= 3) {
+      for (let idx = 0; idx < state.runnerMarkers.length; idx++) {
+        const rm = state.runnerMarkers[idx];
+        const tInfo = list[idx];
+        if (!tInfo) {
+          rm.el.style.display = "none";
+          rm.el.classList.remove("is-spotlight");
+          continue;
+        }
+        const info = idx === 0 ? { km, show: true } : computeChase(idx, idx === 1 ? -1.8 : -3.5);
+        const isExtra = tInfo.kind === "spotlight";
+        if (isExtra && !info.show) {
+          rm.el.style.display = "none";
+          rm.el.classList.remove("is-spotlight");
+          continue;
+        }
+        rm.el.style.display = "";
+        rm.marker.setLngLat(idx === 0 ? leadLngLat : lngLatForKm(info.km));
+        const tObj = teamMap.get(tInfo.teamId);
+        const col = tInfo.color || tObj?.color || "#475569";
+        const rName = tInfo.runnerName || tObj?.lineup?.[String(curLegNum)] || "";
+        const displayRank = Number(tInfo.rank) || (idx + 1);
+        const tip = `第${displayRank}名 · ${tInfo.shortName || tObj?.shortName || tInfo.name || "集团"}${rName ? ` · ${rName}` : ""}${tInfo.gap ? ` · ${tInfo.gap}` : ""}`;
+        const tipNode = rm.el.querySelector(".ml-runner-tip");
+        if (tipNode && tipNode.textContent !== tip) tipNode.textContent = tip;
+        rm.el.setAttribute("title", tip);
+
+        if (idx === 0) {
+          const labelNode = rm.el.querySelector(".ml-runner-label");
+          const coreNode = rm.el.querySelector(".ml-runner-core");
+          if (labelNode) labelNode.textContent = txt;
+          if (coreNode) coreNode.style.background = col;
+          rm.el.style.zIndex = "10";
+        } else {
+          const dotNode = rm.el.querySelector(".ml-runner-chase-dot");
+          if (dotNode) dotNode.style.background = col;
+          const badgeText = String(tInfo.badgeText || "").trim();
+          const showPill = Boolean(badgeText);
+          rm.el.classList.toggle("is-spotlight", showPill);
+          const pillNode = rm.el.querySelector(".ml-runner-pill");
+          if (pillNode) {
+            if (showPill) {
+              if (pillNode.textContent !== badgeText) pillNode.textContent = badgeText;
+              pillNode.style.setProperty("--pill-color", col);
+            } else if (pillNode.textContent) {
+              pillNode.textContent = "";
+            }
+          }
+          rm.el.style.zIndex = showPill ? "11" : "6";
+          rm.el.style.opacity = info.show ? "0.96" : "0";
+        }
       }
-      const c2Dot = state.runnerMarkers[1].el.querySelector(".ml-runner-chase-dot");
-      if (c2Dot) c2Dot.style.background = c2;
-      state.runnerMarkers[1].el.style.opacity = c2Info.show ? "0.96" : "0";
-      const c3Dot = state.runnerMarkers[2].el.querySelector(".ml-runner-chase-dot");
-      if (c3Dot) c3Dot.style.background = c3;
-      state.runnerMarkers[2].el.style.opacity = c3Info.show ? "0.94" : "0";
+      layoutNySpotlightPills();
 
       const now = Date.now();
       if (state.autoFollow && now > state.followFlyingUntil && now - state.lastFollowUpdateMs >= 140) {
@@ -3054,6 +3378,7 @@ export async function initNewYearTab(containerEl) {
     const cur = currentTrackState();
     const leg = legByKm(cur.km) || legs[0];
     const lm = nearestLandmark(leg, cur.km);
+    const { mapRunners, spotlightIds, fullStandings } = buildNyMapRunners(cur.standings, leg?.leg);
     q("[data-ny-preview-bar]").hidden = !state.previewLive;
 
     const tkMode = q("[data-ny-tk-mode]");
@@ -3062,12 +3387,12 @@ export async function initNewYearTab(containerEl) {
     q("[data-ny-tk-leg]").textContent = leg ? `${leg.name} · 近${lm.name}` : `近${lm.name}`;
     q("[data-ny-tk-km]").textContent = `${cur.km.toFixed(1)} km`;
     q("[data-ny-tk-time]").textContent = `${cur.timeCst} CST`;
-    q("[data-ny-tk-top3]").innerHTML = cur.topTeams.slice(0, 3).map((item, idx) => {
-      const team = teamMap.get(item.teamId);
-      const runner = leg ? team?.lineup?.[String(leg.leg)] : "";
-      const label = runner ? `${team?.shortName || item.name} · ${runner}` : (team?.shortName || item.name);
-      return `<span class="ny-top3-chip"><span class="ny-top3-rank" style="background:${escapeHtml(team?.color || "#475569")}">${idx + 1}</span><span>${escapeHtml(label)}</span>${item.gap ? `<span class="ny-top3-gap">${escapeHtml(item.gap)}</span>` : ""}</span>`;
+    q("[data-ny-tk-top3]").innerHTML = mapRunners.slice(0, 3).map((item, idx) => {
+      const label = item.runnerName ? `${item.shortName} · ${item.runnerName}` : item.shortName;
+      return `<span class="ny-top3-chip"><span class="ny-top3-rank" style="background:${escapeHtml(item.color || "#475569")}">${idx + 1}</span><span>${escapeHtml(label)}</span>${item.gap ? `<span class="ny-top3-gap">${escapeHtml(item.gap)}</span>` : ""}</span>`;
     }).join("");
+
+    renderNyLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners);
 
     const isLiveMode = state.viewMode === "live" && !cur.isPreview;
     const simDrawer = q("[data-ny-sim-drawer]");
@@ -3104,7 +3429,7 @@ export async function initNewYearTab(containerEl) {
     root.querySelectorAll("[data-ny-mode]").forEach((btn) => {
       btn.classList.toggle("active", !cur.isPreview && btn.dataset.nyMode === state.viewMode);
     });
-    animateRunnersTo(cur.km, cur.topTeams, instant, cur.paceMinPerKm);
+    animateRunnersTo(cur.km, mapRunners, instant, cur.paceMinPerKm);
   }
 
   function renderLegSidebar() {
@@ -3422,6 +3747,10 @@ export async function initNewYearTab(containerEl) {
     drawer.hidden = !willOpen;
     btn.setAttribute("aria-expanded", String(willOpen));
     btn.textContent = willOpen ? "收起演练 ▴" : "模拟演练 ▾";
+  });
+  q("[data-ny-lb-expand]")?.addEventListener("click", () => {
+    state.liveLbExpanded = !state.liveLbExpanded;
+    renderTickerAndMap(true);
   });
   root.querySelectorAll("[data-ny-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {

@@ -448,16 +448,16 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20270101a", html)
-        self.assertIn("app.js?v=20270101a", html)
+        self.assertIn("styles.css?v=20270101b", html)
+        self.assertIn("app.js?v=20270101b", html)
         self.assertIn('id="athlete-modal"', html)
         self.assertIn('id="athlete-modal-backdrop"', html)
         app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./data/athletes.json?v=20270101a", app_js)
-        self.assertIn("./data/route-geojson.json?v=20270101a", app_js)
-        self.assertIn("./data/replay-2026.json?v=20270101a", app_js)
+        self.assertIn("./data/athletes.json?v=20270101b", app_js)
+        self.assertIn("./data/route-geojson.json?v=20270101b", app_js)
+        self.assertIn("./data/replay-2026.json?v=20270101b", app_js)
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
-        self.assertIn("newyear-route-geojson.json?v=20270101a", ny_js)
+        self.assertIn("newyear-route-geojson.json?v=20270101b", ny_js)
         self.assertIn("ny-sun-mark", html)
 
     def test_3d_terrain_suite_integrity(self) -> None:
@@ -687,6 +687,129 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn("rotate(45deg)", ny_js)
         self.assertIn("ml-runner-chase-dot", ny_js)
         self.assertIn("data-ny-sim-drawer", ny_js)
+
+    def test_full_standings_and_spotlight_runners(self) -> None:
+        # 1. 新年驿传 JAIC 12 队解析：standings 全量保留、topTeams 兼容前 3、签名感知第 4-10 名变化
+        course_ny = sync_newyear.load_json(sync_newyear.COURSE_PATH)
+        jaic_rows = [
+            (1, "34:23", 2, "ロジスティード"),
+            (2, "34:24", 19, "中国電力"),
+            (3, "34:25", 8, "Ｈｏｎｄａ"),
+            (4, "34:28", 1, "GMOｲﾝﾀｰﾈｯﾄ"),
+            (5, "34:31", 4, "ＪＲ東日本"),
+            (6, "34:33", 6, "旭化成"),
+            (7, "34:36", 7, "富士通"),
+            (8, "34:39", 9, "ＳＵＢＡＲＵ"),
+            (9, "34:41", 10, "住友電工"),
+            (10, "34:44", 11, "SGﾎｰﾙﾃﾞｨﾝｸﾞｽ"),
+            (11, "34:48", 15, "ヤクルト"),
+            (12, "34:55", 3, "トヨタ自動車"),
+        ]
+        html_12 = "<table>" + "".join(
+            f"<tr><td>{r}</td><td>{t}</td><td>{b}</td><td>{n}</td><td>東日本</td></tr>"
+            for r, t, b, n in jaic_rows
+        ) + "</table>"
+        parsed_ny = sync_newyear.parse_jaic_team_standings(html_12, course_ny, leg_num=1, is_finished=False)
+        self.assertEqual(len(parsed_ny["topTeams"]), 3)
+        self.assertEqual(len(parsed_ny["standings"]), 12)
+        self.assertEqual(parsed_ny["standings"][11]["teamId"], "toyota")
+        self.assertEqual(parsed_ny["standings"][11]["gap"], "+0:32")
+        self.assertEqual(parsed_ny["standings"][11]["time"], "34:55")
+
+        parsed_ny_mod = json.loads(json.dumps(parsed_ny))
+        parsed_ny_mod["standings"][5]["gap"] = "+0:15"
+        self.assertNotEqual(
+            sync_newyear.payload_signature(parsed_ny),
+            sync_newyear.payload_signature(parsed_ny_mod),
+        )
+
+        # 新年驿传 --manual 支持超过 3 队
+        with tempfile.TemporaryDirectory() as tmp:
+            out_ny = Path(tmp) / "ny-live.json"
+            code = sync_newyear.main([
+                "--manual", "--leg", "2", "--km", "22.0", "--time-cst", "09:16",
+                "--top", "logisteed,honda,jr_east,gmo,toyota",
+                "--gaps", "+0:05,+0:11,+0:24,+0:48",
+                "--output", str(out_ny),
+            ])
+            self.assertEqual(code, 0)
+            saved_ny = json.loads(out_ny.read_text(encoding="utf-8"))
+            self.assertEqual(len(saved_ny["topTeams"]), 3)
+            self.assertEqual(len(saved_ny["standings"]), 5)
+            self.assertEqual(saved_ny["standings"][4]["teamId"], "toyota")
+
+        # 2. 箱根 parse_live_html 与 --manual 支持多校（含 12 位青山学院）
+        sample_hakone = """
+        <div>往路 2区 権太坂 09:41現在
+          1位 早稲田大学 2位 國學院大學 +0:12 3位 中央大学 +0:20
+          4位 駒澤大学 +0:32 5位 城西大学 +0:40 12位 青山学院大 +1:18
+        </div>
+        """
+        parsed_hk = sync_live.parse_live_html(sample_hakone, self.teams, self.course, "mock://hk")
+        self.assertIsNotNone(parsed_hk)
+        self.assertEqual(len(parsed_hk["topTeams"]), 3)
+        self.assertEqual(len(parsed_hk["standings"]), 6)
+        self.assertEqual(parsed_hk["standings"][5]["teamId"], "aoyama")
+        self.assertEqual(parsed_hk["standings"][5]["gap"], "+1:18")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_hk = Path(tmp) / "live-status.json"
+            code = sync_live.main([
+                "--manual", "--day", "outbound", "--leg", "2", "--km", "35.5", "--time-cst", "08:42",
+                "--top", "waseda,kokugakuin,chuo,komazawa,aoyama",
+                "--gaps", "+0:12,+0:20,+0:32,+1:18",
+                "--output", str(out_hk),
+            ])
+            self.assertEqual(code, 0)
+            saved_hk = json.loads(out_hk.read_text(encoding="utf-8"))
+            self.assertEqual(len(saved_hk["topTeams"]), 3)
+            self.assertEqual(len(saved_hk["standings"]), 5)
+            self.assertEqual(saved_hk["standings"][4]["teamId"], "aoyama")
+
+        # 3. 前端实时排名榜、热门焦点池与样式 A 小胶囊断言
+        html = (sync_live.ROOT / "index.html").read_text(encoding="utf-8")
+        css = (sync_live.ROOT / "styles.css").read_text(encoding="utf-8")
+        app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
+        map3d_js = (sync_live.ROOT / "js" / "map3d.js").read_text(encoding="utf-8")
+        ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
+
+        self.assertIn('id="live-leaderboard"', html)
+        self.assertIn("styles.css?v=20270101b", html)
+        self.assertIn("app.js?v=20270101b", html)
+        self.assertIn(".ml-runner-pill", css)
+        self.assertIn(".chip-btn.chip-btn-live.active", css)
+        self.assertIn("HAKONE_SPOTLIGHT_POOL", app_js)
+        self.assertIn("buildHakoneMapRunners", app_js)
+        self.assertIn("renderLiveLeaderboard", app_js)
+        self.assertIn("ml-runner-pill", map3d_js)
+        self.assertIn("NY_SPOTLIGHT_POOL", ny_js)
+        self.assertIn("data-ny-live-lb", ny_js)
+        self.assertIn("buildNyMapRunners", ny_js)
+        self.assertIn("renderNyLiveLeaderboard", ny_js)
+        self.assertIn("?v=20270101b", ny_js)
+
+    def test_tip_modal_live_first_rankings_and_clean_map_footer(self) -> None:
+        wx_qr = sync_live.ROOT / "assets" / "tip-wechat.jpg"
+        ali_qr = sync_live.ROOT / "assets" / "tip-alipay.jpg"
+        self.assertTrue(wx_qr.is_file(), "缺少 assets/tip-wechat.jpg")
+        self.assertTrue(ali_qr.is_file(), "缺少 assets/tip-alipay.jpg")
+        self.assertGreater(wx_qr.stat().st_size, 15000)
+        self.assertGreater(ali_qr.stat().st_size, 15000)
+
+        html = (sync_live.ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="open-tip-modal-btn"', html)
+        self.assertIn('id="tip-modal"', html)
+        self.assertIn("整理不易，觉得有用可以自愿请喝个热咖啡", html)
+        self.assertIn('<button class="rank-ed-tab active" data-edition="103"', html)
+        self.assertNotIn('class="sim-footnote"', html)
+        self.assertIn("查看去年（第 102 回）前 10 名往复路对比", html)
+
+        app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn('rankEdition: "103"', app_js)
+        self.assertIn("setupTipModal", app_js)
+
+        ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
+        self.assertNotIn('class="ny-map-footnote"', ny_js)
 
 
 if __name__ == "__main__":

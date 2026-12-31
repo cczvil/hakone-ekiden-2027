@@ -55,6 +55,10 @@ body.poster-mode .only-poster { display: flex !important; }
 #ny-greet-bar[hidden],
 #ny-live-banner[hidden],
 #live-sync-strip[hidden],
+#live-leaderboard[hidden],
+#live-lb-pinned[hidden],
+#live-lb-legend[hidden],
+#live-lb-expand-btn[hidden],
 #sim-slider-wrap[hidden],
 #sim-tools-drawer[hidden],
 .rankings-pending[hidden],
@@ -63,6 +67,8 @@ body.poster-mode .only-poster { display: flex !important; }
 #a2hs-modal-backdrop[hidden],
 #group-qr-modal[hidden],
 #group-qr-backdrop[hidden],
+#tip-modal[hidden],
+#tip-modal-backdrop[hidden],
 #athlete-modal[hidden],
 #athlete-modal-backdrop[hidden] { display: none !important; }
 
@@ -866,11 +872,11 @@ body.poster-mode .only-poster { display: flex !important; }
 .chip-btn-live .live-btn-dot {
   width: 7px; height: 7px; border-radius: 50%; background: var(--red); flex-shrink: 0;
 }
-.chip-btn-live.active {
+.chip-btn.chip-btn-live.active {
   background: var(--red); border-color: var(--red); color: #FFF;
   box-shadow: 0 2px 8px rgba(215, 0, 22, 0.24);
 }
-.chip-btn-live.active .live-btn-dot {
+.chip-btn.chip-btn-live.active .live-btn-dot {
   background: #FFF; animation: dotPulse 1.8s infinite;
 }
 .chip-btn-quiet {
@@ -1094,11 +1100,181 @@ body.poster-mode .only-poster { display: flex !important; }
   z-index: 12;
 }
 .ml-runner-lead .ml-runner-tip { bottom: 38px; }
+.ml-runner-pill { display: none; }
+.ml-runner-chase.is-spotlight .ml-runner-pill {
+  display: inline-block;
+  position: absolute;
+  left: 0;
+  bottom: 11px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.96);
+  color: #1A1D21;
+  border: 1.5px solid var(--pill-color, #0F5C55);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  z-index: 11;
+}
+.ml-runner-chase.is-spotlight.is-pill-below .ml-runner-pill {
+  bottom: auto;
+  top: var(--pill-top, 12px);
+}
+.ml-runner-chase.is-spotlight.is-pill-above-far .ml-runner-pill {
+  bottom: var(--pill-bottom, 34px);
+}
+.ml-runner-chase.is-myteam .ml-runner-pill {
+  background: #FFFBEB;
+  box-shadow: 0 2px 8px rgba(180, 83, 9, 0.24);
+}
+.ml-runner-chase.is-spotlight .ml-runner-chase-dot {
+  width: 12px;
+  height: 12px;
+  box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.72), 0 2px 7px rgba(0, 0, 0, 0.44);
+}
+.ml-runner-chase.is-spotlight .ml-runner-tip { bottom: 34px; }
+.ml-runner-chase.is-spotlight.is-pill-below .ml-runner-tip { bottom: 14px; }
 .ml-runner-chase:hover .ml-runner-tip,
 .ml-runner-chase.is-tip-open .ml-runner-tip,
 .ml-runner-lead:hover .ml-runner-tip,
 .ml-runner-lead.is-tip-open .ml-runner-tip {
   display: block;
+}
+
+/* 实时排名榜（箱根地图下方） */
+.live-leaderboard {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+}
+.live-lb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+.live-lb-title-group {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.live-lb-head strong { color: var(--ink); font-size: 13px; }
+.live-lb-meta { color: var(--ink-soft); font-size: 11px; }
+.live-lb-prerace {
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+.live-lb-prerace strong { color: var(--ink); }
+.live-lb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+}
+.live-lb-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #FFF;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  min-width: 0;
+}
+.live-lb-row.is-leader { background: #FFF5F6; border-color: #F4C0C6; }
+.live-lb-row.is-spotlight { border-color: rgba(15, 92, 85, 0.35); background: #F8FCFB; }
+.live-lb-row.is-myteam { background: #FFFBEB; border-color: rgba(217, 119, 6, 0.45); }
+.live-lb-rank {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #FFF;
+  flex-shrink: 0;
+}
+.live-lb-team {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.live-lb-team:hover { color: var(--red); text-decoration: underline; }
+.live-lb-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(15, 92, 85, 0.12);
+  color: #0F5C55;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.live-lb-row.is-myteam .live-lb-tag {
+  background: rgba(217, 119, 6, 0.16);
+  color: #92400E;
+}
+.live-lb-runner {
+  color: var(--ink-muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+}
+.live-lb-gap {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  margin-left: auto;
+}
+.live-lb-row.is-leader .live-lb-gap { color: var(--red); }
+.live-lb-pinned {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.live-lb-pinned-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.live-lb-legend {
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+@media (max-width: 640px) {
+  .live-lb-grid { grid-template-columns: 1fr; gap: 4px; }
+  .live-lb-row { padding: 4px 7px; font-size: 11.5px; }
 }
 
 /* 2026 前十队回放：简洁倍速与紧凑排行榜 */
@@ -2146,6 +2322,16 @@ body.poster-mode .only-poster { display: flex !important; }
   border-color: var(--red);
   color: #FFFFFF;
 }
+.creator-btn.tip {
+  background: #FFF9EC;
+  border-color: #E5C77A;
+  color: #854D0E;
+}
+.creator-btn.tip:hover {
+  background: #FEF3C7;
+  border-color: #D4A438;
+  color: #713F12;
+}
 .creator-btn.xhs:hover { border-color: #FF2442; color: #D70016; }
 .creator-btn.dy:hover { border-color: #1A1D21; color: #1A1D21; }
 .creator-copy-toast {
@@ -2255,6 +2441,38 @@ body.poster-mode .only-poster { display: flex !important; }
   border-color: var(--pine);
   color: var(--pine);
   background: #F1F8F4;
+}
+.tip-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #F3F4F6;
+  border: 1px solid #E5E7EB;
+}
+.tip-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.tip-tab.active.is-wechat { background: #07C160; color: #FFFFFF; }
+.tip-tab.active.is-alipay { background: #1677FF; color: #FFFFFF; }
+.tip-qr-frame {
+  width: 212px;
+  margin: 12px auto 10px;
+}
+.tip-qr-frame img {
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
 }
 
 /* ========== 手机底部导航 & 页脚 ========== */

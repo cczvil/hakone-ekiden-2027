@@ -546,7 +546,7 @@ export class Hakone3DMap {
         if (i === 0) {
           el.innerHTML = `<span class="ml-runner-tip"></span><span class="ml-runner-label">领跑</span><span class="ml-runner-core"></span>`;
         } else {
-          el.innerHTML = `<span class="ml-runner-tip"></span><span class="ml-runner-chase-dot"></span>`;
+          el.innerHTML = `<span class="ml-runner-tip"></span><span class="ml-runner-pill"></span><span class="ml-runner-chase-dot"></span>`;
         }
         el.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -567,6 +567,9 @@ export class Hakone3DMap {
         this.runnerMarkers.forEach((rm) => rm.el.classList.remove("is-tip-open"));
       });
       this.map.on("resize", collapseMobileAttrib);
+      const relayoutPills = () => this.layoutSpotlightPills();
+      this.map.on("zoom", relayoutPills);
+      this.map.on("moveend", relayoutPills);
 
       this.ready = true;
       this.initializing = false;
@@ -864,43 +867,56 @@ export class Hakone3DMap {
     return this.autoFollow;
   }
 
-  updateRunners(day, km, routePaths, topTeams, teamMap, paceMinPerKm = 2.95) {
+  updateRunners(day, km, routePaths, mapRunners, teamMap, paceMinPerKm = 2.95) {
     if (!this.ready) return;
     this.lastRoutePaths = routePaths;
     this.lastLeadKm = km;
 
     const offsets = [0, -1.8, -3.4];
     const safePace = Math.max(2.2, Number(paceMinPerKm) || 2.95);
+    const list = Array.isArray(mapRunners) ? mapRunners : [];
     for (let idx = 0; idx < this.runnerMarkers.length; idx++) {
       const m = this.runnerMarkers[idx];
       if (!m) continue;
-      if (idx >= 3) {
+      const tInfo = list[idx];
+      if (!tInfo) {
         m.el.style.display = "none";
+        m.el.classList.remove("is-spotlight", "is-myteam");
         continue;
       }
-      m.el.style.display = "";
-      const tInfo = topTeams[idx];
-      const off = offsets[idx];
+      const isExtra = tInfo.kind === "spotlight" || tInfo.kind === "myteam";
       let targetKm = km;
       let shouldShow = true;
       if (idx > 0) {
         const gapSec = parseGapSeconds(tInfo?.gap);
         if (gapSec !== null) {
-          const kmGap = gapSec === 0 ? 0.06 * idx : Math.max(0.08, (gapSec / 60) / safePace);
+          const rankOrder = Number(tInfo.rank) || (idx + 1);
+          const kmGap = gapSec === 0 ? 0.05 * Math.min(rankOrder, 4) : Math.max(0.08, (gapSec / 60) / safePace);
           targetKm = Math.max(0, km - kmGap);
           shouldShow = km > 0.02;
+        } else if (isExtra) {
+          // 热门校/主队无真实秒差时不编造落点
+          shouldShow = false;
         } else {
+          const off = offsets[idx] ?? -1.8 * idx;
           targetKm = Math.max(0, km + (km > Math.abs(off) ? off : 0));
           shouldShow = km > Math.abs(off) * 0.5;
         }
       }
+      if (!shouldShow && isExtra) {
+        m.el.style.display = "none";
+        m.el.classList.remove("is-spotlight", "is-myteam");
+        continue;
+      }
+      m.el.style.display = "";
       const coords = this.getCoordsForKm(day, targetKm, routePaths);
       m.marker.setLngLat(coords);
       if (idx === 0) this.lastLeadCoords = coords;
       const team = tInfo ? teamMap.get(tInfo.teamId) : null;
-      const color = team?.tasuki?.primary || "#D70016";
-      const teamLabel = team?.shortName || tInfo?.name || "集团";
-      const tipText = `第${idx + 1}名 · ${teamLabel}${tInfo?.runnerName ? ` · ${tInfo.runnerName}` : ""}${tInfo?.gap ? ` · ${tInfo.gap}` : ""}`;
+      const color = tInfo?.color || team?.tasuki?.primary || "#D70016";
+      const teamLabel = tInfo?.shortName || team?.shortName || tInfo?.name || "集团";
+      const displayRank = Number(tInfo?.rank) || (idx + 1);
+      const tipText = `第${displayRank}名 · ${teamLabel}${tInfo?.runnerName ? ` · ${tInfo.runnerName}` : ""}${tInfo?.gap ? ` · ${tInfo.gap}` : ""}`;
       if (m.lastTip !== tipText) {
         m.lastTip = tipText;
         const tipEl = m.el.querySelector(".ml-runner-tip");
@@ -921,17 +937,81 @@ export class Hakone3DMap {
           const label = m.el.querySelector(".ml-runner-label");
           if (label) label.textContent = nextLabel;
         }
+        m.el.style.zIndex = "10";
       } else {
         const dot = m.el.querySelector(".ml-runner-chase-dot");
         if (dot && m.lastColor !== color) {
           m.lastColor = color;
           dot.style.background = color;
         }
+        const badgeText = String(tInfo?.badgeText || "").trim();
+        const showPill = Boolean(badgeText);
+        m.el.classList.toggle("is-spotlight", showPill);
+        m.el.classList.toggle("is-myteam", tInfo?.kind === "myteam");
+        const pillEl = m.el.querySelector(".ml-runner-pill");
+        if (pillEl) {
+          if (showPill) {
+            if (pillEl.textContent !== badgeText) pillEl.textContent = badgeText;
+            pillEl.style.setProperty("--pill-color", color);
+          } else if (pillEl.textContent) {
+            pillEl.textContent = "";
+          }
+        }
+        m.el.style.zIndex = tInfo?.kind === "myteam" ? "12" : (showPill ? "11" : "6");
         m.el.style.opacity = shouldShow ? "0.96" : "0";
       }
     }
 
+    this.layoutSpotlightPills();
     this._stepFollowCamera(day, km, routePaths);
+  }
+
+  // 在总览缩放下自动避免焦点校小胶囊与「领跑」气泡重叠；放大或拉大秒差后自动贴回圆点上方
+  layoutSpotlightPills() {
+    if (!this.ready || !this.map || !this.runnerMarkers.length) return;
+    const occupied = [];
+    const lead = this.runnerMarkers[0];
+    if (lead && lead.el.style.display !== "none") {
+      const lp = this.map.project(lead.marker.getLngLat());
+      const leadText = lead.el.querySelector(".ml-runner-label")?.textContent || "领跑";
+      const lw = Math.max(76, Math.min(200, leadText.length * 10.5 + 22));
+      occupied.push({ x1: lp.x - lw / 2 - 4, x2: lp.x + lw / 2 + 4, y1: lp.y - 40, y2: lp.y - 10 });
+      occupied.push({ x1: lp.x - 10, x2: lp.x + 10, y1: lp.y - 10, y2: lp.y + 10 });
+    }
+    const intersects = (a, b) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+    for (let idx = 1; idx < this.runnerMarkers.length; idx++) {
+      const m = this.runnerMarkers[idx];
+      if (!m || m.el.style.display === "none" || !m.el.classList.contains("is-spotlight")) continue;
+      const pill = m.el.querySelector(".ml-runner-pill");
+      if (!pill || !pill.textContent) continue;
+      const p = this.map.project(m.marker.getLngLat());
+      const w = Math.max(54, Math.min(130, pill.textContent.length * 9.5 + 16));
+      const h = 19;
+      const candidates = [
+        { mode: "above", y1: p.y - 11 - h, y2: p.y - 11, val: 11 },
+        { mode: "below", y1: p.y + 12, y2: p.y + 12 + h, val: 12 },
+        { mode: "below", y1: p.y + 34, y2: p.y + 34 + h, val: 34 },
+        { mode: "below", y1: p.y + 56, y2: p.y + 56 + h, val: 56 },
+        { mode: "above-far", y1: p.y - 42 - h, y2: p.y - 42, val: 42 },
+      ];
+      let chosen = candidates[0];
+      for (const c of candidates) {
+        const box = { x1: p.x - w / 2 - 3, x2: p.x + w / 2 + 3, y1: c.y1, y2: c.y2 };
+        if (!occupied.some((o) => intersects(box, o))) {
+          chosen = c;
+          break;
+        }
+      }
+      const finalBox = { x1: p.x - w / 2 - 3, x2: p.x + w / 2 + 3, y1: chosen.y1, y2: chosen.y2 };
+      occupied.push(finalBox);
+      m.el.classList.toggle("is-pill-below", chosen.mode === "below");
+      m.el.classList.toggle("is-pill-above-far", chosen.mode === "above-far");
+      if (chosen.mode === "below") {
+        m.el.style.setProperty("--pill-top", `${chosen.val}px`);
+      } else if (chosen.mode === "above-far") {
+        m.el.style.setProperty("--pill-bottom", `${chosen.val}px`);
+      }
+    }
   }
 
   // 2026 前十队真实竞速专用渲染：每队严格按各自真实公里数贴线定位
@@ -945,11 +1025,17 @@ export class Hakone3DMap {
       const m = this.runnerMarkers[idx];
       const item = rankedItems[idx];
       if (!m || !item) {
-        if (m) m.el.style.display = "none";
+        if (m) {
+          m.el.style.display = "none";
+          m.el.classList.remove("is-spotlight", "is-myteam");
+        }
         continue;
       }
       m.el.style.display = "";
       m.el.style.opacity = "1";
+      m.el.classList.remove("is-spotlight", "is-myteam", "is-pill-below", "is-pill-above-far");
+      const pillEl = m.el.querySelector(".ml-runner-pill");
+      if (pillEl && pillEl.textContent) pillEl.textContent = "";
       const coords = this.getCoordsForKm(day, item.km, routePaths);
       m.marker.setLngLat(coords);
       if (idx === 0) this.lastLeadCoords = coords;

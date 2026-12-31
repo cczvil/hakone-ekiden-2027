@@ -259,8 +259,9 @@ def parse_jaic_team_standings(standings_html: str, course_data: dict[str, Any], 
 
     rows_parsed.sort(key=lambda r: r["rank"])
     lead_elapsed = rows_parsed[0]["elapsed"]
-    top_teams: list[dict[str, Any]] = []
-    for idx, row in enumerate(rows_parsed[:3], start=1):
+    finished_flag = bool(is_finished or leg_num >= 7)
+    standings: list[dict[str, Any]] = []
+    for idx, row in enumerate(rows_parsed, start=1):
         resolved = resolve_team(row["rawTeam"], alias_index)
         if resolved:
             tid = resolved["id"]
@@ -269,13 +270,26 @@ def parse_jaic_team_standings(standings_html: str, course_data: dict[str, Any], 
             norm_jp = unicodedata.normalize("NFKC", row["rawTeam"]).strip()
             tname = NON_FEATURED_CN_NAMES.get(norm_jp, norm_jp)
             tid = f"team_{row['bib'] or idx}"
-        gap = "完赛夺冠" if (idx == 1 and (is_finished or leg_num == 7)) else ("领跑" if idx == 1 else format_gap_seconds(row["elapsed"] - lead_elapsed))
-        top_teams.append({"rank": idx, "teamId": tid, "name": tname, "gap": gap})
+        gap = (
+            "完赛夺冠"
+            if (idx == 1 and finished_flag)
+            else ("领跑" if idx == 1 else format_gap_seconds(row["elapsed"] - lead_elapsed))
+        )
+        standings.append({
+            "rank": idx,
+            "teamId": tid,
+            "name": tname,
+            "gap": gap,
+            "time": row["timeText"],
+        })
+    top_teams = [
+        {"rank": s["rank"], "teamId": s["teamId"], "name": s["name"], "gap": s["gap"]}
+        for s in standings[:3]
+    ]
 
     date_str = course_data.get("date", "2027-01-01")
     start_cst = course_data.get("startTimeCst", "08:15")
     time_cst = cst_from_start_and_elapsed(start_cst, lead_elapsed)
-    finished_flag = bool(is_finished or leg_num >= 7)
     mode = "finished" if finished_flag else "live"
     km = float(leg_obj["endKm"])
     checkpoint = f"{leg_obj['to']}（完赛）" if finished_flag else f"{leg_obj['to']}（第{leg_num}中继所通过）"
@@ -297,6 +311,7 @@ def parse_jaic_team_standings(standings_html: str, course_data: dict[str, Any], 
         "source": "jaic_official",
         "sourceLabel": "JAIC 官方完赛速报" if finished_flag else "JAIC 官方实时速报",
         "topTeams": top_teams,
+        "standings": standings,
         "note": note,
     }
 
@@ -315,7 +330,9 @@ def payload_signature(payload: dict[str, Any] | None) -> tuple[Any, ...]:
     if not payload:
         return ()
     tops = tuple((t.get("teamId"), t.get("name"), t.get("gap")) for t in payload.get("topTeams", []))
-    return (payload.get("mode"), payload.get("leg"), payload.get("km"), payload.get("checkpoint"), tops)
+    standings = payload.get("standings") or []
+    st_head = tuple((s.get("teamId"), s.get("gap")) for s in standings[:10])
+    return (payload.get("mode"), payload.get("leg"), payload.get("km"), payload.get("checkpoint"), tops, len(standings), st_head)
 
 
 def git_commit_and_push_live(output_path: Path, payload: dict[str, Any], proxy: str = "") -> None:
@@ -350,15 +367,16 @@ def build_gun_start_payload(course_data: dict[str, Any], now_cst: datetime | Non
     legs = course_data.get("legs") or []
     first_leg = legs[0] if legs else {"leg": 1, "from": "群马县厅"}
     teams = course_data.get("featuredTeams") or []
-    top_teams = [
+    standings = [
         {
             "rank": idx,
             "teamId": team["id"],
             "name": team["name"],
             "gap": "领跑" if idx == 1 else "",
         }
-        for idx, team in enumerate(teams[:3], start=1)
+        for idx, team in enumerate(teams, start=1)
     ]
+    top_teams = standings[:3]
     return {
         "edition": int(course_data.get("edition", 71)),
         "mode": "live",
@@ -371,6 +389,7 @@ def build_gun_start_payload(course_data: dict[str, Any], now_cst: datetime | Non
         "source": "gun_auto_start",
         "sourceLabel": "已鸣枪 · 自动推演",
         "topTeams": top_teams,
+        "standings": standings,
         "note": f"第 {course_data.get('edition', 71)} 回新年驿传已于北京时间 {start_cst} 群马县厅鸣枪起跑，正按配速实时推演；第 1 中继所通过后将自动同步 JAIC 官方速报。",
     }
 
@@ -379,14 +398,15 @@ def build_default_payload(course_data: dict[str, Any], mode: str = "pre_race") -
     legs = course_data.get("legs") or []
     first_leg = legs[0] if legs else {"leg": 1, "from": "群马县厅", "startTimeCst": "08:15"}
     teams = course_data.get("featuredTeams") or []
-    top_teams = []
-    for idx, team in enumerate(teams[:3], start=1):
-        top_teams.append({
+    standings = []
+    for idx, team in enumerate(teams, start=1):
+        standings.append({
             "rank": idx,
             "teamId": team["id"],
             "name": team["name"],
             "gap": "待起跑" if (idx == 1 and mode == "pre_race") else ("领跑" if idx == 1 else ""),
         })
+    top_teams = standings[:3]
     date_str = course_data.get("date", "2027-01-01")
     start_cst = course_data.get("startTimeCst", first_leg.get("startTimeCst", "08:15"))
     return {
@@ -401,6 +421,7 @@ def build_default_payload(course_data: dict[str, Any], mode: str = "pre_race") -
         "source": mode if mode == "pre_race" else "manual_override",
         "sourceLabel": MODE_LABELS.get(mode, "站长手动校准"),
         "topTeams": top_teams,
+        "standings": standings,
         "note": f"{date_str} 北京时间 {start_cst}（日本时间 09:15）鸣枪起跑，比赛日同步更新领先集团位置与区间战况。",
     }
 
@@ -428,9 +449,9 @@ def build_manual_payload(args: argparse.Namespace, course_data: dict[str, Any]) 
         raw_tops = [t["id"] for t in featured[:3]]
 
     raw_gaps = [s.strip() for s in args.gaps.split(",") if s.strip()] if args.gaps else []
-    top_teams: list[dict[str, Any]] = []
+    standings: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
-    for raw_name in raw_tops[:3]:
+    for raw_name in raw_tops[:20]:
         team = resolve_team(raw_name, alias_index)
         if not team:
             choices = ", ".join(t["id"] for t in featured)
@@ -438,20 +459,21 @@ def build_manual_payload(args: argparse.Namespace, course_data: dict[str, Any]) 
         if team["id"] in seen_ids:
             raise ValueError(f"领先企业队存在重复: {team['name']}")
         seen_ids.add(team["id"])
-        rank = len(top_teams) + 1
+        rank = len(standings) + 1
         if rank == 1:
             gap = "待起跑" if args.mode == "pre_race" else "领跑"
         else:
             gap = raw_gaps[rank - 2] if len(raw_gaps) >= rank - 1 else ""
-        top_teams.append({
+        standings.append({
             "rank": rank,
             "teamId": team["id"],
             "name": team["name"],
             "gap": gap,
         })
 
-    if not top_teams:
+    if not standings:
         raise ValueError("至少需要提供 1 支领先企业队 (--top)")
+    top_teams = standings[:3]
 
     time_cst = validate_time_cst(args.time_cst) if args.time_cst else datetime.now(CST).strftime("%H:%M")
     date_str = course_data.get("date", "2027-01-01")
@@ -475,6 +497,7 @@ def build_manual_payload(args: argparse.Namespace, course_data: dict[str, Any]) 
         "source": "manual_override",
         "sourceLabel": MODE_LABELS.get(args.mode, "站长手动校准"),
         "topTeams": top_teams,
+        "standings": standings,
         "note": note,
     }
 

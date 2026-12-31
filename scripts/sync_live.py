@@ -151,14 +151,16 @@ def strip_html(raw_html: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def extract_top_teams(text: str, alias_index: list[tuple[str, dict[str, Any]]]) -> list[dict[str, Any]]:
-    """按出现顺序提取最多 3 支不重复高校，并尝试捕获附近时间差。"""
+def extract_standings(text: str, alias_index: list[tuple[str, dict[str, Any]]]) -> list[dict[str, Any]]:
+    """提取最多 21 所不重复高校的实时排名，并尝试捕获附近时间差。"""
     found: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
-    # 先尝试按 1位/2位/3位 显式模式提取
-    explicit_pattern = re.compile(r"([123])\s*[位\.．]\s*([^\s、,，。/／|]{2,12})")
+    # 先尝试按 1位..21位 显式模式提取
+    explicit_pattern = re.compile(r"(\d{1,2})\s*[位\.．]\s*([^\s、,，。/／|]{2,12})")
     for m in explicit_pattern.finditer(text):
         rank = int(m.group(1))
+        if not (1 <= rank <= 21):
+            continue
         team = resolve_team(m.group(2), alias_index)
         if team and team["id"] not in seen_ids:
             seen_ids.add(team["id"])
@@ -168,12 +170,11 @@ def extract_top_teams(text: str, alias_index: list[tuple[str, dict[str, Any]]]) 
             found.append({"rank": rank, "teamId": team["id"], "name": team["name"], "gap": gap})
     if len(found) >= 1:
         found.sort(key=lambda x: x["rank"])
-        # 重新规范 rank 为 1..N
-        for i, item in enumerate(found[:3], start=1):
+        for i, item in enumerate(found[:21], start=1):
             item["rank"] = i
-        return found[:3]
+        return found[:21]
 
-    # 退化兜底：扫描文本中最早出现的 3 支不同学校
+    # 退化兜底：扫描文本中最早出现的最多 21 所不同学校
     hits: list[tuple[int, dict[str, Any]]] = []
     for alias, team in alias_index:
         if len(alias) < 2:
@@ -182,7 +183,7 @@ def extract_top_teams(text: str, alias_index: list[tuple[str, dict[str, Any]]]) 
         if pos != -1 and team["id"] not in {t["id"] for _, t in hits}:
             hits.append((pos, team))
     hits.sort(key=lambda x: x[0])
-    for i, (_, team) in enumerate(hits[:3], start=1):
+    for i, (_, team) in enumerate(hits[:21], start=1):
         found.append({
             "rank": i,
             "teamId": team["id"],
@@ -190,6 +191,11 @@ def extract_top_teams(text: str, alias_index: list[tuple[str, dict[str, Any]]]) 
             "gap": "领跑" if i == 1 else "",
         })
     return found
+
+
+def extract_top_teams(text: str, alias_index: list[tuple[str, dict[str, Any]]]) -> list[dict[str, Any]]:
+    """保持旧接口兼容：返回前 3 名。"""
+    return extract_standings(text, alias_index)[:3]
 
 
 def parse_live_html(
@@ -254,10 +260,11 @@ def parse_live_html(
         km = leg_obj["startKm"]
         checkpoint_name = checkpoint_name or f"{leg_obj['name']} 路段"
 
-    # 解析领先高校（没有识别出至少 1 支队伍说明页面无有效实时榜）
-    top_teams = extract_top_teams(text, alias_index)
-    if not top_teams:
+    # 解析领先与全榜高校（没有识别出至少 1 支队伍说明页面无有效实时榜）
+    standings = extract_standings(text, alias_index)
+    if not standings:
         return None
+    top_teams = standings[:3]
 
     # 提取日本时间并转北京时间
     time_match = re.search(r"(?:午前|午後)?\s*(\d{1,2}:\d{2})\s*(?:時点|現在|通過|速報)", text)
@@ -291,6 +298,7 @@ def parse_live_html(
         "sourceLabel": "自动抓取（日本速报页）",
         "sourceUrl": source_url,
         "topTeams": top_teams,
+        "standings": standings,
         "note": f"自动同步：{lead_name} 正领跑 {leg_obj['name']}（{checkpoint_name}），北京时间 {time_cst}。",
     }
 
@@ -322,19 +330,25 @@ def build_manual_payload(args: argparse.Namespace, teams_data: dict[str, Any], c
 
     raw_tops = [s.strip() for s in args.top.split(",") if s.strip()]
     raw_gaps = [s.strip() for s in args.gaps.split(",") if s.strip()] if args.gaps else []
-    top_teams: list[dict[str, Any]] = []
-    for idx, raw_name in enumerate(raw_tops[:3], start=1):
+    standings: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for raw_name in raw_tops[:21]:
         team = resolve_team(raw_name, alias_index)
         if not team:
             raise ValueError(f"无法匹配学校名或ID: {raw_name}")
+        if team["id"] in seen_ids:
+            continue
+        seen_ids.add(team["id"])
+        idx = len(standings) + 1
         if idx == 1:
             gap = "领跑"
         else:
             gap = raw_gaps[idx - 2] if len(raw_gaps) >= idx - 1 else ""
-        top_teams.append({"rank": idx, "teamId": team["id"], "name": team["name"], "gap": gap})
+        standings.append({"rank": idx, "teamId": team["id"], "name": team["name"], "gap": gap})
 
-    if not top_teams:
+    if not standings:
         raise ValueError("至少需要提供 1 支领先学校 (--top)")
+    top_teams = standings[:3]
 
     time_cst = args.time_cst or datetime.now(CST).strftime("%H:%M")
     if not re.match(r"^\d{2}:\d{2}$", time_cst):
@@ -357,6 +371,7 @@ def build_manual_payload(args: argparse.Namespace, teams_data: dict[str, Any], c
         "source": "manual_override",
         "sourceLabel": "站长手动校准",
         "topTeams": top_teams,
+        "standings": standings,
         "note": note,
     }
 
