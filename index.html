@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="箱根驿传" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png" />
-  <link rel="stylesheet" href="./styles.css?v=20261231b" />
+  <link rel="stylesheet" href="./styles.css?v=20261231c" />
 </head>
 <body>
   <!-- ========== 官网风悬浮顶栏：左红白方印 + 居中白底胶囊导航 + 右鲜红攻略块 ========== -->
@@ -81,7 +81,7 @@
     <section id="tab-overview" class="tab-panel active" role="tabpanel" aria-label="总览与入坑">
       <!-- 全屏大手町起跑主视觉 Hero（对标 hakone-ekiden.jp 官网） -->
       <div class="hero-visual">
-        <img class="hero-bg-img" src="./assets/hero-start.jpg" alt="东京大手町箱根驿传冬日清晨起跑氛围画面" />
+        <img class="hero-bg-img" src="./assets/hero-start.jpg?v=20261231c" fetchpriority="high" decoding="async" alt="东京大手町箱根驿传冬日清晨起跑氛围画面" />
         <div class="hero-scrim" aria-hidden="true"></div>
         <div class="hero-overlay-content">
           <div class="hero-kicker">第 <span class="hero-num">103</span> 回</div>
@@ -169,7 +169,7 @@
         <!-- 《强风吹拂》现实对照（配箱根芦之湖冬季摄影大片） -->
         <div class="section-spacer">
           <div class="kaze-feature-banner">
-            <img src="./assets/scene-hakone.jpg" alt="冬日清晨箱根芦之湖红鸟居与富士山" />
+            <img src="./assets/scene-hakone.jpg?v=20261231c" loading="lazy" decoding="async" alt="冬日清晨箱根芦之湖红鸟居与富士山" />
             <div class="kaze-banner-scrim"></div>
             <div class="kaze-banner-copy">
               <span class="red-dot-label light"><span class="dot"></span>Anime → Reality</span>
@@ -462,7 +462,7 @@
     <section id="tab-rankings" class="tab-panel" role="tabpanel" aria-label="动态排名走势与历代冠军" hidden>
       <!-- Sportsnavi 风金色富士山奔跑横幅 -->
       <div class="gold-fuji-banner">
-        <img src="./assets/banner-fuji.jpg" alt="浮世绘风格金底富士山与箱根驿传跑者" />
+        <img src="./assets/banner-fuji.jpg?v=20261231c" loading="lazy" decoding="async" alt="浮世绘风格金底富士山与箱根驿传跑者" />
         <div class="gold-banner-text">
           <span class="gold-ed-badge">第 103 回</span>
           <h2>箱根驿传 · 走势与荣耀</h2>
@@ -612,7 +612,7 @@
     <section id="tab-guide" class="tab-panel" role="tabpanel" aria-label="中国观众实战攻略" hidden>
       <div class="page-wrap">
         <div class="guide-hero-banner">
-          <img src="./assets/scene-hakone.jpg" alt="冬日箱根芦之湖与富士山" />
+          <img src="./assets/scene-hakone.jpg?v=20261231c" loading="lazy" decoding="async" alt="冬日箱根芦之湖与富士山" />
           <div class="guide-hero-scrim"></div>
           <div class="guide-hero-inner">
             <span class="red-dot-label light"><span class="dot"></span>Spectator Guide</span>
@@ -812,7 +812,7 @@
       <h3 id="group-qr-title">2027 箱根驿传观赛交流群</h3>
       <p class="qr-modal-sub">微信内长按识别二维码入群 · 1/1–1/3 早上一起看直播</p>
       <div class="qr-frame">
-        <img src="./assets/group-qr-2027.jpg" alt="2027 箱根驿传观赛交流群二维码" width="560" height="525" />
+        <img src="./assets/group-qr-2027.jpg" loading="lazy" decoding="async" alt="2027 箱根驿传观赛交流群二维码" width="560" height="525" />
       </div>
       <p class="qr-modal-fallback">满员或失效请私信小红书 / 抖音 <strong>@Zev带你看比赛</strong> 拉群</p>
       <button id="qr-copy-handle-btn" class="qr-copy-btn" type="button" data-copy-handle="Zev带你看比赛" data-platform="小红书 / 抖音">复制账号名：Zev带你看比赛</button>
@@ -872,6 +872,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=20261231b"></script>
+  <script type="module" src="./app.js?v=20261231c"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261231b";
-import { Hakone3DMap } from "./js/map3d.js?v=20261231b";
-import { initNewYearTab } from "./js/newyear.js?v=20261231b";
-import { setSplitFlap } from "./js/flipclock.js?v=20261231b";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261231c";
+import { Hakone3DMap } from "./js/map3d.js?v=20261231c";
+import { initNewYearTab } from "./js/newyear.js?v=20261231c";
+import { setSplitFlap } from "./js/flipclock.js?v=20261231c";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MY_TEAM_KEY = "hakone2027_my_team";
@@ -41,8 +41,9 @@ const QUIZ_QUESTIONS = [
 
 const state = {
   course: null, teams: [], teamMap: new Map(), liveStatus: null, rankings: null, entries: null, routeGeo: null,
-  athletes: null, athleteIndex: new Map(), activeAthlete: null,
-  replay2026: null, replaySpeed: 1, replayElapsedSec: 0,
+  athletes: null, athleteIndex: new Map(), activeAthlete: null, athletesPromise: null,
+  replay2026: null, replaySpeed: 1, replayElapsedSec: 0, replayPromise: null,
+  openDrawerTeamId: "",
   activeTab: "overview",
   mapEngine: "3d", // "3d" | "svg"
   map3d: null,
@@ -141,6 +142,11 @@ function switchTab(tab, updateHash = true) {
     });
   }
   if (tab === "rankings") renderRankingsChart();
+  if (tab === "teams") {
+    ensureAthletesLoaded().then(() => {
+      if (state.activeTab === "teams" && state.teamsView === "matrix") renderMatrix();
+    });
+  }
   if (tab === "newyear" && !state.newYearInitialized) {
     state.newYearInitialized = true;
     initNewYearTab($("newyear-root"));
@@ -805,6 +811,51 @@ function selectLeg(num) {
 function syncDayTabs() {
   document.querySelectorAll(".day-tab").forEach((b) => b.classList.toggle("active", b.dataset.day === state.day));
 }
+function ensureAthletesLoaded() {
+  if (state.athletes) return Promise.resolve(state.athletes);
+  if (state.athletesPromise) return state.athletesPromise;
+  state.athletesPromise = fetch("./data/athletes.json?v=20261231c")
+    .then((r) => {
+      if (!r.ok) throw new Error("选手档案加载失败");
+      return r.json();
+    })
+    .then((data) => {
+      state.athletes = data;
+      state.athleteIndex = new Map();
+      for (const [tid, list] of Object.entries(data.teams || {})) {
+        for (const a of list) {
+          state.athleteIndex.set(`${tid}::${a.name}`, a);
+          if (a.jpName) state.athleteIndex.set(`${tid}::${a.jpName}`, a);
+        }
+      }
+      return data;
+    })
+    .catch(() => {
+      state.athletesPromise = null;
+      return null;
+    });
+  return state.athletesPromise;
+}
+
+function ensureReplayLoaded() {
+  if (state.replay2026) return Promise.resolve(state.replay2026);
+  if (state.replayPromise) return state.replayPromise;
+  state.replayPromise = fetch("./data/replay-2026.json?v=20261231c")
+    .then((r) => {
+      if (!r.ok) throw new Error("回放数据加载失败");
+      return r.json();
+    })
+    .then((data) => {
+      state.replay2026 = data;
+      return data;
+    })
+    .catch(() => {
+      state.replayPromise = null;
+      return null;
+    });
+  return state.replayPromise;
+}
+
 function setViewMode(m) {
   state.viewMode = m;
   $("mode-live-btn").classList.toggle("active", m === "live");
@@ -815,6 +866,18 @@ function setViewMode(m) {
   if ($("replay-leaderboard")) $("replay-leaderboard").hidden = !isReplay;
   if (m === "live") { stopSim(); }
   if (isReplay) {
+    if (!state.replay2026) {
+      $("play-sim-btn").textContent = "加载中…";
+      ensureReplayLoaded().then((data) => {
+        if (!data || state.viewMode !== "replay") return;
+        syncReplayBounds();
+        $("sim-slider").value = (state.replayElapsedSec / 60).toFixed(2);
+        $("play-sim-btn").textContent = state.simPlaying ? "⏸ 暂停回放" : "▶ 播放回放";
+        state._lastTickerDomMs = 0;
+        updateRunnersAndTicker({ fast: false });
+      });
+      return;
+    }
     const maxSec = replayMaxSecForDay(state.day);
     if (state.replayElapsedSec >= maxSec - 2) state.replayElapsedSec = 0;
     syncReplayBounds();
@@ -1072,6 +1135,14 @@ function renderMatrix() {
 function openTeamDrawer(id) {
   const t = state.teamMap.get(id);
   if (!t) return;
+  state.openDrawerTeamId = id;
+  if (!state.athletes) {
+    ensureAthletesLoaded().then((data) => {
+      if (data && state.openDrawerTeamId === id && !$("team-drawer").hidden) {
+        openTeamDrawer(id);
+      }
+    });
+  }
   const isMine = state.myTeamId === t.id;
   const te = state.entries?.teams?.[t.id] || {};
   $("drawer-ribbon").style.background = tasukiBg(t.tasuki);
@@ -1130,7 +1201,7 @@ function openTeamDrawer(id) {
   $("team-drawer-backdrop").hidden = false;
   $("team-drawer").hidden = false;
 }
-function closeTeamDrawer() { $("team-drawer-backdrop").hidden = true; $("team-drawer").hidden = true; }
+function closeTeamDrawer() { state.openDrawerTeamId = ""; $("team-drawer-backdrop").hidden = true; $("team-drawer").hidden = true; }
 
 /* ========== 选手个人档案弹窗（全 21 校 336 人统一小入口） ========== */
 function findAthlete(teamId, name) {
@@ -1193,6 +1264,12 @@ function monogramChar(ath) {
 }
 
 function openAthleteModal(teamId, name) {
+  if (!state.athletes) {
+    ensureAthletesLoaded().then((data) => {
+      if (data) openAthleteModal(teamId, name);
+    });
+    return;
+  }
   const modal = $("athlete-modal");
   const backdrop = $("athlete-modal-backdrop");
   const body = $("athlete-modal-body");
@@ -1702,15 +1779,13 @@ async function pollLive() {
 
 async function init() {
   try {
-    const [courseR, teamsR, liveR, rankR, entriesR, geoR, athR, rpR] = await Promise.all([
+    const [courseR, teamsR, liveR, rankR, entriesR, geoR] = await Promise.all([
       fetch("./data/course.json"),
       fetch("./data/teams.json"),
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json?v=20261231b"),
-      fetch("./data/athletes.json?v=20261231b"),
-      fetch("./data/replay-2026.json?v=20261231b"),
+      fetch("./data/route-geojson.json?v=20261231c"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();
@@ -1720,19 +1795,6 @@ async function init() {
     state.rankings = await rankR.json();
     state.entries = await entriesR.json();
     state.routeGeo = await geoR.json();
-    if (rpR && rpR.ok) {
-      state.replay2026 = await rpR.json();
-    }
-    if (athR && athR.ok) {
-      state.athletes = await athR.json();
-      state.athleteIndex = new Map();
-      for (const [tid, list] of Object.entries(state.athletes.teams || {})) {
-        for (const a of list) {
-          state.athleteIndex.set(`${tid}::${a.name}`, a);
-          if (a.jpName) state.athleteIndex.set(`${tid}::${a.jpName}`, a);
-        }
-      }
-    }
 
     if (state.liveStatus.mode === "live" || state.liveStatus.mode === "finished") {
       state.viewMode = "live"; state.day = state.liveStatus.day || "outbound"; state.activeLegNum = state.liveStatus.leg || 1;
