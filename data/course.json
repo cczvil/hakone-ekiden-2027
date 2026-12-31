@@ -620,8 +620,8 @@
       }
     ],
     "weather": {
-      "updatedAt": "2026-12-29",
-      "sourceNote": "参考日本气象协会（tenki.jp）12/29 趋势预报，联网时自动同步 Open-Meteo 实时更新",
+      "updatedAt": "2026-12-31",
+      "sourceNote": "参考 Open-Meteo 12/31 趋势预报，联网时自动同步实时更新",
       "spots": [
         {
           "id": "tokyo",
@@ -630,10 +630,10 @@
           "lat": 35.6859,
           "lon": 139.7654,
           "baseline": {
-            "outbound": { "cond": "晴", "min": 4, "max": 11 },
-            "inbound": { "cond": "晴", "min": 4, "max": 11 }
+            "outbound": { "cond": "晴", "min": 1, "max": 9 },
+            "inbound": { "cond": "晴间多云", "min": 1, "max": 8 }
           },
-          "tip": "起跑清晨干冷（约 4°C），午后回暖，阴凉处穿风感明显。"
+          "tip": "起跑清晨干冷（约 1°C），午后回暖，阴凉处穿风感明显。"
         },
         {
           "id": "shonan",
@@ -642,10 +642,10 @@
           "lat": 35.3177,
           "lon": 139.3422,
           "baseline": {
-            "outbound": { "cond": "晴间多云", "min": 4, "max": 12 },
-            "inbound": { "cond": "晴间多云", "min": 4, "max": 12 }
+            "outbound": { "cond": "晴", "min": 4, "max": 8 },
+            "inbound": { "cond": "阴 / 多云", "min": 2, "max": 10 }
           },
-          "tip": "国道 134 号海风无遮挡，逆风极耗体能；晴天可远眺富士山。"
+          "tip": "国道 134 号海风无遮挡（1/2 阵风可达约 9.5 m/s），逆风极耗体能；晴天可远眺富士山。"
         },
         {
           "id": "hakone",
@@ -654,10 +654,10 @@
           "lat": 35.2039,
           "lon": 139.0285,
           "baseline": {
-            "outbound": { "cond": "晴间多云", "min": -1, "max": 7 },
-            "inbound": { "cond": "晴间多云", "min": -1, "max": 7 }
+            "outbound": { "cond": "晴间多云", "min": -4, "max": 0 },
+            "inbound": { "cond": "晴间多云", "min": -6, "max": 4 }
           },
-          "tip": "海拔 725–874 m 清晨常近零度，现场观赛务必羽绒、手套与暖贴。"
+          "tip": "海拔 725–874 m 往路全天接近冰点、复路清晨低至约 -6°C，现场观赛务必羽绒、手套与暖贴。"
         }
       ]
     },
