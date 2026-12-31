@@ -335,6 +335,46 @@ def git_commit_and_push_live(output_path: Path, payload: dict[str, Any], proxy: 
     print(f"已自动推送上线: {msg}")
 
 
+def build_gun_start_payload(course_data: dict[str, Any], now_cst: datetime | None = None) -> dict[str, Any] | None:
+    """若已到元旦 08:15 鸣枪时间（且在 6 小时赛程窗口内），生成自动起跑 live 状态。"""
+    date_str = course_data.get("date", "2027-01-01")
+    start_cst = course_data.get("startTimeCst", "08:15")
+    try:
+        start_dt = datetime.fromisoformat(f"{date_str}T{start_cst}:00+08:00")
+    except ValueError:
+        return None
+    now = now_cst.astimezone(CST) if now_cst else datetime.now(CST)
+    if now < start_dt or now > start_dt + timedelta(hours=6):
+        return None
+
+    legs = course_data.get("legs") or []
+    first_leg = legs[0] if legs else {"leg": 1, "from": "群马县厅"}
+    teams = course_data.get("featuredTeams") or []
+    top_teams = [
+        {
+            "rank": idx,
+            "teamId": team["id"],
+            "name": team["name"],
+            "gap": "领跑" if idx == 1 else "",
+        }
+        for idx, team in enumerate(teams[:3], start=1)
+    ]
+    return {
+        "edition": int(course_data.get("edition", 71)),
+        "mode": "live",
+        "leg": int(first_leg.get("leg", 1)),
+        "checkpoint": f"{first_leg.get('from', '群马县厅')}起点（已鸣枪）",
+        "km": 0.0,
+        "paceMinPerKm": 2.9,
+        "timestamp": start_dt.isoformat(timespec="seconds"),
+        "timeCst": start_cst,
+        "source": "gun_auto_start",
+        "sourceLabel": "已鸣枪 · 自动推演",
+        "topTeams": top_teams,
+        "note": f"第 {course_data.get('edition', 71)} 回新年驿传已于北京时间 {start_cst} 群马县厅鸣枪起跑，正按配速实时推演；第 1 中继所通过后将自动同步 JAIC 官方速报。",
+    }
+
+
 def build_default_payload(course_data: dict[str, Any], mode: str = "pre_race") -> dict[str, Any]:
     legs = course_data.get("legs") or []
     first_leg = legs[0] if legs else {"leg": 1, "from": "群马县厅", "startTimeCst": "08:15"}
@@ -496,11 +536,21 @@ def main(argv: list[str] | None = None) -> int:
                 continue
 
             if not payload:
-                print(f"[{now_str}] JAIC 尚无中继所通过成绩（赛前或第 1 区进行中），保持现有状态。")
-                if not args.watch:
-                    return 0
-                time.sleep(interval)
-                continue
+                cur_mode = ""
+                if args.output.exists():
+                    try:
+                        cur_mode = str(load_json(args.output).get("mode", ""))
+                    except (OSError, json.JSONDecodeError):
+                        cur_mode = ""
+                gun_payload = build_gun_start_payload(course_data) if cur_mode == "pre_race" else None
+                if gun_payload:
+                    payload = gun_payload
+                else:
+                    print(f"[{now_str}] JAIC 尚无中继所通过成绩（赛前或第 1 区进行中），保持现有状态。")
+                    if not args.watch:
+                        return 0
+                    time.sleep(interval)
+                    continue
 
             if args.dry_run:
                 print(json.dumps(payload, ensure_ascii=False, indent=2))

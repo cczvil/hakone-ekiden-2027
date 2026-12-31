@@ -1,11 +1,13 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261231d";
-import { Hakone3DMap } from "./js/map3d.js?v=20261231d";
-import { initNewYearTab } from "./js/newyear.js?v=20261231d";
-import { setSplitFlap } from "./js/flipclock.js?v=20261231d";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261231e";
+import { Hakone3DMap } from "./js/map3d.js?v=20261231e";
+import { initNewYearTab } from "./js/newyear.js?v=20261231e";
+import { setSplitFlap } from "./js/flipclock.js?v=20261231e";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MY_TEAM_KEY = "hakone2027_my_team";
 const A2HS_DISMISSED_KEY = "hakone2027_a2hs_dismissed";
+const NY_GREET_DISMISSED_KEY = "hakone2027_ny_greet_2027_dismissed";
+const NY_CONFETTI_SEEN_KEY = "hakone2027_ny_confetti_2027_seen";
 let deferredInstallPrompt = null;
 
 const NODE_INFO = {
@@ -864,7 +866,7 @@ function syncDayTabs() {
 function ensureAthletesLoaded() {
   if (state.athletes) return Promise.resolve(state.athletes);
   if (state.athletesPromise) return state.athletesPromise;
-  state.athletesPromise = fetch("./data/athletes.json?v=20261231d")
+  state.athletesPromise = fetch("./data/athletes.json?v=20261231e")
     .then((r) => {
       if (!r.ok) throw new Error("选手档案加载失败");
       return r.json();
@@ -890,7 +892,7 @@ function ensureAthletesLoaded() {
 function ensureReplayLoaded() {
   if (state.replay2026) return Promise.resolve(state.replay2026);
   if (state.replayPromise) return state.replayPromise;
-  state.replayPromise = fetch("./data/replay-2026.json?v=20261231d")
+  state.replayPromise = fetch("./data/replay-2026.json?v=20261231e")
     .then((r) => {
       if (!r.ok) throw new Error("回放数据加载失败");
       return r.json();
@@ -1730,6 +1732,7 @@ function bindEvents() {
   $("download-ics-btn").addEventListener("click", downloadIcs);
   setupA2hs();
   setupGroupQrModal();
+  setupNewYearGreeting();
   document.querySelectorAll("[data-copy-handle]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const handle = btn.dataset.copyHandle || "Zev带你看比赛";
@@ -1838,6 +1841,98 @@ function setupA2hs() {
   $("a2hs-modal-backdrop").addEventListener("click", closeA2hsModal);
 }
 
+function launchNewYearConfetti(durationMs = 2600) {
+  const canvas = document.createElement("canvas");
+  canvas.id = "ny-confetti-canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;";
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) { canvas.remove(); return; }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = window.innerWidth;
+  let h = window.innerHeight;
+  const resize = () => {
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+
+  const colors = ["#D70016", "#F59E0B", "#FDE68A", "#FFF7ED", "#DC2626"];
+  const pieces = Array.from({ length: 42 }, () => ({
+    x: Math.random() * w,
+    y: -16 - Math.random() * Math.min(180, h * 0.25),
+    vx: (Math.random() - 0.5) * 90,
+    vy: 140 + Math.random() * 190,
+    size: 5 + Math.random() * 6,
+    ratio: 0.45 + Math.random() * 0.35,
+    angle: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 7,
+    color: colors[Math.floor(Math.random() * colors.length)],
+  }));
+
+  const startTs = performance.now();
+  let lastTs = startTs;
+  const fadeMs = 650;
+  const tick = (now) => {
+    const elapsed = now - startTs;
+    if (elapsed >= durationMs) {
+      canvas.remove();
+      return;
+    }
+    const dt = Math.min(0.05, Math.max(0.008, (now - lastTs) / 1000));
+    lastTs = now;
+    const alpha = elapsed > durationMs - fadeMs ? Math.max(0, (durationMs - elapsed) / fadeMs) : 1;
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = alpha * 0.92;
+    for (const p of pieces) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 65 * dt;
+      p.vx *= 0.992;
+      p.angle += p.spin * dt;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -(p.size * p.ratio) / 2, p.size, p.size * p.ratio);
+      ctx.restore();
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function setupNewYearGreeting() {
+  const bar = $("ny-greet-bar");
+  const closeBtn = $("ny-greet-close");
+  if (!bar) return;
+
+  const force = new URLSearchParams(window.location.search).get("ny") === "1";
+  const nowMs = Date.now();
+  const winStart = Date.parse("2026-12-31T22:00:00+08:00");
+  const winEnd = Date.parse("2027-01-03T23:59:59+08:00");
+  if (!force && (nowMs < winStart || nowMs > winEnd)) return;
+  if (!force && localStorage.getItem(NY_GREET_DISMISSED_KEY) === "1") return;
+
+  bar.hidden = false;
+  closeBtn?.addEventListener("click", () => {
+    bar.hidden = true;
+    localStorage.setItem(NY_GREET_DISMISSED_KEY, "1");
+  });
+
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const seen = localStorage.getItem(NY_CONFETTI_SEEN_KEY) === "1";
+  if (!reduceMotion && (force || !seen)) {
+    if (!force) localStorage.setItem(NY_CONFETTI_SEEN_KEY, "1");
+    requestAnimationFrame(() => launchNewYearConfetti(2600));
+  }
+}
+
 async function checkNewYearLiveBanner() {
   const banner = $("ny-live-banner");
   const textEl = $("ny-live-banner-text");
@@ -1888,7 +1983,7 @@ async function init() {
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json?v=20261231d"),
+      fetch("./data/route-geojson.json?v=20261231e"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();

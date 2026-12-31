@@ -1,18 +1,23 @@
-name: 同步新年驿传预演赛况
+name: 同步新年驿传实时赛况
 
 on:
-  # 手机打开 GitHub App 即可一键手动预演校准或切换状态
+  # 2027-01-01 云端自动抓取 JAIC 速报（UTC 00:00–05:59 = 北京时间 08:00–13:59）
+  schedule:
+    - cron: "*/5 0-5 1 1 *"
+
+  # 手机打开 GitHub App 也可一键触发 JAIC 抓取或手动校准
   workflow_dispatch:
     inputs:
       action:
         description: "执行方式"
         type: choice
         options:
+          - auto_jaic
           - manual
           - set_pre_race
           - set_live
           - set_finished
-        default: manual
+        default: auto_jaic
       leg:
         description: "手动校准：区间号 (1-7)"
         type: string
@@ -57,9 +62,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 执行新年驿传校准或状态切换
+      - name: 执行新年驿传同步或手动校准
         env:
-          ACTION: ${{ github.event.inputs.action || 'manual' }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.inputs.action || 'auto_jaic' }}
           LEG: ${{ github.event.inputs.leg }}
           CHECKPOINT: ${{ github.event.inputs.checkpoint }}
           KM: ${{ github.event.inputs.km }}
@@ -68,7 +74,9 @@ jobs:
           GAPS: ${{ github.event.inputs.gaps }}
           NOTE: ${{ github.event.inputs.note }}
         run: |
-          if [ "$ACTION" = "set_pre_race" ]; then
+          if [ "$EVENT_NAME" = "schedule" ] || [ "$ACTION" = "auto_jaic" ]; then
+            python3 scripts/sync_newyear.py --auto-jaic
+          elif [ "$ACTION" = "set_pre_race" ]; then
             python3 scripts/sync_newyear.py --set-mode pre_race
           elif [ "$ACTION" = "set_live" ]; then
             python3 scripts/sync_newyear.py --set-mode live
@@ -96,4 +104,5 @@ jobs:
           git config user.email "bot@zwtravel.lol"
           git add data/newyear-live.json
           git commit -m "chore: update newyear ekiden live data"
+          git pull --rebase --autostash origin main
           git push

@@ -448,16 +448,16 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20261231d", html)
-        self.assertIn("app.js?v=20261231d", html)
+        self.assertIn("styles.css?v=20261231e", html)
+        self.assertIn("app.js?v=20261231e", html)
         self.assertIn('id="athlete-modal"', html)
         self.assertIn('id="athlete-modal-backdrop"', html)
         app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./data/athletes.json?v=20261231d", app_js)
-        self.assertIn("./data/route-geojson.json?v=20261231d", app_js)
-        self.assertIn("./data/replay-2026.json?v=20261231d", app_js)
+        self.assertIn("./data/athletes.json?v=20261231e", app_js)
+        self.assertIn("./data/route-geojson.json?v=20261231e", app_js)
+        self.assertIn("./data/replay-2026.json?v=20261231e", app_js)
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
-        self.assertIn("newyear-route-geojson.json?v=20261231d", ny_js)
+        self.assertIn("newyear-route-geojson.json?v=20261231e", ny_js)
         self.assertIn("ny-sun-mark", html)
 
     def test_3d_terrain_suite_integrity(self) -> None:
@@ -644,6 +644,30 @@ class TestSyncLive(unittest.TestCase):
         app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
         self.assertIn("liveTickTimer", app_js)
         self.assertIn("checkNewYearLiveBanner", app_js)
+
+    def test_newyear_greeting_and_gun_auto_start(self) -> None:
+        html = (sync_live.ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="ny-greet-bar"', html)
+        self.assertIn('id="ny-greet-close"', html)
+        app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn("setupNewYearGreeting", app_js)
+        self.assertIn("launchNewYearConfetti", app_js)
+
+        course = sync_newyear.load_json(sync_newyear.COURSE_PATH)
+        before_gun = sync_newyear.datetime.fromisoformat("2027-01-01T08:10:00+08:00")
+        after_gun = sync_newyear.datetime.fromisoformat("2027-01-01T08:16:00+08:00")
+        self.assertIsNone(sync_newyear.build_gun_start_payload(course, before_gun))
+        gun = sync_newyear.build_gun_start_payload(course, after_gun)
+        self.assertIsNotNone(gun)
+        self.assertEqual(gun["mode"], "live")
+        self.assertEqual(gun["source"], "gun_auto_start")
+        self.assertEqual(gun["timeCst"], "08:15")
+
+        wf = (sync_live.ROOT / ".github" / "workflows" / "sync-newyear.yml").read_text(encoding="utf-8")
+        self.assertIn("schedule:", wf)
+        self.assertIn("*/5 0-5 1 1 *", wf)
+        self.assertIn("--auto-jaic", wf)
+        self.assertNotIn("预演", wf)
 
 
 if __name__ == "__main__":
