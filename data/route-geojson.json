@@ -4,6 +4,16 @@
   "description": "第103回箱根驿传官方高精度赛道（1,013 点贴路坐标与逐点海拔，数据源自 MIT 开源项目 nagix/hakone-ekiden，Copyright (c) 2021-2022 Akihiko Kusanagi）",
   "attribution": "nagix/hakone-ekiden (MIT License)",
   "cameras": {
+    "topdown": {
+      "label": "高空俯瞰",
+      "center": [
+        139.395,
+        35.438
+      ],
+      "zoom": 9.0,
+      "pitch": 18,
+      "bearing": 0
+    },
     "overview": {
       "label": "山海全景",
       "center": [

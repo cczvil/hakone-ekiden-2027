@@ -191,6 +191,17 @@ function buildRouteSegmentsGeoJson(geo, getElevationFn) {
   return { type: "FeatureCollection", features };
 }
 
+function parseGapSeconds(gapStr) {
+  const s = String(gapStr ?? "").trim();
+  if (!s) return null;
+  if (/领跑|领先|并列/.test(s)) return 0;
+  const mmss = s.match(/^\+?\s*(\d{1,2})\s*[:：分]\s*(\d{1,2})/);
+  if (mmss) return Number(mmss[1]) * 60 + Number(mmss[2]);
+  const secOnly = s.match(/^\+?\s*(\d{1,3})\s*秒/);
+  if (secOnly) return Number(secOnly[1]);
+  return null;
+}
+
 function findAnchorId(layers, ids, fallbackSymbol = false) {
   for (const id of ids) {
     if (layers.some((l) => l.id === id)) return id;
@@ -219,7 +230,7 @@ export class Hakone3DMap {
     this.initializing = false;
     this.day = "outbound";
     this.activeLeg = 1;
-    this.basemap = "satellite"; // "satellite" | "relief" | "vector"
+    this.basemap = "vector"; // "vector" | "satellite" | "relief"
     this.exaggeration = 2.6;
     this.routeColorMode = "elevation"; // "elevation" | "leg"
     this.autoFollow = false;
@@ -258,15 +269,15 @@ export class Hakone3DMap {
 
       await Promise.all([loadStylesheet(MAPLIBRE_CSS), loadScript(MAPLIBRE_JS)]);
       const ml = window.maplibregl;
-      const ov = this.geo.cameras.overview;
+      const initCam = this.geo.cameras.topdown || this.geo.cameras.overview;
 
       this.map = new ml.Map({
         container,
         style: OPENFREEMAP_STYLE,
-        center: ov.center,
-        zoom: ov.zoom,
-        pitch: ov.pitch,
-        bearing: ov.bearing,
+        center: initCam.center,
+        zoom: initCam.zoom,
+        pitch: initCam.pitch,
+        bearing: initCam.bearing,
         maxPitch: 82,
         attributionControl: false,
       });
@@ -514,7 +525,7 @@ export class Hakone3DMap {
           this.onSelectNode(lm.key);
         });
         new ml.Marker({ element: btn, anchor: "bottom" }).setLngLat(lm.coords).addTo(this.map);
-        if (lm.key === "peak") lmItems.push({ el: btn, minZoom: 10.2 });
+        if (lm.key === "peak") lmItems.push({ el: btn, minZoom: 10.6 });
       }
       const syncLmVisibility = () => {
         const z = this.map.getZoom();
@@ -558,7 +569,10 @@ export class Hakone3DMap {
       this.initializing = false;
       this.setBasemap(this.basemap);
       this.updateActiveLegStyle(this.day, this.activeLeg);
-      this.onStatusChange("正在加载高程瓦片并检测 3D 地形…", false);
+      this.fitTopdown(0);
+      syncPeakVisibility();
+      syncLmVisibility();
+      this.onStatusChange("高空俯瞰实时地图就绪 · 拖拽旋转或切 3D 视角", false);
       this.startDemVerification();
       this.onReady();
       return true;
@@ -588,7 +602,7 @@ export class Hakone3DMap {
           clearTimeout(this.demCheckTimer);
           this.demCheckTimer = null;
         }
-        this.onStatusChange("3D 地形已激活（箱根 874m / 富士 3776m）· 拖拽可 360° 旋转", false);
+        this.onStatusChange("高空俯瞰实时地图就绪 · 3D 地形已激活（874m / 3776m）", false);
         return;
       }
       if (this.demCheckAttempts >= 3 || (this.demErrorCount >= 3 && this.demCheckAttempts >= 2)) {
@@ -620,9 +634,44 @@ export class Hakone3DMap {
       this.map.setLayoutProperty("relief-basemap", "visibility", mode === "relief" ? "visible" : "none");
     }
     if (this.map.getLayer("terrain-hillshade")) {
-      const hsExag = mode === "relief" ? 0.72 : (mode === "vector" ? 0.88 : 0.85);
+      const hsExag = mode === "relief" ? 0.72 : (mode === "vector" ? 0.68 : 0.85);
       this.map.setPaintProperty("terrain-hillshade", "hillshade-exaggeration", hsExag);
     }
+  }
+
+  getRouteBounds() {
+    let minLng = Infinity;
+    let maxLng = -Infinity;
+    let minLat = Infinity;
+    let maxLat = -Infinity;
+    for (const feat of this.geo.features || []) {
+      for (const pt of feat.geometry?.coordinates || []) {
+        if (pt[0] < minLng) minLng = pt[0];
+        if (pt[0] > maxLng) maxLng = pt[0];
+        if (pt[1] < minLat) minLat = pt[1];
+        if (pt[1] > maxLat) maxLat = pt[1];
+      }
+    }
+    if (!Number.isFinite(minLng)) return null;
+    return [[minLng, minLat], [maxLng, maxLat]];
+  }
+
+  fitTopdown(duration = 0) {
+    if (!this.ready || !this.map) return;
+    const bounds = this.getRouteBounds();
+    if (!bounds) return;
+    const isMobile = window.innerWidth <= 680;
+    const padding = isMobile
+      ? { top: 68, bottom: 64, left: 52, right: 56 }
+      : { top: 64, bottom: 58, left: 74, right: 74 };
+    this.map.fitBounds(bounds, {
+      padding,
+      pitch: 18,
+      bearing: 0,
+      maxZoom: 10.8,
+      duration,
+      essential: true,
+    });
   }
 
   setExaggeration(val) {
@@ -812,12 +861,13 @@ export class Hakone3DMap {
     return this.autoFollow;
   }
 
-  updateRunners(day, km, routePaths, topTeams, teamMap) {
+  updateRunners(day, km, routePaths, topTeams, teamMap, paceMinPerKm = 2.95) {
     if (!this.ready) return;
     this.lastRoutePaths = routePaths;
     this.lastLeadKm = km;
 
     const offsets = [0, -1.8, -3.4];
+    const safePace = Math.max(2.2, Number(paceMinPerKm) || 2.95);
     for (let idx = 0; idx < this.runnerMarkers.length; idx++) {
       const m = this.runnerMarkers[idx];
       if (!m) continue;
@@ -826,12 +876,24 @@ export class Hakone3DMap {
         continue;
       }
       m.el.style.display = "";
+      const tInfo = topTeams[idx];
       const off = offsets[idx];
-      const targetKm = Math.max(0, km + (km > Math.abs(off) ? off : 0));
+      let targetKm = km;
+      let shouldShow = true;
+      if (idx > 0) {
+        const gapSec = parseGapSeconds(tInfo?.gap);
+        if (gapSec !== null) {
+          const kmGap = gapSec === 0 ? 0.06 * idx : Math.max(0.08, (gapSec / 60) / safePace);
+          targetKm = Math.max(0, km - kmGap);
+          shouldShow = km > 0.02;
+        } else {
+          targetKm = Math.max(0, km + (km > Math.abs(off) ? off : 0));
+          shouldShow = km > Math.abs(off) * 0.5;
+        }
+      }
       const coords = this.getCoordsForKm(day, targetKm, routePaths);
       m.marker.setLngLat(coords);
       if (idx === 0) this.lastLeadCoords = coords;
-      const tInfo = topTeams[idx];
       const team = tInfo ? teamMap.get(tInfo.teamId) : null;
       const color = team?.tasuki?.primary || "#D70016";
       const teamLabel = team?.shortName || tInfo?.name || "集团";
@@ -862,7 +924,7 @@ export class Hakone3DMap {
           m.lastColor = color;
           dot.style.background = color;
         }
-        m.el.style.opacity = km > Math.abs(off) * 0.5 ? "0.96" : "0";
+        m.el.style.opacity = shouldShow ? "0.96" : "0";
       }
     }
 
@@ -973,6 +1035,11 @@ export class Hakone3DMap {
     if (!this.ready || !this.map) return;
     if (presetKey === "follow") {
       this.toggleAutoFollow();
+      return;
+    }
+    if (presetKey === "topdown") {
+      this.setAutoFollow(false);
+      this.fitTopdown(900);
       return;
     }
     this.setAutoFollow(false);

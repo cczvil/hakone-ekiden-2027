@@ -4,6 +4,16 @@
   "edition": 71,
   "totalDistanceKm": 100.0,
   "cameras": {
+    "topdown": {
+      "label": "高空俯瞰",
+      "center": [
+        139.189,
+        36.333
+      ],
+      "zoom": 10.2,
+      "pitch": 18,
+      "bearing": 0
+    },
     "overview": {
       "center": [
         139.18,

@@ -4,14 +4,14 @@
  * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
  */
 
-import { setSplitFlap } from "./flipclock.js?v=20261231c";
+import { setSplitFlap } from "./flipclock.js?v=20261231d";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "ny-styles";
 const POLL_INTERVAL_MS = 60_000;
 const COURSE_URL = "./data/newyear-course.json";
 const LIVE_URL = "./data/newyear-live.json";
-const GEO_URL = "./data/newyear-route-geojson.json?v=20261231c";
+const GEO_URL = "./data/newyear-route-geojson.json?v=20261231d";
 
 const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
 const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
@@ -937,8 +937,8 @@ function injectStyles() {
 
 .ny-map-workbench {
   display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 2.1fr) minmax(290px, 1fr);
+  gap: 18px;
   align-items: start;
 }
 .ny-map-frame {
@@ -970,6 +970,40 @@ function injectStyles() {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   justify-content: flex-start;
 }
+.ny-cam-row-sub[hidden], .ny-live-strip[hidden], .ny-slider-row[hidden] { display: none !important; }
+.ny-cam-right-tools { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+.ny-cam-sub-toggle {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #E5E7EB;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ny-cam-sub-toggle:hover, .ny-cam-sub-toggle[aria-expanded="true"] {
+  border-color: var(--gold-light, #E5C77A);
+  color: var(--gold-light, #E5C77A);
+  background: rgba(197, 155, 67, 0.14);
+}
+.ny-live-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: rgba(215, 0, 22, 0.06);
+  border: 1px solid rgba(215, 0, 22, 0.18);
+  color: #7F1D1D;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ny-chip-btn.is-xs { padding: 3px 9px; font-size: 11.5px; }
 .ny-cam-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; }
 .ny-cam-divider { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.18); margin: 0 2px; }
 .ny-cam-label { font-size: 11.5px; font-weight: 800; color: var(--gold-light, #E5C77A); margin-right: 3px; white-space: nowrap; }
@@ -1012,7 +1046,7 @@ function injectStyles() {
 .ny-3d-status.is-warn { color: #FBBF24; font-weight: 700; }
 
 .ny-3d-wrap { position: relative; }
-.ny-map-3d { width: 100%; height: 470px; background: #C8DCEE; }
+.ny-map-3d { width: 100%; height: 560px; background: #DCE7F2; }
 .ny-3d-legend {
   position: absolute;
   left: 10px;
@@ -1501,8 +1535,9 @@ function injectStyles() {
   .ny-tasuki-ribbon { width: 80px; height: 186px; border-width: 5px; }
   .ny-tasuki-vtext { font-size: 17px; }
   .ny-tasuki-vtext.is-long { font-size: 14px; }
-  .ny-map-3d { height: 350px; }
+  .ny-map-3d { height: clamp(400px, 55vh, 490px); }
   .ny-cam-bar { padding: 8px 10px; }
+  .ny-cam-right-tools { margin-left: 0; }
   .ny-cam-divider { display: none; }
   .ny-3d-status { margin-left: 0; white-space: normal; }
   .ny-3d-legend { left: 8px; bottom: 44px; padding: 3px 7px; gap: 5px; }
@@ -1765,11 +1800,13 @@ export async function initNewYearTab(containerEl) {
     previewLive: null,
     activeLeg: Number(live?.leg || legs[0]?.leg || 1),
     viewMode: live?.mode && live.mode !== "pre_race" ? "live" : "sim",
+    userOverrodeMode: false,
     mapEngine: "3d", // "3d" | "svg"
     simMin: 0,
     simPlaying: false,
     simTimer: null,
     pollTimer: null,
+    liveTickTimer: null,
     countdownTimer: null,
     selectedCorpId: "",
     alumniFilter: "all",
@@ -1779,7 +1816,7 @@ export async function initNewYearTab(containerEl) {
     map3d: null,
     map3dReady: false,
     map3dInitStarted: false,
-    basemap: "satellite",
+    basemap: "vector",
     exaggeration: 2.4,
     routeColorMode: "elevation",
     autoFollow: false,
@@ -1861,17 +1898,30 @@ export async function initNewYearTab(containerEl) {
     }
 
     if (state.viewMode === "live" && lv && lv.mode !== "pre_race") {
+      const paceMinPerKm = Math.max(2.2, Number(lv.paceMinPerKm || 2.9));
       let km = lv.mode === "finished" ? totalKm : Number(lv.km || 0);
+      let diffMin = 0;
+      let displayTimeCst = lv.timeCst || startTimeCst;
       if (lv.mode === "live" && lv.timestamp) {
-        const diffMin = (Date.now() - Date.parse(lv.timestamp)) / 60000;
-        if (diffMin > 0 && diffMin < 45) {
-          km = Math.min(totalKm, km + Math.min(diffMin, 15) / Number(lv.paceMinPerKm || 2.9));
+        const rawDiff = (Date.now() - Date.parse(lv.timestamp)) / 60000;
+        if (rawDiff > 0 && rawDiff < 45) {
+          diffMin = Math.min(rawDiff, 25);
+          km = Math.min(totalKm, km + diffMin / paceMinPerKm);
+          const m = String(displayTimeCst).match(/^(\d{1,2}):(\d{2})$/);
+          if (m) {
+            const totalMin = Number(m[1]) * 60 + Number(m[2]) + Math.floor(diffMin);
+            displayTimeCst = `${String(Math.floor(totalMin / 60) % 24).padStart(2, "0")}:${String(totalMin % 60).padStart(2, "0")}`;
+          }
         }
       }
       return {
         km,
-        timeCst: lv.timeCst || startTimeCst,
-        modeLabel: lv.mode === "finished" ? "已完赛" : "实时赛况",
+        timeCst: displayTimeCst,
+        calibratedTimeCst: lv.timeCst || displayTimeCst,
+        diffMin: Math.round(diffMin),
+        paceMinPerKm,
+        raceMode: lv.mode,
+        modeLabel: lv.mode === "finished" ? "已完赛" : "实时追踪",
         isPreview: false,
         topTeams,
         note: lv.note || "",
@@ -1881,6 +1931,10 @@ export async function initNewYearTab(containerEl) {
     return {
       km: kmFromMin(state.simMin),
       timeCst: fmtCstFromStart(startTimeCst, state.simMin),
+      calibratedTimeCst: fmtCstFromStart(startTimeCst, state.simMin),
+      diffMin: 0,
+      paceMinPerKm: 2.9,
+      raceMode: lv?.mode || "pre_race",
       modeLabel: state.viewMode === "live" ? "赛前待机" : "演练模拟",
       isPreview: false,
       topTeams,
@@ -1893,7 +1947,7 @@ export async function initNewYearTab(containerEl) {
   root.innerHTML = `
     <!-- 1. 全幅群马日出 Hero -->
     <section class="ny-hero-visual">
-      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20261231c" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
+      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20261231d" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
       <div class="ny-hero-scrim" aria-hidden="true"></div>
       <div class="ny-festive-layer" aria-hidden="true">
         <span class="ny-mote" style="left:10%;width:8px;height:8px;--ny-dur:8.5s;--ny-delay:0s;--ny-drift:28px;"></span>
@@ -2010,20 +2064,24 @@ export async function initNewYearTab(containerEl) {
             <div class="ny-cam-bar" data-ny-cam-bar>
               <div class="ny-cam-row">
                 <div class="ny-cam-group">
-                  <span class="ny-cam-label">3D 视角</span>
-                  <button type="button" class="ny-cam-btn active" data-ny-cam="overview">群马全景</button>
+                  <span class="ny-cam-label">视角</span>
+                  <button type="button" class="ny-cam-btn active" data-ny-cam="topdown">高空俯瞰</button>
+                  <button type="button" class="ny-cam-btn" data-ny-cam="overview">群马全景</button>
                   <button type="button" class="ny-cam-btn" data-ny-cam="start">县厅起终点</button>
                   <button type="button" class="ny-cam-btn" data-ny-cam="kiryu">桐生赤城山麓</button>
                   <button type="button" class="ny-cam-btn" data-ny-cam="follow" data-ny-follow-btn aria-pressed="false">低空跟拍</button>
                 </div>
-                <span class="ny-3d-status" data-ny-3d-status>等待加载 3D 地形…</span>
+                <div class="ny-cam-right-tools">
+                  <span class="ny-3d-status" data-ny-3d-status>等待加载地图…</span>
+                  <button type="button" class="ny-cam-sub-toggle" data-ny-style-toggle aria-expanded="false">样式设置 ▾</button>
+                </div>
               </div>
-              <div class="ny-cam-row ny-cam-row-sub">
+              <div class="ny-cam-row ny-cam-row-sub" data-ny-cam-sub hidden>
                 <div class="ny-cam-group">
                   <span class="ny-cam-sub-label">底图</span>
-                  <button type="button" class="ny-cam-sub-btn active" data-ny-basemap="satellite">实景航拍</button>
+                  <button type="button" class="ny-cam-sub-btn" data-ny-basemap="satellite">实景航拍</button>
                   <button type="button" class="ny-cam-sub-btn" data-ny-basemap="relief">高程地形</button>
-                  <button type="button" class="ny-cam-sub-btn" data-ny-basemap="vector">清雅地图</button>
+                  <button type="button" class="ny-cam-sub-btn active" data-ny-basemap="vector">清雅地图</button>
                 </div>
                 <span class="ny-cam-divider" aria-hidden="true"></span>
                 <div class="ny-cam-group">
@@ -2063,7 +2121,11 @@ export async function initNewYearTab(containerEl) {
                 </div>
                 <span class="ny-sim-clock" data-ny-clock>${escapeHtml(startTimeCst)}</span>
               </div>
-              <div class="ny-slider-row">
+              <div class="ny-live-strip" data-ny-live-strip hidden>
+                <span data-ny-live-text>实时追踪中</span>
+                <button type="button" class="ny-chip-btn is-xs" data-ny-live-refresh>↻ 立即刷新</button>
+              </div>
+              <div class="ny-slider-row" data-ny-slider-row>
                 <span class="ny-slider-bound">${escapeHtml(startTimeCst)} 起跑</span>
                 <input type="range" min="0" max="${totalEndMin}" step="1" value="0" aria-label="新年驿传演练时间进度" data-ny-slider>
                 <span class="ny-slider-bound">${escapeHtml(fmtCstFromStart(startTimeCst, totalEndMin))} 完赛</span>
@@ -2128,7 +2190,7 @@ export async function initNewYearTab(containerEl) {
       <!-- D. 箱根毕业明星横幅 + 筛选画廊 -->
       <section id="ny-alumni-section">
         <div class="ny-alumni-banner">
-          <img src="./assets/ny-banner-alumni.jpg?v=20261231c" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
+          <img src="./assets/ny-banner-alumni.jpg?v=20261231d" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
           <div class="ny-alumni-scrim" aria-hidden="true"></div>
           <div class="ny-alumni-banner-copy">
             <span class="ny-dot-label light"><span class="dot"></span>Hakone → Corporate</span>
@@ -2353,9 +2415,55 @@ export async function initNewYearTab(containerEl) {
       state.map3d.setLayoutProperty("ny-relief-basemap", "visibility", mode === "relief" ? "visible" : "none");
     }
     if (state.map3d.getLayer("ny-hillshade")) {
-      const hsExag = mode === "relief" ? 0.72 : (mode === "vector" ? 0.88 : 0.85);
+      const hsExag = mode === "relief" ? 0.72 : (mode === "vector" ? 0.68 : 0.85);
       state.map3d.setPaintProperty("ny-hillshade", "hillshade-exaggeration", hsExag);
     }
+  }
+
+  function parseNyGapSeconds(gapStr) {
+    const s = String(gapStr ?? "").trim();
+    if (!s) return null;
+    if (/领跑|领先|并列/.test(s)) return 0;
+    const mmss = s.match(/^\+?\s*(\d{1,2})\s*[:：分]\s*(\d{1,2})/);
+    if (mmss) return Number(mmss[1]) * 60 + Number(mmss[2]);
+    const secOnly = s.match(/^\+?\s*(\d{1,3})\s*秒/);
+    if (secOnly) return Number(secOnly[1]);
+    return null;
+  }
+
+  function getNyRouteBounds() {
+    let minLng = Infinity;
+    let maxLng = -Infinity;
+    let minLat = Infinity;
+    let maxLat = -Infinity;
+    for (const feat of geo.features || []) {
+      for (const pt of feat.geometry?.coordinates || []) {
+        if (pt[0] < minLng) minLng = pt[0];
+        if (pt[0] > maxLng) maxLng = pt[0];
+        if (pt[1] < minLat) minLat = pt[1];
+        if (pt[1] > maxLat) maxLat = pt[1];
+      }
+    }
+    if (!Number.isFinite(minLng)) return null;
+    return [[minLng, minLat], [maxLng, maxLat]];
+  }
+
+  function fitNyTopdown(duration = 0) {
+    if (!state.map3dReady || !state.map3d) return;
+    const bounds = getNyRouteBounds();
+    if (!bounds) return;
+    const isMobile = window.innerWidth <= 680;
+    const padding = isMobile
+      ? { top: 60, bottom: 60, left: 52, right: 54 }
+      : { top: 60, bottom: 56, left: 76, right: 76 };
+    state.map3d.fitBounds(bounds, {
+      padding,
+      pitch: 18,
+      bearing: 0,
+      maxZoom: 11.4,
+      duration,
+      essential: true,
+    });
   }
 
   function setNyExaggeration(val) {
@@ -2453,6 +2561,11 @@ export async function initNewYearTab(containerEl) {
       setNyAutoFollow(!state.autoFollow);
       return;
     }
+    if (preset === "topdown") {
+      setNyAutoFollow(false);
+      fitNyTopdown(900);
+      return;
+    }
     setNyAutoFollow(false);
     const cam = geo.cameras?.[preset] || geo.cameras?.overview;
     if (cam) state.map3d.flyTo({ ...cam, duration: 1000 });
@@ -2471,7 +2584,7 @@ export async function initNewYearTab(containerEl) {
 
       await Promise.all([loadStylesheet(MAPLIBRE_CSS), loadScript(MAPLIBRE_JS)]);
       const ml = window.maplibregl;
-      const ov = geo.cameras?.overview || { center: [139.18, 36.36], zoom: 9.8, pitch: 62, bearing: -12 };
+      const ov = geo.cameras?.topdown || geo.cameras?.overview || { center: [139.189, 36.333], zoom: 10.2, pitch: 18, bearing: 0 };
 
       const map = new ml.Map({
         container,
@@ -2680,7 +2793,7 @@ export async function initNewYearTab(containerEl) {
         const markerEl = document.createElement("div");
         markerEl.className = i === 0 ? "ml-runner-lead" : "ml-runner-chase";
         if (i === 0) markerEl.innerHTML = `<span class="ml-runner-label">领跑</span><span class="ml-runner-core"></span>`;
-        const marker = new ml.Marker({ element: markerEl, anchor: "center" })
+        const marker = new ml.Marker({ element: markerEl, anchor: "center", opacityWhenCovered: "1" })
           .setLngLat(state.lastLeadLngLat)
           .addTo(map);
         state.runnerMarkers.push({ marker, el: markerEl });
@@ -2690,7 +2803,8 @@ export async function initNewYearTab(containerEl) {
       state.map3dReady = true;
       setNyBasemap(state.basemap);
       update3dActiveLeg();
-      setNyStatus("正在加载群马高程瓦片…", false);
+      fitNyTopdown(0);
+      setNyStatus("高空俯瞰实时地图就绪 · 可切 3D 视角", false);
       renderTickerAndMap(true);
 
       const checkNyDem = () => {
@@ -2707,7 +2821,7 @@ export async function initNewYearTab(containerEl) {
         if (elev !== null && Number.isFinite(elev) && elev > 400) {
           state.demVerified = true;
           if (state.demCheckTimer) { clearTimeout(state.demCheckTimer); state.demCheckTimer = null; }
-          setNyStatus("3D 群马地形已激活（赤城山 1828m）· 可拖拽旋转", false);
+          setNyStatus("高空俯瞰实时地图就绪 · 3D 地形已激活（赤城山 1828m）", false);
           return;
         }
         if (state.demCheckAttempts >= 3 || (state.demErrorCount >= 3 && state.demCheckAttempts >= 2)) {
@@ -2757,10 +2871,24 @@ export async function initNewYearTab(containerEl) {
     }
   }
 
-  function drawRunnersAtKm(km, topTeams) {
+  function drawRunnersAtKm(km, topTeams, paceMinPerKm = 2.9) {
+    const safePace = Math.max(2.2, Number(paceMinPerKm) || 2.9);
+    const computeChase = (idx, fallbackOff) => {
+      const gapSec = parseNyGapSeconds(topTeams[idx]?.gap);
+      if (gapSec !== null) {
+        const kmGap = gapSec === 0 ? 0.06 * idx : Math.max(0.08, (gapSec / 60) / safePace);
+        return { km: Math.max(0, km - kmGap), show: km > 0.02 };
+      }
+      return {
+        km: Math.max(0, km - (km > Math.abs(fallbackOff) ? Math.abs(fallbackOff) : 0)),
+        show: km > (idx === 1 ? 0.6 : 1.2),
+      };
+    };
+    const c2Info = computeChase(1, -1.8);
+    const c3Info = computeChase(2, -3.5);
     const leadLngLat = lngLatForKm(km);
-    const chase2LngLat = lngLatForKm(Math.max(0, km - (km > 1.2 ? 1.8 : 0)));
-    const chase3LngLat = lngLatForKm(Math.max(0, km - (km > 2.4 ? 3.5 : 0)));
+    const chase2LngLat = lngLatForKm(c2Info.km);
+    const chase3LngLat = lngLatForKm(c3Info.km);
     state.lastLeadLngLat = leadLngLat;
 
     const c1 = teamMap.get(topTeams[0]?.teamId)?.color || "#D70016";
@@ -2784,9 +2912,9 @@ export async function initNewYearTab(containerEl) {
       if (labelNode) labelNode.textContent = txt;
       if (coreNode) coreNode.style.background = c1;
       state.runnerMarkers[1].el.style.background = c2;
-      state.runnerMarkers[1].el.style.opacity = km > 0.6 ? "0.95" : "0";
+      state.runnerMarkers[1].el.style.opacity = c2Info.show ? "0.95" : "0";
       state.runnerMarkers[2].el.style.background = c3;
-      state.runnerMarkers[2].el.style.opacity = km > 1.2 ? "0.9" : "0";
+      state.runnerMarkers[2].el.style.opacity = c3Info.show ? "0.9" : "0";
 
       const now = Date.now();
       if (state.autoFollow && now > state.followFlyingUntil && now - state.lastFollowUpdateMs >= 140) {
@@ -2821,8 +2949,8 @@ export async function initNewYearTab(containerEl) {
 
     d1.setAttribute("cx", x1.toFixed(1)); d1.setAttribute("cy", y1.toFixed(1)); d1.setAttribute("fill", c1);
     pulse.setAttribute("cx", x1.toFixed(1)); pulse.setAttribute("cy", y1.toFixed(1)); pulse.setAttribute("fill", c1);
-    d2.setAttribute("cx", x2.toFixed(1)); d2.setAttribute("cy", y2.toFixed(1)); d2.setAttribute("fill", c2); d2.style.opacity = km > 0.6 ? "0.95" : "0";
-    d3.setAttribute("cx", x3.toFixed(1)); d3.setAttribute("cy", y3.toFixed(1)); d3.setAttribute("fill", c3); d3.style.opacity = km > 1.2 ? "0.9" : "0";
+    d2.setAttribute("cx", x2.toFixed(1)); d2.setAttribute("cy", y2.toFixed(1)); d2.setAttribute("fill", c2); d2.style.opacity = c2Info.show ? "0.95" : "0";
+    d3.setAttribute("cx", x3.toFixed(1)); d3.setAttribute("cy", y3.toFixed(1)); d3.setAttribute("fill", c3); d3.style.opacity = c3Info.show ? "0.9" : "0";
 
     calloutText.textContent = txt;
     const width = Math.max(108, Math.min(220, txt.length * 10.5 + 26));
@@ -2833,11 +2961,11 @@ export async function initNewYearTab(containerEl) {
     callout.setAttribute("transform", `translate(${cx.toFixed(1)},${cy.toFixed(1)})`);
   }
 
-  function animateRunnersTo(targetKm, topTeams, instant = false) {
+  function animateRunnersTo(targetKm, topTeams, instant = false, paceMinPerKm = 2.9) {
     if (state.animFrame) { cancelAnimationFrame(state.animFrame); state.animFrame = null; }
     if (instant || Math.abs(targetKm - state.displayKm) < 0.08) {
       state.displayKm = targetKm;
-      drawRunnersAtKm(targetKm, topTeams);
+      drawRunnersAtKm(targetKm, topTeams, paceMinPerKm);
       return;
     }
     const startKm = state.displayKm;
@@ -2846,7 +2974,7 @@ export async function initNewYearTab(containerEl) {
       const t = Math.min(1, (now - startTs) / 260);
       const eased = 1 - Math.pow(1 - t, 3);
       state.displayKm = startKm + (targetKm - startKm) * eased;
-      drawRunnersAtKm(state.displayKm, topTeams);
+      drawRunnersAtKm(state.displayKm, topTeams, paceMinPerKm);
       if (t < 1) state.animFrame = requestAnimationFrame(step);
       else state.animFrame = null;
     };
@@ -2872,11 +3000,40 @@ export async function initNewYearTab(containerEl) {
       return `<span class="ny-top3-chip"><span class="ny-top3-rank" style="background:${escapeHtml(team?.color || "#475569")}">${idx + 1}</span><span>${escapeHtml(label)}</span>${item.gap ? `<span class="ny-top3-gap">${escapeHtml(item.gap)}</span>` : ""}</span>`;
     }).join("");
 
+    const isLiveRacing = state.viewMode === "live" && cur.raceMode === "live" && !cur.isPreview;
+    const sliderRow = q("[data-ny-slider-row]");
+    const playBtn = q("[data-ny-play]");
+    const liveStrip = q("[data-ny-live-strip]");
+    const liveText = q("[data-ny-live-text]");
+    if (sliderRow) sliderRow.hidden = isLiveRacing;
+    if (playBtn) playBtn.hidden = isLiveRacing;
+    if (liveStrip && liveText) {
+      const showStrip = state.viewMode === "live" && !cur.isPreview;
+      liveStrip.hidden = !showStrip;
+      if (showStrip) {
+        if (cur.raceMode === "live") {
+          const ago = cur.diffMin > 0 ? `（约 ${cur.diffMin} 分钟前校准）` : "（刚刚校准）";
+          liveText.textContent = `实时追踪中 · 官方定点 ${cur.calibratedTimeCst} CST${ago} · 每 5 秒按配速平滑推进`;
+        } else if (cur.raceMode === "finished") {
+          liveText.textContent = "新年驿传已完赛 · 最终成绩已定格";
+        } else {
+          liveText.textContent = `赛前待机 · 2027-01-01 ${startTimeCst} CST 起跑后自动切换实时追踪`;
+        }
+      }
+    }
+
+    if (isLiveRacing && leg && leg.leg !== state.activeLeg) {
+      state.activeLeg = leg.leg;
+      update3dActiveLeg();
+      renderLegBadges();
+      renderLegSidebar();
+    }
+
     q("[data-ny-clock]").textContent = cur.timeCst;
     root.querySelectorAll("[data-ny-mode]").forEach((btn) => {
       btn.classList.toggle("active", !cur.isPreview && btn.dataset.nyMode === state.viewMode);
     });
-    animateRunnersTo(cur.km, cur.topTeams, instant);
+    animateRunnersTo(cur.km, cur.topTeams, instant, cur.paceMinPerKm);
   }
 
   function renderLegSidebar() {
@@ -3152,6 +3309,16 @@ export async function initNewYearTab(containerEl) {
       fly3dPreset(camKey);
     });
   });
+  q("[data-ny-style-toggle]")?.addEventListener("click", () => {
+    const sub = q("[data-ny-cam-sub]");
+    const btn = q("[data-ny-style-toggle]");
+    if (!sub || !btn) return;
+    const willOpen = sub.hidden;
+    sub.hidden = !willOpen;
+    btn.setAttribute("aria-expanded", String(willOpen));
+    btn.textContent = willOpen ? "收起样式 ▴" : "样式设置 ▾";
+  });
+  q("[data-ny-live-refresh]")?.addEventListener("click", () => pollLive(true));
   root.querySelectorAll("[data-ny-basemap]").forEach((b) => {
     b.addEventListener("click", () => {
       root.querySelectorAll("[data-ny-basemap]").forEach((x) => x.classList.remove("active"));
@@ -3180,6 +3347,7 @@ export async function initNewYearTab(containerEl) {
     btn.addEventListener("click", () => {
       state.previewLive = null;
       state.viewMode = btn.dataset.nyMode;
+      state.userOverrodeMode = state.viewMode !== "live";
       if (state.viewMode === "live") stopSim();
       renderTickerAndMap();
     });
@@ -3189,6 +3357,7 @@ export async function initNewYearTab(containerEl) {
     stopSim();
     state.previewLive = null;
     state.viewMode = "sim";
+    state.userOverrodeMode = true;
     state.simMin = Number(e.target.value);
     const l = legByKm(kmFromMin(state.simMin));
     if (l && l.leg !== state.activeLeg) {
@@ -3292,7 +3461,10 @@ export async function initNewYearTab(containerEl) {
       if (!res.ok) return;
       state.live = await res.json();
       if (!state.previewLive) {
-        if (state.live.mode === "live" && state.viewMode !== "sim") {
+        if (state.live.mode === "live" && !state.userOverrodeMode && state.viewMode !== "live") {
+          state.viewMode = "live";
+        }
+        if (state.live.mode === "live" && state.viewMode === "live") {
           state.activeLeg = Number(state.live.leg || state.activeLeg);
           update3dActiveLeg();
           renderLegBadges();
@@ -3316,6 +3488,11 @@ export async function initNewYearTab(containerEl) {
 
   state.countdownTimer = setInterval(updateCountdown, 1000);
   state.pollTimer = setInterval(() => pollLive(false), POLL_INTERVAL_MS);
+  state.liveTickTimer = setInterval(() => {
+    if (!state.previewLive && state.viewMode === "live" && state.live?.mode === "live" && isContainerVisible(containerEl)) {
+      renderTickerAndMap(false);
+    }
+  }, 5000);
 
   containerEl.__nyRefresh = () => {
     if (state.map3dReady) state.map3d.resize();

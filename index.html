@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="箱根驿传" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png" />
-  <link rel="stylesheet" href="./styles.css?v=20261231c" />
+  <link rel="stylesheet" href="./styles.css?v=20261231d" />
 </head>
 <body>
   <!-- ========== 官网风悬浮顶栏：左红白方印 + 居中白底胶囊导航 + 右鲜红攻略块 ========== -->
@@ -76,12 +76,22 @@
   <!-- 数据报错提示 -->
   <div id="data-error-banner" class="error-banner" hidden role="alert"></div>
 
+  <!-- 元旦直播中顶部直达条（仅 newyear-live.json 为 live 时显示） -->
+  <div id="ny-live-banner" class="ny-live-banner no-poster" hidden role="region" aria-label="新年驿传实时直播入口">
+    <div class="ny-live-banner-inner">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span class="ny-live-tag">元旦直播中</span>
+      <span id="ny-live-banner-text">第 71 回新年驿传正在进行</span>
+      <button id="ny-live-banner-btn" class="ny-live-go-btn" type="button">直达群马实时大地图 →</button>
+    </div>
+  </div>
+
   <main>
     <!-- ==================== 频道 1：总览与入坑（日本官网级主视觉大片） ==================== -->
     <section id="tab-overview" class="tab-panel active" role="tabpanel" aria-label="总览与入坑">
       <!-- 全屏大手町起跑主视觉 Hero（对标 hakone-ekiden.jp 官网） -->
       <div class="hero-visual">
-        <img class="hero-bg-img" src="./assets/hero-start.jpg?v=20261231c" fetchpriority="high" decoding="async" alt="东京大手町箱根驿传冬日清晨起跑氛围画面" />
+        <img class="hero-bg-img" src="./assets/hero-start.jpg?v=20261231d" fetchpriority="high" decoding="async" alt="东京大手町箱根驿传冬日清晨起跑氛围画面" />
         <div class="hero-scrim" aria-hidden="true"></div>
         <div class="hero-overlay-content">
           <div class="hero-kicker">第 <span class="hero-num">103</span> 回</div>
@@ -169,7 +179,7 @@
         <!-- 《强风吹拂》现实对照（配箱根芦之湖冬季摄影大片） -->
         <div class="section-spacer">
           <div class="kaze-feature-banner">
-            <img src="./assets/scene-hakone.jpg?v=20261231c" loading="lazy" decoding="async" alt="冬日清晨箱根芦之湖红鸟居与富士山" />
+            <img src="./assets/scene-hakone.jpg?v=20261231d" loading="lazy" decoding="async" alt="冬日清晨箱根芦之湖红鸟居与富士山" />
             <div class="kaze-banner-scrim"></div>
             <div class="kaze-banner-copy">
               <span class="red-dot-label light"><span class="dot"></span>Anime → Reality</span>
@@ -238,20 +248,24 @@
               <div id="cam-presets-bar" class="cam-presets-bar">
                 <div class="cam-row">
                   <div class="cam-group">
-                    <span class="cam-label">3D 视角</span>
-                    <button class="cam-btn active" data-cam="overview" type="button">山海全景</button>
+                    <span class="cam-label">视角</span>
+                    <button class="cam-btn active" data-cam="topdown" type="button">高空俯瞰</button>
+                    <button class="cam-btn" data-cam="overview" type="button">山海全景</button>
                     <button class="cam-btn" data-cam="mountain5" type="button">5区箱根绝壁</button>
                     <button class="cam-btn" data-cam="shonan3" type="button">湘南望富士</button>
                     <button id="cam-follow-btn" class="cam-btn" data-cam="follow" type="button" aria-pressed="false">低空跟拍</button>
                   </div>
-                  <span id="map3d-status" class="map3d-status">正在初始化地形…</span>
+                  <div class="cam-right-tools">
+                    <span id="map3d-status" class="map3d-status">正在初始化地图…</span>
+                    <button id="cam-style-toggle" class="cam-sub-toggle" type="button" aria-expanded="false" aria-controls="cam-row-sub">样式设置 ▾</button>
+                  </div>
                 </div>
-                <div class="cam-row cam-row-sub">
+                <div id="cam-row-sub" class="cam-row cam-row-sub" hidden>
                   <div class="cam-group">
                     <span class="cam-sub-label">底图</span>
-                    <button class="cam-sub-btn active" data-basemap="satellite" type="button">实景航拍</button>
+                    <button class="cam-sub-btn" data-basemap="satellite" type="button">实景航拍</button>
                     <button class="cam-sub-btn" data-basemap="relief" type="button">高程地形</button>
-                    <button class="cam-sub-btn" data-basemap="vector" type="button">清雅地图</button>
+                    <button class="cam-sub-btn active" data-basemap="vector" type="button">清雅地图</button>
                   </div>
                   <span class="cam-divider" aria-hidden="true"></span>
                   <div class="cam-group">
@@ -430,7 +444,11 @@
                   <span id="sim-clock-readout" class="sim-clock tnum">07:00</span>
                 </div>
               </div>
-              <div class="slider-row">
+              <div id="live-sync-strip" class="live-sync-strip" hidden>
+                <span id="live-sync-text">实时追踪中 · 官方定点校准</span>
+                <button id="live-refresh-btn" class="chip-btn chip-btn-xs" type="button">↻ 立即刷新</button>
+              </div>
+              <div id="sim-slider-wrap" class="slider-row">
                 <span id="sim-start-bound" class="slider-bound tnum">07:00 起跑</span>
                 <input id="sim-slider" type="range" min="0" max="320" step="0.1" value="0" aria-label="模拟比赛时间（北京时间07:00起经过分钟数）" />
                 <span id="sim-end-bound" class="slider-bound tnum">12:20 预计完赛</span>
@@ -462,7 +480,7 @@
     <section id="tab-rankings" class="tab-panel" role="tabpanel" aria-label="动态排名走势与历代冠军" hidden>
       <!-- Sportsnavi 风金色富士山奔跑横幅 -->
       <div class="gold-fuji-banner">
-        <img src="./assets/banner-fuji.jpg?v=20261231c" loading="lazy" decoding="async" alt="浮世绘风格金底富士山与箱根驿传跑者" />
+        <img src="./assets/banner-fuji.jpg?v=20261231d" loading="lazy" decoding="async" alt="浮世绘风格金底富士山与箱根驿传跑者" />
         <div class="gold-banner-text">
           <span class="gold-ed-badge">第 103 回</span>
           <h2>箱根驿传 · 走势与荣耀</h2>
@@ -612,7 +630,7 @@
     <section id="tab-guide" class="tab-panel" role="tabpanel" aria-label="中国观众实战攻略" hidden>
       <div class="page-wrap">
         <div class="guide-hero-banner">
-          <img src="./assets/scene-hakone.jpg?v=20261231c" loading="lazy" decoding="async" alt="冬日箱根芦之湖与富士山" />
+          <img src="./assets/scene-hakone.jpg?v=20261231d" loading="lazy" decoding="async" alt="冬日箱根芦之湖与富士山" />
           <div class="guide-hero-scrim"></div>
           <div class="guide-hero-inner">
             <span class="red-dot-label light"><span class="dot"></span>Spectator Guide</span>
@@ -872,6 +890,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=20261231c"></script>
+  <script type="module" src="./app.js?v=20261231d"></script>
 </body>
 </html>

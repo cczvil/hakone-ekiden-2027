@@ -448,16 +448,16 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20261231c", html)
-        self.assertIn("app.js?v=20261231c", html)
+        self.assertIn("styles.css?v=20261231d", html)
+        self.assertIn("app.js?v=20261231d", html)
         self.assertIn('id="athlete-modal"', html)
         self.assertIn('id="athlete-modal-backdrop"', html)
         app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./data/athletes.json?v=20261231c", app_js)
-        self.assertIn("./data/route-geojson.json?v=20261231c", app_js)
-        self.assertIn("./data/replay-2026.json?v=20261231c", app_js)
+        self.assertIn("./data/athletes.json?v=20261231d", app_js)
+        self.assertIn("./data/route-geojson.json?v=20261231d", app_js)
+        self.assertIn("./data/replay-2026.json?v=20261231d", app_js)
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
-        self.assertIn("newyear-route-geojson.json?v=20261231c", ny_js)
+        self.assertIn("newyear-route-geojson.json?v=20261231d", ny_js)
         self.assertIn("ny-sun-mark", html)
 
     def test_3d_terrain_suite_integrity(self) -> None:
@@ -612,6 +612,38 @@ class TestSyncLive(unittest.TestCase):
         self.assertEqual(rp["teams"][0]["overallTime"], "10:37:34")
         self.assertEqual(rp["teams"][8]["teamId"], "teikyo")
         self.assertTrue(rp["teams"][8]["inboundMassStart"])
+
+    def test_topdown_live_map_defaults(self) -> None:
+        hakone_geo = sync_live.load_json(sync_live.DATA_DIR / "route-geojson.json")
+        self.assertIn("topdown", hakone_geo["cameras"])
+        self.assertLessEqual(hakone_geo["cameras"]["topdown"]["pitch"], 25)
+        self.assertEqual(hakone_geo["cameras"]["topdown"]["bearing"], 0)
+
+        ny_geo = sync_live.load_json(sync_live.DATA_DIR / "newyear-route-geojson.json")
+        self.assertIn("topdown", ny_geo["cameras"])
+        self.assertLessEqual(ny_geo["cameras"]["topdown"]["pitch"], 25)
+        self.assertEqual(ny_geo["cameras"]["topdown"]["bearing"], 0)
+
+        map3d_js = (sync_live.ROOT / "js" / "map3d.js").read_text(encoding="utf-8")
+        self.assertIn('this.basemap = "vector";', map3d_js)
+        self.assertIn("fitTopdown(", map3d_js)
+        self.assertIn("parseGapSeconds(", map3d_js)
+
+        ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
+        self.assertIn('basemap: "vector",', ny_js)
+        self.assertIn("fitNyTopdown(", ny_js)
+        self.assertIn('data-ny-cam="topdown"', ny_js)
+        self.assertIn("liveTickTimer", ny_js)
+
+        html = (sync_live.ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('data-cam="topdown"', html)
+        self.assertIn('id="cam-style-toggle"', html)
+        self.assertIn('id="ny-live-banner"', html)
+        self.assertIn('id="live-sync-strip"', html)
+
+        app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn("liveTickTimer", app_js)
+        self.assertIn("checkNewYearLiveBanner", app_js)
 
 
 if __name__ == "__main__":

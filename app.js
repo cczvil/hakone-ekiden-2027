@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261231c";
-import { Hakone3DMap } from "./js/map3d.js?v=20261231c";
-import { initNewYearTab } from "./js/newyear.js?v=20261231c";
-import { setSplitFlap } from "./js/flipclock.js?v=20261231c";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20261231d";
+import { Hakone3DMap } from "./js/map3d.js?v=20261231d";
+import { initNewYearTab } from "./js/newyear.js?v=20261231d";
+import { setSplitFlap } from "./js/flipclock.js?v=20261231d";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MY_TEAM_KEY = "hakone2027_my_team";
@@ -51,7 +51,7 @@ const state = {
   quizAnswers: { vibe: "triple", moment: "mountain", color: "red" },
   day: "outbound", activeLegNum: 1, focusedNodeKey: null,
   viewMode: "sim", simMinutes: 0, simPlaying: false, simTimer: null,
-  pollTimer: null, countdownTimer: null,
+  pollTimer: null, liveTickTimer: null, countdownTimer: null, userOverrodeMode: false,
   rankEdition: "102", rankFocusTeamId: null, rankRevealCount: 5, rankReplayTimer: null,
   teamsView: "wall", matrixDay: "outbound", filterGroup: "all", searchQuery: "",
   posterMode: false,
@@ -458,14 +458,39 @@ function currentRunnerState() {
   if (state.viewMode === "live" && state.liveStatus && state.liveStatus.mode !== "pre_race") {
     const ld = state.liveStatus.day || "outbound";
     const maxD = dayMeta(ld).totalDistanceKm;
+    const paceMinPerKm = Math.max(2.2, Number(state.liveStatus.paceMinPerKm || 2.95));
     let km = state.liveStatus.mode === "finished" ? maxD : Number(state.liveStatus.km || 0);
+    let diffMin = 0;
+    let displayTimeCst = state.liveStatus.timeCst || fmtCst(minFromKm(ld, km));
     if (state.liveStatus.mode === "live" && state.liveStatus.timestamp) {
-      const diff = (Date.now() - Date.parse(state.liveStatus.timestamp)) / 60000;
-      if (diff > 0 && diff < 45) km = Math.min(maxD, km + Math.min(diff, 18) / Number(state.liveStatus.paceMinPerKm || 2.95));
+      const rawDiff = (Date.now() - Date.parse(state.liveStatus.timestamp)) / 60000;
+      if (rawDiff > 0 && rawDiff < 45) {
+        diffMin = Math.min(rawDiff, 25);
+        km = Math.min(maxD, km + diffMin / paceMinPerKm);
+        const baseParts = String(displayTimeCst).match(/^(\d{1,2}):(\d{2})$/);
+        if (baseParts) {
+          const totalMin = Number(baseParts[1]) * 60 + Number(baseParts[2]) + Math.floor(diffMin);
+          displayTimeCst = `${String(Math.floor(totalMin / 60) % 24).padStart(2, "0")}:${String(totalMin % 60).padStart(2, "0")}`;
+        }
+      }
     }
-    return { day: ld, km, timeCst: state.liveStatus.timeCst || fmtCst(minFromKm(ld, km)), modeLabel: state.liveStatus.mode === "finished" ? "比赛结束" : "定点校准", topTeams: topDef };
+    return {
+      day: ld, km, timeCst: displayTimeCst,
+      calibratedTimeCst: state.liveStatus.timeCst || displayTimeCst,
+      diffMin: Math.round(diffMin),
+      paceMinPerKm,
+      raceMode: state.liveStatus.mode,
+      modeLabel: state.liveStatus.mode === "finished" ? "比赛结束" : "实时追踪",
+      topTeams: topDef,
+    };
   }
-  return { day: state.day, km: kmFromMin(state.day, state.simMinutes), timeCst: fmtCst(state.simMinutes), modeLabel: state.viewMode === "live" ? "赛前待机" : "演练预览", topTeams: topDef };
+  return {
+    day: state.day, km: kmFromMin(state.day, state.simMinutes), timeCst: fmtCst(state.simMinutes),
+    calibratedTimeCst: fmtCst(state.simMinutes), diffMin: 0, paceMinPerKm: 2.95,
+    raceMode: state.liveStatus?.mode || "pre_race",
+    modeLabel: state.viewMode === "live" ? "赛前待机" : "演练预览",
+    topTeams: topDef,
+  };
 }
 
 function getRunnerForTeamLeg(teamId, legNum) {
@@ -713,11 +738,36 @@ function updateRunnersAndTicker(opts = {}) {
     $("runner-callout").setAttribute("transform", `translate(${cx.toFixed(1)},${cy.toFixed(1)})`);
   }
 
-  // 同步 3D 地图（60fps 连续丝滑推进）
+  // 同步 3D 地图（60fps 连续丝滑推进；实时模式下按真实秒差落点第 2/3 名）
   if (state.map3d?.ready) {
-    state.map3d.updateRunners(cur.day, cur.km, state.course.routePaths, top3, state.teamMap);
+    state.map3d.updateRunners(cur.day, cur.km, state.course.routePaths, top3, state.teamMap, cur.paceMinPerKm);
   }
   updateLegendElevation(ev);
+
+  // 实时模式下如推进公里数跨区，同步更新高亮区间与右侧伴看栏
+  if (state.viewMode === "live" && cur.raceMode === "live" && leg.leg !== state.activeLegNum) {
+    state.activeLegNum = leg.leg;
+    if (state.map3d?.ready) state.map3d.updateActiveLegStyle(cur.day, leg.leg);
+    renderMapSvgBadges();
+    renderLegPillsAndDetail();
+  }
+
+  const liveStrip = $("live-sync-strip");
+  const liveText = $("live-sync-text");
+  if (liveStrip && liveText) {
+    const showLiveStrip = state.viewMode === "live";
+    liveStrip.hidden = !showLiveStrip;
+    if (showLiveStrip) {
+      if (cur.raceMode === "live") {
+        const agoText = cur.diffMin > 0 ? `（约 ${cur.diffMin} 分钟前校准）` : "（刚刚校准）";
+        liveText.textContent = `实时追踪中 · 官方定点 ${cur.calibratedTimeCst} CST${agoText} · 每 5 秒按配速平滑推进`;
+      } else if (cur.raceMode === "finished") {
+        liveText.textContent = `赛事已完赛 · 最终成绩已定格`;
+      } else {
+        liveText.textContent = `赛前待机 · 2027-01-02 07:00 CST 起跑后自动切换实时追踪`;
+      }
+    }
+  }
 
   $("sim-clock-readout").textContent = cur.timeCst;
   const nowMs = performance.now();
@@ -814,7 +864,7 @@ function syncDayTabs() {
 function ensureAthletesLoaded() {
   if (state.athletes) return Promise.resolve(state.athletes);
   if (state.athletesPromise) return state.athletesPromise;
-  state.athletesPromise = fetch("./data/athletes.json?v=20261231c")
+  state.athletesPromise = fetch("./data/athletes.json?v=20261231d")
     .then((r) => {
       if (!r.ok) throw new Error("选手档案加载失败");
       return r.json();
@@ -840,7 +890,7 @@ function ensureAthletesLoaded() {
 function ensureReplayLoaded() {
   if (state.replay2026) return Promise.resolve(state.replay2026);
   if (state.replayPromise) return state.replayPromise;
-  state.replayPromise = fetch("./data/replay-2026.json?v=20261231c")
+  state.replayPromise = fetch("./data/replay-2026.json?v=20261231d")
     .then((r) => {
       if (!r.ok) throw new Error("回放数据加载失败");
       return r.json();
@@ -856,14 +906,18 @@ function ensureReplayLoaded() {
   return state.replayPromise;
 }
 
-function setViewMode(m) {
+function setViewMode(m, fromUser = false) {
   state.viewMode = m;
+  if (fromUser) state.userOverrodeMode = m !== "live";
   $("mode-live-btn").classList.toggle("active", m === "live");
   $("mode-sim-btn").classList.toggle("active", m === "sim");
   $("mode-replay-btn")?.classList.toggle("active", m === "replay");
   const isReplay = m === "replay";
+  const isLiveRacing = m === "live" && state.liveStatus?.mode === "live";
   if ($("replay-speed-group")) $("replay-speed-group").hidden = !isReplay;
   if ($("replay-leaderboard")) $("replay-leaderboard").hidden = !isReplay;
+  if ($("sim-slider-wrap")) $("sim-slider-wrap").hidden = isLiveRacing;
+  if ($("play-sim-btn")) $("play-sim-btn").hidden = isLiveRacing;
   if (m === "live") { stopSim(); }
   if (isReplay) {
     if (!state.replay2026) {
@@ -1570,6 +1624,22 @@ function bindEvents() {
     b.classList.add("active");
     if (state.map3d?.ready) state.map3d.flyToPreset(camKey);
   }));
+  $("cam-style-toggle")?.addEventListener("click", () => {
+    const sub = $("cam-row-sub");
+    const btn = $("cam-style-toggle");
+    if (!sub || !btn) return;
+    const willOpen = sub.hidden;
+    sub.hidden = !willOpen;
+    btn.setAttribute("aria-expanded", String(willOpen));
+    btn.textContent = willOpen ? "收起样式 ▴" : "样式设置 ▾";
+  });
+  $("live-refresh-btn")?.addEventListener("click", () => pollLive(true));
+  $("ny-live-banner-btn")?.addEventListener("click", () => {
+    switchTab("newyear");
+    setTimeout(() => {
+      document.getElementById("ny-map-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 180);
+  });
   document.querySelectorAll("[data-basemap]").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("[data-basemap]").forEach((x) => x.classList.remove("active"));
     b.classList.add("active");
@@ -1593,9 +1663,9 @@ function bindEvents() {
     state.day = b.dataset.day; state.activeLegNum = state.day === "outbound" ? 1 : 6; state.focusedNodeKey = null; state.simMinutes = 0; state.replayElapsedSec = 0; $("sim-slider").value = "0";
     syncDayTabs(); syncReplayBounds(); if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, state.activeLegNum); renderMapSvgBadges(); renderLegPillsAndDetail(); state._lastTickerDomMs = 0; updateRunnersAndTicker({ fast: false });
   }));
-  $("mode-live-btn").addEventListener("click", () => setViewMode("live"));
-  $("mode-sim-btn").addEventListener("click", () => setViewMode("sim"));
-  $("mode-replay-btn")?.addEventListener("click", () => setViewMode("replay"));
+  $("mode-live-btn").addEventListener("click", () => setViewMode("live", true));
+  $("mode-sim-btn").addEventListener("click", () => setViewMode("sim", true));
+  $("mode-replay-btn")?.addEventListener("click", () => setViewMode("replay", true));
   document.querySelectorAll(".speed-btn").forEach((b) => b.addEventListener("click", () => {
     state.replaySpeed = Number(b.dataset.speed) || 1;
     document.querySelectorAll(".speed-btn").forEach((x) => x.classList.toggle("active", x === b));
@@ -1612,7 +1682,7 @@ function bindEvents() {
       updateRunnersAndTicker({ fast: false });
       return;
     }
-    setViewMode("sim"); state.simMinutes = Number($("sim-slider").value);
+    setViewMode("sim", true); state.simMinutes = Number($("sim-slider").value);
     const l = legByKm(state.day, kmFromMin(state.day, state.simMinutes));
     if (l.leg !== state.activeLegNum) { state.activeLegNum = l.leg; if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, l.leg); renderMapSvgBadges(); renderLegPillsAndDetail(); }
     state._lastTickerDomMs = 0;
@@ -1768,13 +1838,46 @@ function setupA2hs() {
   $("a2hs-modal-backdrop").addEventListener("click", closeA2hsModal);
 }
 
-async function pollLive() {
+async function checkNewYearLiveBanner() {
+  const banner = $("ny-live-banner");
+  const textEl = $("ny-live-banner-text");
+  if (!banner || !textEl) return;
+  try {
+    const r = await fetch(`./data/newyear-live.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) return;
+    const ny = await r.json();
+    if (ny?.mode === "live") {
+      const lead = ny.topTeams?.[0]?.name || "";
+      const parts = [
+        `第 71 回新年驿传正在进行`,
+        ny.leg ? `${ny.leg}区` : "",
+        ny.km != null ? `${Number(ny.km).toFixed(1)} km` : "",
+        lead ? `领跑：${lead}` : "",
+      ].filter(Boolean);
+      textEl.textContent = parts.join(" · ");
+      banner.hidden = false;
+    } else {
+      banner.hidden = true;
+    }
+  } catch { /* ignore */ }
+}
+
+async function pollLive(force = false) {
   try {
     const r = await fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" });
-    if (!r.ok) return;
-    state.liveStatus = await r.json();
-    if (state.viewMode === "live" && state.activeTab === "map") updateRunnersAndTicker();
+    if (r.ok) {
+      state.liveStatus = await r.json();
+      if (state.liveStatus.mode === "live" && !state.userOverrodeMode && state.viewMode !== "live") {
+        state.day = state.liveStatus.day || state.day;
+        state.activeLegNum = Number(state.liveStatus.leg || state.activeLegNum);
+        syncDayTabs();
+        setViewMode("live", false);
+      } else if ((force || state.viewMode === "live") && state.activeTab === "map") {
+        updateRunnersAndTicker({ fast: false });
+      }
+    }
   } catch { /* ignore */ }
+  checkNewYearLiveBanner();
 }
 
 async function init() {
@@ -1785,7 +1888,7 @@ async function init() {
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json?v=20261231c"),
+      fetch("./data/route-geojson.json?v=20261231d"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();
@@ -1827,7 +1930,13 @@ async function init() {
     if (["overview", "map", "rankings", "teams", "guide", "newyear"].includes(h)) switchTab(h, false);
 
     state.countdownTimer = setInterval(updateCountdown, 1000);
-    state.pollTimer = setInterval(pollLive, 60000);
+    state.pollTimer = setInterval(() => pollLive(false), 60000);
+    state.liveTickTimer = setInterval(() => {
+      if (state.viewMode === "live" && state.liveStatus?.mode === "live" && state.activeTab === "map") {
+        updateRunnersAndTicker({ fast: false });
+      }
+    }, 5000);
+    checkNewYearLiveBanner();
   } catch (err) {
     $("data-error-banner").hidden = false;
     $("data-error-banner").textContent = `加载数据失败：${err.message}。请通过 HTTP 服务器访问。`;
