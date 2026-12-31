@@ -4,16 +4,16 @@
  * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
  */
 
-import { setSplitFlap } from "./flipclock.js?v=20270101b";
+import { setSplitFlap } from "./flipclock.js?v=20270101c";
 
 const NY_SPOTLIGHT_POOL = ["gmo", "toyota", "asahi", "honda", "fujitsu", "sg_holdings", "logisteed"];
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "ny-styles";
 const POLL_INTERVAL_MS = 60_000;
-const COURSE_URL = "./data/newyear-course.json";
+const COURSE_URL = "./data/newyear-course.json?v=20270101c";
 const LIVE_URL = "./data/newyear-live.json";
-const GEO_URL = "./data/newyear-route-geojson.json?v=20270101b";
+const GEO_URL = "./data/newyear-route-geojson.json?v=20270101c";
 
 const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
 const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
@@ -39,9 +39,9 @@ const ALUMNI_FILTERS = [
 const TOPIC_ITEMS = [
   {
     badge: "Pickup",
-    meta: "12/30 官方名单 · 5 区神仙打架",
+    meta: "1/1 当日换人已确认 · 5 区神仙打架",
     title: "黑田朝日、山川拓马、盐出翔太、山口智规四位 2026 届箱根新星齐聚 5 区",
-    desc: "GMO 卫冕战把黑田朝日排在 5 区 15.9 km，正面对撞丰田山川拓马、旭化成盐出翔太与 SG 控股山口智规；太田苍生暂藏替补席，元旦早间换人悬念拉满。",
+    desc: "GMO 卫冕战 1/1 07:00 官宣换人：太田苍生空降 1 区顶替鹤川正也，5 区黑田朝日正面对撞丰田山川拓马、旭化成盐出翔太与 SG 控股山口智规，纯本土阵容冲连霸。",
     leg: 5,
   },
   {
@@ -53,9 +53,9 @@ const TOPIC_ITEMS = [
   },
   {
     badge: "",
-    meta: "2 区本土王牌混战 · 替补席暗藏杀招",
+    meta: "2 区本土王牌混战 · 1/1 最终名单已锁",
     title: "平林清澄、相泽晃、青木瑠郁、筱原幸太朗决战 21.9 km 最长 2 区",
-    desc: "2 区汇聚多名本土王牌（含 Sanbelx 吉田响）；丰田将田泽廉与吉居骏恭、GMO 将太田苍生与外援特莫伊、旭化成将葛西润留在替补席，赛前换人仍是最大变数。",
+    desc: "2 区汇聚多名本土王牌（含 Sanbelx 吉田响）；1/1 早间 10 强仅 GMO 做出 1 区换人（启用太田苍生），丰田田泽廉与吉居骏恭、旭化成葛西润均确认留替补未出赛。",
     leg: 2,
   },
 ];
@@ -2101,7 +2101,7 @@ export async function initNewYearTab(containerEl) {
   root.innerHTML = `
     <!-- 1. 全幅群马日出 Hero -->
     <section class="ny-hero-visual">
-      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101b" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
+      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101c" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
       <div class="ny-hero-scrim" aria-hidden="true"></div>
       <div class="ny-festive-layer" aria-hidden="true">
         <span class="ny-mote" style="left:10%;width:8px;height:8px;--ny-dur:8.5s;--ny-delay:0s;--ny-drift:28px;"></span>
@@ -2360,7 +2360,7 @@ export async function initNewYearTab(containerEl) {
       <!-- D. 箱根毕业明星横幅 + 筛选画廊 -->
       <section id="ny-alumni-section">
         <div class="ny-alumni-banner">
-          <img src="./assets/ny-banner-alumni.jpg?v=20270101b" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
+          <img src="./assets/ny-banner-alumni.jpg?v=20270101c" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
           <div class="ny-alumni-scrim" aria-hidden="true"></div>
           <div class="ny-alumni-banner-copy">
             <span class="ny-dot-label light"><span class="dot"></span>Hakone → Corporate</span>
@@ -3448,7 +3448,7 @@ export async function initNewYearTab(containerEl) {
     const lms = Array.isArray(active.landmarks) ? active.landmarks : [];
     const legRunnersHtml = featuredTeams.filter((t) => t.lineup?.[String(active.leg)]).length
       ? `<div class="ny-leg-runners-box">
-          <div class="ny-leg-runners-title"><span>本区 10 强官方出赛选手</span><span>12/30 名单</span></div>
+          <div class="ny-leg-runners-title"><span>本区 10 强官方出赛选手</span><span>1/1 最终名单</span></div>
           <div class="ny-leg-runners-grid">
             ${featuredTeams.map((t) => {
               const r = t.lineup?.[String(active.leg)];

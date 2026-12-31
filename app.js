@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101b";
-import { Hakone3DMap } from "./js/map3d.js?v=20270101b";
-import { initNewYearTab } from "./js/newyear.js?v=20270101b";
-import { setSplitFlap } from "./js/flipclock.js?v=20270101b";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101c";
+import { Hakone3DMap } from "./js/map3d.js?v=20270101c";
+import { initNewYearTab } from "./js/newyear.js?v=20270101c";
+import { setSplitFlap } from "./js/flipclock.js?v=20270101c";
 
 const HAKONE_SPOTLIGHT_POOL = ["aoyama", "komazawa", "waseda", "kokugakuin", "chuo"];
 
@@ -1018,7 +1018,7 @@ function syncDayTabs() {
 function ensureAthletesLoaded() {
   if (state.athletes) return Promise.resolve(state.athletes);
   if (state.athletesPromise) return state.athletesPromise;
-  state.athletesPromise = fetch("./data/athletes.json?v=20270101b")
+  state.athletesPromise = fetch("./data/athletes.json?v=20270101c")
     .then((r) => {
       if (!r.ok) throw new Error("选手档案加载失败");
       return r.json();
@@ -1044,7 +1044,7 @@ function ensureAthletesLoaded() {
 function ensureReplayLoaded() {
   if (state.replay2026) return Promise.resolve(state.replay2026);
   if (state.replayPromise) return state.replayPromise;
-  state.replayPromise = fetch("./data/replay-2026.json?v=20270101b")
+  state.replayPromise = fetch("./data/replay-2026.json?v=20270101c")
     .then((r) => {
       if (!r.ok) throw new Error("回放数据加载失败");
       return r.json();
@@ -1915,12 +1915,14 @@ function bindEvents() {
       if (!$("a2hs-modal").hidden) closeA2hsModal();
       if ($("group-qr-modal") && !$("group-qr-modal").hidden) closeGroupQrModal();
       if ($("tip-modal") && !$("tip-modal").hidden) closeTipModal();
+      if ($("social-qr-modal") && !$("social-qr-modal").hidden) closeSocialQrModal();
     }
   });
   $("download-ics-btn").addEventListener("click", downloadIcs);
   setupA2hs();
   setupGroupQrModal();
   setupTipModal();
+  setupSocialQrModal();
   setupNewYearGreeting();
   document.querySelectorAll("[data-copy-handle]").forEach((btn) => {
     btn.addEventListener("click", async () => {
@@ -1988,7 +1990,7 @@ function setTipChannel(channel) {
   const img = $("tip-qr-img");
   const hint = $("tip-qr-hint");
   if (img) {
-    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101b" : "./assets/tip-wechat.jpg?v=20270101b";
+    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101c" : "./assets/tip-wechat.jpg?v=20270101c";
     img.alt = isAlipay ? "支付宝收款码" : "微信收款码";
     img.width = isAlipay ? 560 : 420;
     img.height = isAlipay ? 560 : 420;
@@ -2022,6 +2024,55 @@ function setupTipModal() {
   $("tip-modal-backdrop")?.addEventListener("click", closeTipModal);
   document.querySelectorAll("[data-tip-channel]").forEach((btn) => {
     btn.addEventListener("click", () => setTipChannel(btn.dataset.tipChannel));
+  });
+}
+
+function setSocialChannel(channel) {
+  const isDouyin = channel === "douyin";
+  const img = $("social-qr-img");
+  const hint = $("social-qr-hint");
+  const copyBtn = $("social-copy-btn");
+  if (img) {
+    img.src = isDouyin ? "./assets/social-douyin-qr.jpg?v=20270101c" : "./assets/social-xhs-qr.jpg?v=20270101c";
+    img.alt = isDouyin ? "抖音主页二维码" : "小红书主页二维码";
+    img.width = isDouyin ? 580 : 600;
+    img.height = isDouyin ? 866 : 819;
+  }
+  if (hint) {
+    hint.textContent = isDouyin
+      ? "抖音号：348538888 · 保存图片后打开抖音搜索页扫一扫"
+      : "小红书号：2651734028 · 截图保存后打开小红书扫一扫";
+  }
+  if (copyBtn) {
+    copyBtn.setAttribute("data-platform", isDouyin ? "抖音" : "小红书");
+  }
+  document.querySelectorAll("[data-social-channel]").forEach((btn) => {
+    const active = btn.dataset.socialChannel === (isDouyin ? "douyin" : "xhs");
+    btn.classList.toggle("active", active);
+    btn.classList.toggle("is-xhs", active && !isDouyin);
+    btn.classList.toggle("is-douyin", active && isDouyin);
+    btn.setAttribute("aria-selected", String(active));
+  });
+}
+function openSocialQrModal(channel = "xhs") {
+  if (!$("social-qr-backdrop") || !$("social-qr-modal")) return;
+  setSocialChannel(channel);
+  $("social-qr-backdrop").hidden = false;
+  $("social-qr-modal").hidden = false;
+}
+function closeSocialQrModal() {
+  if (!$("social-qr-backdrop") || !$("social-qr-modal")) return;
+  $("social-qr-backdrop").hidden = true;
+  $("social-qr-modal").hidden = true;
+}
+function setupSocialQrModal() {
+  document.querySelectorAll("[data-open-social]").forEach((btn) => {
+    btn.addEventListener("click", () => openSocialQrModal(btn.dataset.openSocial));
+  });
+  $("social-qr-close")?.addEventListener("click", closeSocialQrModal);
+  $("social-qr-backdrop")?.addEventListener("click", closeSocialQrModal);
+  document.querySelectorAll("[data-social-channel]").forEach((btn) => {
+    btn.addEventListener("click", () => setSocialChannel(btn.dataset.socialChannel));
   });
 }
 
@@ -2214,7 +2265,7 @@ async function init() {
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json?v=20270101b"),
+      fetch("./data/route-geojson.json?v=20270101c"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();

@@ -448,16 +448,16 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20270101b", html)
-        self.assertIn("app.js?v=20270101b", html)
+        self.assertIn("styles.css?v=20270101c", html)
+        self.assertIn("app.js?v=20270101c", html)
         self.assertIn('id="athlete-modal"', html)
         self.assertIn('id="athlete-modal-backdrop"', html)
         app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./data/athletes.json?v=20270101b", app_js)
-        self.assertIn("./data/route-geojson.json?v=20270101b", app_js)
-        self.assertIn("./data/replay-2026.json?v=20270101b", app_js)
+        self.assertIn("./data/athletes.json?v=20270101c", app_js)
+        self.assertIn("./data/route-geojson.json?v=20270101c", app_js)
+        self.assertIn("./data/replay-2026.json?v=20270101c", app_js)
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
-        self.assertIn("newyear-route-geojson.json?v=20270101b", ny_js)
+        self.assertIn("newyear-route-geojson.json?v=20270101c", ny_js)
         self.assertIn("ny-sun-mark", html)
 
     def test_3d_terrain_suite_integrity(self) -> None:
@@ -509,8 +509,9 @@ class TestSyncLive(unittest.TestCase):
                 self.assertTrue(v and v != "—", f"{tid} {k}区选手为空")
             self.assertEqual(len(team.get("reserves", [])), 5, f"{tid} 替补应为 5 人")
 
+        self.assertEqual(teams_by_id["gmo"]["lineup"]["1"], "太田苍生")
         self.assertEqual(teams_by_id["gmo"]["lineup"]["5"], "黑田朝日")
-        self.assertIn("太田苍生", teams_by_id["gmo"]["reserves"])
+        self.assertIn("鹤川正也", teams_by_id["gmo"]["reserves"])
         self.assertEqual(teams_by_id["toyota"]["lineup"]["1"], "吉居大和")
         self.assertEqual(teams_by_id["toyota"]["lineup"]["3"], "铃木芽吹")
         self.assertEqual(teams_by_id["toyota"]["lineup"]["5"], "山川拓马")
@@ -774,8 +775,8 @@ class TestSyncLive(unittest.TestCase):
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
 
         self.assertIn('id="live-leaderboard"', html)
-        self.assertIn("styles.css?v=20270101b", html)
-        self.assertIn("app.js?v=20270101b", html)
+        self.assertIn("styles.css?v=20270101c", html)
+        self.assertIn("app.js?v=20270101c", html)
         self.assertIn(".ml-runner-pill", css)
         self.assertIn(".chip-btn.chip-btn-live.active", css)
         self.assertIn("HAKONE_SPOTLIGHT_POOL", app_js)
@@ -786,7 +787,7 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn("data-ny-live-lb", ny_js)
         self.assertIn("buildNyMapRunners", ny_js)
         self.assertIn("renderNyLiveLeaderboard", ny_js)
-        self.assertIn("?v=20270101b", ny_js)
+        self.assertIn("?v=20270101c", ny_js)
 
     def test_tip_modal_live_first_rankings_and_clean_map_footer(self) -> None:
         wx_qr = sync_live.ROOT / "assets" / "tip-wechat.jpg"
@@ -810,6 +811,22 @@ class TestSyncLive(unittest.TestCase):
 
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
         self.assertNotIn('class="ny-map-footnote"', ny_js)
+
+    def test_ui_polish_fonts_svg_nav_and_social_qr_modal(self) -> None:
+        css = (sync_live.ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertNotIn("Hiragino Mincho ProN", css)
+        self.assertIn('"Noto Serif SC"', css)
+        html = (sync_live.ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700", html)
+        nav_block = html.split('<nav class="mobile-bottom-nav', 1)[1].split("</nav>", 1)[0]
+        self.assertEqual(nav_block.count("<svg"), 5)
+        self.assertIn("扫码进交流群", html)
+        self.assertNotIn("扫码进伴看群", html)
+        self.assertIn('id="social-qr-modal"', html)
+        self.assertTrue((sync_live.ROOT / "assets" / "social-xhs-qr.jpg").is_file())
+        self.assertTrue((sync_live.ROOT / "assets" / "social-douyin-qr.jpg").is_file())
+        app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
+        self.assertIn("setupSocialQrModal", app_js)
 
 
 if __name__ == "__main__":
