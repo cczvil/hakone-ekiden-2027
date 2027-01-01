@@ -2,57 +2,64 @@
   "edition": 71,
   "mode": "live",
   "leg": 5,
-  "checkpoint": "5区约7.8km（直播校准：丰田·SG并列领跑）",
-  "km": 64.9,
-  "paceMinPerKm": 2.8,
-  "timestamp": "2027-01-01T11:17:00+08:00",
-  "timeCst": "11:17",
+  "checkpoint": "5区 8.1km（直播校准：黑田朝日反超登顶）",
+  "km": 65.2,
+  "paceMinPerKm": 2.82,
+  "timestamp": "2027-01-01T11:18:58+08:00",
+  "timeCst": "11:19",
   "source": "manual_override",
   "sourceLabel": "TBS 5区直播校准",
   "topTeams": [
     {
       "rank": 1,
-      "teamId": "toyota",
-      "name": "丰田汽车",
-      "gap": "领跑"
+      "teamId": "gmo",
+      "name": "GMO互联网集团",
+      "gap": "领跑",
+      "runner": "黑田朝日"
     },
     {
       "rank": 2,
-      "teamId": "sg_holdings",
-      "name": "SG控股",
-      "gap": "+0:00"
+      "teamId": "toyota",
+      "name": "丰田汽车",
+      "gap": "待5区中继",
+      "runner": "山川拓马"
     },
     {
       "rank": 3,
-      "teamId": "gmo",
-      "name": "GMO互联网集团",
-      "gap": "待5区中继"
+      "teamId": "sg_holdings",
+      "name": "SG控股",
+      "gap": "待5区中继",
+      "runner": "山口智规"
     }
   ],
   "standings": [
     {
       "rank": 1,
-      "teamId": "toyota",
-      "name": "丰田汽车",
-      "gap": "领跑"
+      "teamId": "gmo",
+      "name": "GMO互联网集团",
+      "gap": "领跑",
+      "runner": "黑田朝日"
     },
     {
       "rank": 2,
-      "teamId": "sg_holdings",
-      "name": "SG控股",
-      "gap": "+0:00"
+      "teamId": "toyota",
+      "name": "丰田汽车",
+      "gap": "待5区中继",
+      "runner": "山川拓马"
     },
     {
       "rank": 3,
-      "teamId": "gmo",
-      "name": "GMO互联网集团",
-      "gap": "待5区中继"
+      "teamId": "sg_holdings",
+      "name": "SG控股",
+      "gap": "待5区中继",
+      "runner": "山口智规"
     },
     {
       "rank": 4,
       "teamId": "sumitomo",
       "name": "住友电工",
-      "gap": "待5区中继"
+      "gap": "待5区中继",
+      "runner": "白石光星"
     },
     {
       "rank": 5,
@@ -253,5 +260,5 @@
       "gap": "待5区中继"
     }
   ],
-  "note": "TBS 直播 5 区中段校准（11:17 CST）：SG 控股山口智规已追上丰田汽车山川拓马并列领跑（+0:00），GMO 黑田朝日第 3 位、住友电工白石光星第 4 位。其余顺位与精确秒差待 11:40 第 5 中继所官方更新。"
+  "note": "TBS 直播 5 区 8.14km 校准（3:03:58 / 11:19 CST）：GMO 黑田朝日反超丰田与 SG 控股登顶第 1！丰田山川拓马第 2、SG 控股山口智规紧咬并排第 3、住友电工白石光星第 4。其余顺位与精确秒差待 11:40 第 5 中继所官方更新。"
 }
