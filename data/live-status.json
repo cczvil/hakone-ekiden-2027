@@ -3,18 +3,18 @@
   "mode": "live",
   "day": "outbound",
   "leg": 1,
-  "checkpoint": "新八山桥附近（实拍 8.06km）",
-  "km": 8.06,
-  "paceMinPerKm": 3.1,
-  "timestamp": "2027-01-02T07:25:29+08:00",
-  "timeCst": "07:25",
-  "source": "manual_override",
-  "sourceLabel": "直播实拍校准",
+  "checkpoint": "大森海岸附近（10.84km 官方GPS校准）",
+  "km": 10.84,
+  "paceMinPerKm": 3.06,
+  "timestamp": "2027-01-02T07:33:35+08:00",
+  "timeCst": "07:33",
+  "source": "ntv_live_gps",
+  "sourceLabel": "日テレ官方实时GPS校准",
   "packOnly": true,
   "snapshot": {
     "image": "./assets/live-snap-20270102-leg1.jpg?v=20270102j",
-    "title": "07:25 直播实拍校准 · 1区 8.06 km",
-    "caption": "开局集团配速偏慢（前段均速约 3:10/km），已按实拍位置校准；当前地图随时间继续前推（非实时 GPS）。",
+    "title": "07:25 直播实拍参考 · 1区 8.06 km",
+    "caption": "前 1km 慢开（4:12），8–10km 已提速至 2:50 / 2:54；当前位置已按官方实时 GPS 校准至 10.84 km 并继续前推。",
     "alt": "第103回箱根驿传1区8.06km直播实拍画面"
   },
   "topTeams": [
@@ -37,5 +37,5 @@
       "gap": "集团"
     }
   ],
-  "note": "07:25 CST（比赛 25:29）直播实拍校准：1 区领先集团行至 8.06 km（新八山桥附近），开局配速偏慢，当前地图按约 3:06/km 巡航配速继续前推，过鹤见中继所后同步官方排名。"
+  "note": "07:33 CST 日テレ官方 GPS 校准：1 区领先集团行至 10.84 km（瞬时 19.6 km/h，约 3:04/km）；前 10km 分段 4:12 / 3:16 / 2:59 / 3:07 / 2:54 / 2:56 / 2:59 / 2:57 / 2:50 / 2:54，过鹤见中继所后同步官方排名。"
 }
