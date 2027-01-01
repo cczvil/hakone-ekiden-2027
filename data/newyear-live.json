@@ -15,6 +15,18 @@
       "teamId": "gmo",
       "name": "GMO互联网集团",
       "gap": "完赛夺冠"
+    },
+    {
+      "rank": 2,
+      "teamId": "team_5",
+      "name": "Sanbelx",
+      "gap": "+3:34"
+    },
+    {
+      "rank": 3,
+      "teamId": "honda",
+      "name": "Honda",
+      "gap": "+3:39"
     }
   ],
   "standings": [
@@ -24,7 +36,35 @@
       "name": "GMO互联网集团",
       "gap": "完赛夺冠",
       "time": "4:47:24"
+    },
+    {
+      "rank": 2,
+      "teamId": "team_5",
+      "name": "Sanbelx",
+      "gap": "+3:34",
+      "time": "4:50:58"
+    },
+    {
+      "rank": 3,
+      "teamId": "honda",
+      "name": "Honda",
+      "gap": "+3:39",
+      "time": "4:51:03"
+    },
+    {
+      "rank": 4,
+      "teamId": "toyota",
+      "name": "丰田汽车",
+      "gap": "+3:45",
+      "time": "4:51:09"
+    },
+    {
+      "rank": 5,
+      "teamId": "team_14",
+      "name": "丰田纺织",
+      "gap": "+4:11",
+      "time": "4:51:35"
     }
   ],
-  "note": "JAIC 官方完赛速报：GMO互联网集团以 4:47:24 夺冠。"
+  "note": "JAIC 官方完赛速报：GMO互联网集团以 4:47:24 率先冲线（第 2 名 Sanbelx +3:34）。"
 }
