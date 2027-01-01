@@ -239,6 +239,41 @@
       "name": "丰田九州",
       "gap": "+4:15",
       "time": "2:23:26"
+    },
+    {
+      "rank": 31,
+      "teamId": "team_36",
+      "name": "NTT ExC",
+      "gap": "+4:25",
+      "time": "2:23:36"
+    },
+    {
+      "rank": 32,
+      "teamId": "team_12",
+      "name": "安川电机",
+      "gap": "+5:04",
+      "time": "2:24:15"
+    },
+    {
+      "rank": 33,
+      "teamId": "team_17",
+      "name": "西铁",
+      "gap": "+5:11",
+      "time": "2:24:22"
+    },
+    {
+      "rank": 34,
+      "teamId": "team_32",
+      "name": "Toenec",
+      "gap": "+5:12",
+      "time": "2:24:23"
+    },
+    {
+      "rank": 35,
+      "teamId": "team_37",
+      "name": "Comodi-iida",
+      "gap": "+6:08",
+      "time": "2:25:19"
     }
   ],
   "note": "JAIC 官方第 3 中继所通过速报：GMO互联网集团（2:19:11）领跑，第 2 名 住友电工 +0:24。"
