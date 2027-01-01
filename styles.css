@@ -785,7 +785,7 @@ body.poster-mode .only-poster { display: flex !important; }
 .top3-gap { font-size: 11px; color: #CBD5E1; font-weight: 500; }
 
 .map-workbench { display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
-.map-frame { background: #FFF; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); }
+.map-frame { background: #FFF; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); min-width: 0; max-width: 100%; }
 
 .ny-greet-bar {
   background: linear-gradient(90deg, #7F1D1D 0%, #B91C1C 48%, #991B1B 100%);
@@ -1155,6 +1155,8 @@ body.poster-mode .only-poster { display: flex !important; }
   border-radius: 12px;
   background: #FFFFFF;
   border: 1px solid var(--border);
+  min-width: 0;
+  max-width: 100%;
 }
 .live-lb-head {
   display: flex;
@@ -1276,6 +1278,8 @@ body.poster-mode .only-poster { display: flex !important; }
   display: flex;
   align-items: center;
   gap: 5px;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -2563,7 +2567,7 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
 
 /* ========== 响应式 ========== */
 @media (max-width: 1080px) {
-  .map-workbench { grid-template-columns: 1fr; }
+  .map-workbench { grid-template-columns: minmax(0, 1fr); }
   .companion-sidebar { position: static; }
   .official-topics { grid-template-columns: 1fr; gap: 20px; }
   .kaze-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

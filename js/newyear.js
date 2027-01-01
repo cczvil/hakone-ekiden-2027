@@ -4,7 +4,7 @@
  * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
  */
 
-import { setSplitFlap } from "./flipclock.js?v=20270101h";
+import { setSplitFlap } from "./flipclock.js?v=20270101i";
 
 const NY_SPOTLIGHT_POOL = ["gmo", "toyota", "asahi", "honda", "fujitsu", "sg_holdings", "logisteed"];
 const NY_LEG_STARS = {
@@ -20,9 +20,9 @@ const NY_LEG_STARS = {
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "ny-styles";
 const POLL_INTERVAL_MS = 60_000;
-const COURSE_URL = "./data/newyear-course.json?v=20270101h";
+const COURSE_URL = "./data/newyear-course.json?v=20270101i";
 const LIVE_URL = "./data/newyear-live.json";
-const GEO_URL = "./data/newyear-route-geojson.json?v=20270101h";
+const GEO_URL = "./data/newyear-route-geojson.json?v=20270101i";
 
 const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
 const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
@@ -958,6 +958,8 @@ function injectStyles() {
   border-radius: 18px;
   overflow: hidden;
   box-shadow: var(--shadow-sm, 0 2px 10px rgba(26, 29, 33, 0.06));
+  min-width: 0;
+  max-width: 100%;
 }
 .ny-cam-bar {
   display: flex;
@@ -1019,6 +1021,8 @@ function injectStyles() {
   border-radius: 12px;
   background: #FFFFFF;
   border: 1px solid var(--border, #E5E7EB);
+  min-width: 0;
+  max-width: 100%;
 }
 .ny-live-lb-head {
   display: flex;
@@ -1116,6 +1120,8 @@ function injectStyles() {
   display: flex;
   align-items: center;
   gap: 5px;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -1714,7 +1720,7 @@ function injectStyles() {
 
 @media (max-width: 1080px) {
   .ny-tasuki-track { justify-content: flex-start; gap: 12px; }
-  .ny-map-workbench { grid-template-columns: 1fr; }
+  .ny-map-workbench { grid-template-columns: minmax(0, 1fr); }
   .ny-sidebar { position: static; }
   .ny-topics { grid-template-columns: 1fr; gap: 20px; }
   .ny-alumni-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2184,7 +2190,7 @@ export async function initNewYearTab(containerEl) {
   root.innerHTML = `
     <!-- 1. 全幅群马日出 Hero -->
     <section class="ny-hero-visual">
-      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101h" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
+      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101i" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
       <div class="ny-hero-scrim" aria-hidden="true"></div>
       <div class="ny-festive-layer" aria-hidden="true">
         <span class="ny-mote" style="left:10%;width:8px;height:8px;--ny-dur:8.5s;--ny-delay:0s;--ny-drift:28px;"></span>
@@ -2444,7 +2450,7 @@ export async function initNewYearTab(containerEl) {
       <!-- D. 箱根毕业明星横幅 + 筛选画廊 -->
       <section id="ny-alumni-section">
         <div class="ny-alumni-banner">
-          <img src="./assets/ny-banner-alumni.jpg?v=20270101h" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
+          <img src="./assets/ny-banner-alumni.jpg?v=20270101i" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
           <div class="ny-alumni-scrim" aria-hidden="true"></div>
           <div class="ny-alumni-banner-copy">
             <span class="ny-dot-label light"><span class="dot"></span>Hakone → Corporate</span>

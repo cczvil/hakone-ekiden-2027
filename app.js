@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101h";
-import { Hakone3DMap } from "./js/map3d.js?v=20270101h";
-import { initNewYearTab } from "./js/newyear.js?v=20270101h";
-import { setSplitFlap } from "./js/flipclock.js?v=20270101h";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101i";
+import { Hakone3DMap } from "./js/map3d.js?v=20270101i";
+import { initNewYearTab } from "./js/newyear.js?v=20270101i";
+import { setSplitFlap } from "./js/flipclock.js?v=20270101i";
 
 const HAKONE_SPOTLIGHT_POOL = ["aoyama", "komazawa", "waseda", "kokugakuin", "chuo"];
 
@@ -1121,7 +1121,7 @@ function syncDayTabs() {
 function ensureAthletesLoaded() {
   if (state.athletes) return Promise.resolve(state.athletes);
   if (state.athletesPromise) return state.athletesPromise;
-  state.athletesPromise = fetch("./data/athletes.json?v=20270101h")
+  state.athletesPromise = fetch("./data/athletes.json?v=20270101i")
     .then((r) => {
       if (!r.ok) throw new Error("选手档案加载失败");
       return r.json();
@@ -1147,7 +1147,7 @@ function ensureAthletesLoaded() {
 function ensureReplayLoaded() {
   if (state.replay2026) return Promise.resolve(state.replay2026);
   if (state.replayPromise) return state.replayPromise;
-  state.replayPromise = fetch("./data/replay-2026.json?v=20270101h")
+  state.replayPromise = fetch("./data/replay-2026.json?v=20270101i")
     .then((r) => {
       if (!r.ok) throw new Error("回放数据加载失败");
       return r.json();
@@ -2096,7 +2096,7 @@ function setTipChannel(channel) {
   const img = $("tip-qr-img");
   const hint = $("tip-qr-hint");
   if (img) {
-    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101h" : "./assets/tip-wechat.jpg?v=20270101h";
+    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101i" : "./assets/tip-wechat.jpg?v=20270101i";
     img.alt = isAlipay ? "支付宝收款码" : "微信收款码";
     img.width = isAlipay ? 560 : 420;
     img.height = isAlipay ? 560 : 420;
@@ -2139,7 +2139,7 @@ function setSocialChannel(channel) {
   const hint = $("social-qr-hint");
   const copyBtn = $("social-copy-btn");
   if (img) {
-    img.src = isDouyin ? "./assets/social-douyin-qr.jpg?v=20270101h" : "./assets/social-xhs-qr.jpg?v=20270101h";
+    img.src = isDouyin ? "./assets/social-douyin-qr.jpg?v=20270101i" : "./assets/social-xhs-qr.jpg?v=20270101i";
     img.alt = isDouyin ? "抖音主页二维码" : "小红书主页二维码";
     img.width = isDouyin ? 580 : 600;
     img.height = isDouyin ? 866 : 819;
@@ -2374,7 +2374,7 @@ async function init() {
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json?v=20270101h"),
+      fetch("./data/route-geojson.json?v=20270101i"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();
