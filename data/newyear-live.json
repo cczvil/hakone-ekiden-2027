@@ -2,13 +2,13 @@
   "edition": 71,
   "mode": "live",
   "leg": 4,
-  "checkpoint": "4区 6.1km（直播校准：丰田反超登顶）",
-  "km": 55.6,
-  "paceMinPerKm": 2.81,
-  "timestamp": "2027-01-01T10:51:00+08:00",
-  "timeCst": "10:51",
-  "source": "manual_override",
-  "sourceLabel": "TBS 直播中段校准",
+  "checkpoint": "太田市役所（第4中继所通过）",
+  "km": 57.1,
+  "paceMinPerKm": 2.8,
+  "timestamp": "2027-01-01T10:55:00+08:00",
+  "timeCst": "10:55",
+  "source": "jaic_official",
+  "sourceLabel": "JAIC 官方实时速报",
   "topTeams": [
     {
       "rank": 1,
@@ -20,7 +20,7 @@
       "rank": 2,
       "teamId": "sg_holdings",
       "name": "SG控股",
-      "gap": "待4区中继"
+      "gap": "+0:12"
     },
     {
       "rank": 3,
@@ -34,224 +34,100 @@
       "rank": 1,
       "teamId": "toyota",
       "name": "丰田汽车",
-      "gap": "领跑"
+      "gap": "领跑",
+      "time": "2:40:08"
     },
     {
       "rank": 2,
       "teamId": "sg_holdings",
       "name": "SG控股",
-      "gap": "待4区中继"
+      "gap": "+0:12",
+      "time": "2:40:20"
     },
     {
       "rank": 3,
       "teamId": "gmo",
       "name": "GMO互联网集团",
-      "gap": "+0:35"
+      "gap": "+0:35",
+      "time": "2:40:43"
     },
     {
       "rank": 4,
       "teamId": "sumitomo",
       "name": "住友电工",
-      "gap": "待4区中继"
+      "gap": "+0:47",
+      "time": "2:40:55"
     },
     {
       "rank": 5,
       "teamId": "team_6",
       "name": "中国电力",
-      "gap": "待4区中继"
+      "gap": "+0:53",
+      "time": "2:41:01"
     },
     {
       "rank": 6,
       "teamId": "team_14",
       "name": "丰田纺织",
-      "gap": "待4区中继"
+      "gap": "+0:53",
+      "time": "2:41:01"
     },
     {
       "rank": 7,
       "teamId": "logisteed",
       "name": "Logisteed",
-      "gap": "待4区中继"
+      "gap": "+1:04",
+      "time": "2:41:12"
     },
     {
       "rank": 8,
-      "teamId": "honda",
-      "name": "Honda",
-      "gap": "待4区中继"
+      "teamId": "team_18",
+      "name": "爱知制钢",
+      "gap": "+1:12",
+      "time": "2:41:20"
     },
     {
       "rank": 9,
-      "teamId": "team_21",
-      "name": "Press工业",
-      "gap": "待4区中继"
+      "teamId": "honda",
+      "name": "Honda",
+      "gap": "+1:14",
+      "time": "2:41:22"
     },
     {
       "rank": 10,
-      "teamId": "asahi",
-      "name": "旭化成",
-      "gap": "待4区中继"
+      "teamId": "team_5",
+      "name": "Sanbelx",
+      "gap": "+1:22",
+      "time": "2:41:30"
     },
     {
       "rank": 11,
       "teamId": "team_35",
       "name": "M&A BP",
-      "gap": "待4区中继"
+      "gap": "+1:24",
+      "time": "2:41:32"
     },
     {
       "rank": 12,
       "teamId": "fujitsu",
       "name": "富士通",
-      "gap": "待4区中继"
+      "gap": "+1:27",
+      "time": "2:41:35"
     },
     {
       "rank": 13,
-      "teamId": "team_18",
-      "name": "爱知制钢",
-      "gap": "待4区中继"
+      "teamId": "team_21",
+      "name": "Press工业",
+      "gap": "+1:30",
+      "time": "2:41:38"
     },
     {
       "rank": 14,
       "teamId": "team_7",
       "name": "黑崎播磨",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 15,
-      "teamId": "team_5",
-      "name": "Sanbelx",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 16,
-      "teamId": "team_19",
-      "name": "养乐多",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 17,
-      "teamId": "team_26",
-      "name": "柯尼卡美能达",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 18,
-      "teamId": "team_29",
-      "name": "NTN",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 19,
-      "teamId": "team_11",
-      "name": "三菱重工",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 20,
-      "teamId": "team_23",
-      "name": "平松医院",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 21,
-      "teamId": "subaru",
-      "name": "SUBARU",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 22,
-      "teamId": "jr_east",
-      "name": "JR东日本",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 23,
-      "teamId": "team_30",
-      "name": "大阪府警",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 24,
-      "teamId": "team_25",
-      "name": "大阪燃气",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 25,
-      "teamId": "team_31",
-      "name": "中电工",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 26,
-      "teamId": "team_20",
-      "name": "马自达",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 27,
-      "teamId": "team_28",
-      "name": "Kraftia",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 28,
-      "teamId": "team_16",
-      "name": "大冢制药",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 29,
-      "teamId": "team_33",
-      "name": "YKK",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 30,
-      "teamId": "team_27",
-      "name": "丰田九州",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 31,
-      "teamId": "team_36",
-      "name": "NTT ExC",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 32,
-      "teamId": "team_12",
-      "name": "安川电机",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 33,
-      "teamId": "team_17",
-      "name": "西铁",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 34,
-      "teamId": "team_32",
-      "name": "Toenec",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 35,
-      "teamId": "team_37",
-      "name": "Comodi-iida",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 36,
-      "teamId": "team_24",
-      "name": "爱三工业",
-      "gap": "待4区中继"
-    },
-    {
-      "rank": 37,
-      "teamId": "team_34",
-      "name": "户上电机",
-      "gap": "待4区中继"
+      "gap": "+1:30",
+      "time": "2:41:38"
     }
   ],
-  "note": "TBS 直播 4 区 6.1km 校准（10:51 CST）：丰田汽车外援塞缪尔·基巴蒂反超登顶，SG 控股升至第 2，GMO 本土选手小原响守住第 3（落后领跑约 200m），住友电工第 4、中国电力第 5、丰田纺织第 6、Logisteed 第 7、Honda 第 8。即将通过太田市役所第 4 中继所。"
+  "note": "JAIC 官方第 4 中继所通过速报：丰田汽车（2:40:08）领跑，第 2 名 SG控股 +0:12。"
 }
