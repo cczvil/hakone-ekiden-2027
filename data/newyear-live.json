@@ -92,6 +92,76 @@
       "name": "旭化成",
       "gap": "+5:33",
       "time": "4:52:57"
+    },
+    {
+      "rank": 10,
+      "teamId": "fujitsu",
+      "name": "富士通",
+      "gap": "+6:05",
+      "time": "4:53:29"
+    },
+    {
+      "rank": 11,
+      "teamId": "team_18",
+      "name": "爱知制钢",
+      "gap": "+6:32",
+      "time": "4:53:56"
+    },
+    {
+      "rank": 12,
+      "teamId": "team_19",
+      "name": "养乐多",
+      "gap": "+7:04",
+      "time": "4:54:28"
+    },
+    {
+      "rank": 13,
+      "teamId": "team_6",
+      "name": "中国电力",
+      "gap": "+7:07",
+      "time": "4:54:31"
+    },
+    {
+      "rank": 14,
+      "teamId": "team_26",
+      "name": "柯尼卡美能达",
+      "gap": "+7:07",
+      "time": "4:54:31"
+    },
+    {
+      "rank": 15,
+      "teamId": "subaru",
+      "name": "SUBARU",
+      "gap": "+7:10",
+      "time": "4:54:34"
+    },
+    {
+      "rank": 16,
+      "teamId": "team_21",
+      "name": "Press工业",
+      "gap": "+7:11",
+      "time": "4:54:35"
+    },
+    {
+      "rank": 17,
+      "teamId": "team_28",
+      "name": "Kraftia",
+      "gap": "+7:15",
+      "time": "4:54:39"
+    },
+    {
+      "rank": 18,
+      "teamId": "team_7",
+      "name": "黑崎播磨",
+      "gap": "+7:16",
+      "time": "4:54:40"
+    },
+    {
+      "rank": 19,
+      "teamId": "team_35",
+      "name": "M&A BP",
+      "gap": "+7:27",
+      "time": "4:54:51"
     }
   ],
   "note": "JAIC 官方完赛速报：GMO互联网集团以 4:47:24 率先冲线（第 2 名 Sanbelx +3:34）。"
