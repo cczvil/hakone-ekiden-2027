@@ -3,32 +3,39 @@
   "mode": "live",
   "day": "outbound",
   "leg": 1,
-  "checkpoint": "大手町起点（已鸣枪）",
-  "km": 0.0,
-  "paceMinPerKm": 2.9,
-  "timestamp": "2027-01-02T07:00:00+08:00",
-  "timeCst": "07:00",
-  "source": "gun_auto_start",
-  "sourceLabel": "已鸣枪 · 自动推演",
+  "checkpoint": "新八山桥附近（实拍 8.06km）",
+  "km": 8.06,
+  "paceMinPerKm": 3.1,
+  "timestamp": "2027-01-02T07:25:29+08:00",
+  "timeCst": "07:25",
+  "source": "manual_override",
+  "sourceLabel": "直播实拍校准",
+  "packOnly": true,
+  "snapshot": {
+    "image": "./assets/live-snap-20270102-leg1.jpg?v=20270102j",
+    "title": "07:25 直播实拍校准 · 1区 8.06 km",
+    "caption": "开局集团配速偏慢（前段均速约 3:10/km），已按实拍位置校准；当前地图随时间继续前推（非实时 GPS）。",
+    "alt": "第103回箱根驿传1区8.06km直播实拍画面"
+  },
   "topTeams": [
     {
       "rank": 1,
       "teamId": "waseda",
       "name": "早稻田大学",
-      "gap": "领跑"
+      "gap": "集团"
     },
     {
       "rank": 2,
       "teamId": "kokugakuin",
       "name": "国学院大学",
-      "gap": ""
+      "gap": "集团"
     },
     {
       "rank": 3,
       "teamId": "aoyama",
       "name": "青山学院大学",
-      "gap": ""
+      "gap": "集团"
     }
   ],
-  "note": "第 103 回箱根驿传往路已于北京时间 07:00（日本时间 08:00）大手町鸣枪起跑！区间内按配速实时推演，通过各中继所后同步官方排名与秒差。"
+  "note": "07:25 CST（比赛 25:29）直播实拍校准：1 区领先集团行至 8.06 km（新八山桥附近），开局配速偏慢，当前地图按约 3:06/km 巡航配速继续前推，过鹤见中继所后同步官方排名。"
 }

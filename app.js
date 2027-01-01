@@ -532,6 +532,8 @@ function currentRunnerState() {
       raceMode: state.liveStatus.mode,
       modeLabel: state.liveStatus.mode === "finished" ? (ld === "inbound" ? "综合完赛" : "往路完赛") : "实时追踪",
       isAutoGun: state.liveStatus.source === "gun_auto_start",
+      isPackOnly: state.liveStatus.source === "gun_auto_start" || Boolean(state.liveStatus.packOnly),
+      snapshot: state.liveStatus.snapshot || null,
       topTeams: topDef,
       standings: standingsDef,
     };
@@ -662,6 +664,45 @@ function renderHakoneLegStars(el, legNum, fullStandings, showRank) {
   wireAthleteLinks(el);
 }
 
+function openSnapModal(snap) {
+  if (!snap?.image) return;
+  const img = $("snap-modal-img");
+  const cap = $("snap-modal-caption");
+  if (img) { img.src = snap.image; img.alt = snap.alt || snap.title || "直播实拍校准图"; }
+  if (cap) cap.textContent = [snap.title, snap.caption].filter(Boolean).join(" · ");
+  $("snap-modal-backdrop").hidden = false;
+  $("snap-modal").hidden = false;
+}
+function closeSnapModal() {
+  if ($("snap-modal-backdrop")) $("snap-modal-backdrop").hidden = true;
+  if ($("snap-modal")) $("snap-modal").hidden = true;
+}
+function renderLiveSnapCard(cur) {
+  const card = $("live-snap-card");
+  if (!card) return;
+  const snap = state.viewMode === "live" && cur.raceMode === "live" ? cur.snapshot : null;
+  if (!snap?.image) {
+    card.hidden = true;
+    card.innerHTML = "";
+    card.dataset.snapSrc = "";
+    return;
+  }
+  card.hidden = false;
+  if (card.dataset.snapSrc === snap.image) return;
+  card.dataset.snapSrc = snap.image;
+  card.innerHTML = `
+    <div class="live-snap-thumb-wrap">
+      <img src="${escapeHtml(snap.image)}" alt="${escapeHtml(snap.alt || snap.title || "直播实拍校准图")}" loading="lazy" decoding="async" />
+      <span class="live-snap-zoom-pill">点击放大</span>
+    </div>
+    <div class="live-snap-meta">
+      <div class="live-snap-title">${escapeHtml(snap.title || "直播实拍校准")}</div>
+      <div class="live-snap-caption">${escapeHtml(snap.caption || "")}</div>
+    </div>
+  `;
+  card.onclick = () => openSnapModal(snap);
+}
+
 function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners) {
   const wrap = $("live-leaderboard");
   if (!wrap) return;
@@ -688,7 +729,7 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
     return;
   }
 
-  if (cur.isAutoGun) {
+  if (cur.isAutoGun || cur.isPackOnly) {
     if (metaEl) metaEl.textContent = `${leg ? leg.name : "1区"}进行中 · ${cur.timeCst} CST`;
     if (expandBtn) expandBtn.hidden = true;
     if (pinnedEl) { pinnedEl.hidden = true; pinnedEl.innerHTML = ""; }
@@ -970,20 +1011,22 @@ function updateRunnersAndTicker(opts = {}) {
   const finishTitle = cur.day === "inbound" ? "总冠军" : "往路冠军";
   const leadTeamLabel = state.teamMap.get(top3[0]?.teamId)?.shortName || top3[0]?.name || "集团";
 
+  const isPackMode = Boolean(cur.isAutoGun || cur.isPackOnly);
+
   // 同步 SVG 光标
   if (!$("mapsvg-wrapper").hidden) {
     const p1 = svgPointForKm(cur.day, cur.km);
     const p2 = svgPointForKm(cur.day, Math.max(0, cur.km - (cur.km > 0.4 ? 0.35 : 0)));
     const p3 = svgPointForKm(cur.day, Math.max(0, cur.km - (cur.km > 0.8 ? 0.75 : 0)));
-    const c1 = cur.isAutoGun ? "#D70016" : (state.teamMap.get(top3[0]?.teamId)?.tasuki?.primary || "#6E1423");
+    const c1 = isPackMode ? "#D70016" : (state.teamMap.get(top3[0]?.teamId)?.tasuki?.primary || "#6E1423");
     $("runner-dot-1").setAttribute("cx", p1.x.toFixed(1)); $("runner-dot-1").setAttribute("cy", p1.y.toFixed(1)); $("runner-dot-1").setAttribute("fill", c1);
     $("runner-pulse-1").setAttribute("cx", p1.x.toFixed(1)); $("runner-pulse-1").setAttribute("cy", p1.y.toFixed(1)); $("runner-pulse-1").setAttribute("fill", c1);
-    const hideChase = Boolean(cur.isAutoGun || state.viewMode === "live");
+    const hideChase = Boolean(isPackMode || state.viewMode === "live");
     $("runner-dot-2").setAttribute("cx", p2.x.toFixed(1)); $("runner-dot-2").setAttribute("cy", p2.y.toFixed(1)); $("runner-dot-2").setAttribute("fill", state.teamMap.get(top3[1]?.teamId)?.tasuki?.primary || "#D6336C"); $("runner-dot-2").style.opacity = (!hideChase && cur.km > 0.2) ? "0.94" : "0";
     $("runner-dot-3").setAttribute("cx", p3.x.toFixed(1)); $("runner-dot-3").setAttribute("cy", p3.y.toFixed(1)); $("runner-dot-3").setAttribute("fill", state.teamMap.get(top3[2]?.teamId)?.tasuki?.primary || "#00995D"); $("runner-dot-3").style.opacity = (!hideChase && cur.km > 0.4) ? "0.88" : "0";
     const calloutText = isFinished
       ? `${finishTitle}：${leadTeamLabel}${top3[0]?.time ? ` · ${top3[0].time}` : ""}`
-      : (cur.isAutoGun
+      : (isPackMode
           ? `领先集团 · ${leg.name} ${cur.km.toFixed(1)}km`
           : (top3[0]?.runnerName ? `领跑：${leadTeamLabel} · ${top3[0].runnerName}` : `领跑：${leadTeamLabel}`));
     const calloutEl = $("runner-callout-text");
@@ -1003,7 +1046,7 @@ function updateRunnersAndTicker(opts = {}) {
   if (state.map3d?.ready) {
     state.map3d.updateRunners(cur.day, cur.km, state.course.routePaths, mapRunners, state.teamMap, cur.paceMinPerKm, {
       isLive: state.viewMode === "live",
-      isAutoGun: Boolean(cur.isAutoGun),
+      isAutoGun: isPackMode,
       isFinished,
       finishTitle,
       legName: leg.name,
@@ -1038,6 +1081,7 @@ function updateRunnersAndTicker(opts = {}) {
       }
     }
   }
+  renderLiveSnapCard(cur);
 
   $("sim-clock-readout").textContent = cur.timeCst;
   const nowMs = performance.now();
@@ -1049,18 +1093,20 @@ function updateRunnersAndTicker(opts = {}) {
     $("ticker-km-text").textContent = `${cur.km.toFixed(1)} km`;
     $("ticker-time-text").textContent = `${cur.timeCst} CST`;
     $("ticker-elev-text").textContent = `海拔 ${ev} m`;
-    $("ticker-top3").innerHTML = top3.slice(0, 3).map((item, idx) => {
-      const t = state.teamMap.get(item.teamId);
-      const col = t?.uniform?.tasukiBg || t?.tasuki?.primary || "#64748B";
-      const teamLabel = t?.shortName || item.name;
-      const ath = item.runnerName ? findAthlete(item.teamId, item.runnerName) : null;
-      const runnerSpan = item.runnerName
-        ? (ath
-            ? ` · <button class="athlete-link" data-open-athlete-team="${escapeHtml(item.teamId)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button">${escapeHtml(item.runnerName)}</button>`
-            : ` · ${escapeHtml(item.runnerName)}`)
-        : "";
-      return `<span class="top3-chip"><span class="top3-rank" style="background:${escapeHtml(col)};color:${escapeHtml(t?.tasuki?.textOnColor || "#FFF")}">${idx + 1}</span><span>${escapeHtml(teamLabel)}${runnerSpan}</span>${item.gap ? `<span class="top3-gap tnum">${escapeHtml(item.gap)}</span>` : ""}</span>`;
-    }).join("");
+    $("ticker-top3").innerHTML = isPackMode
+      ? `<span class="top3-chip"><span class="top3-rank" style="background:#D70016;color:#FFF">集</span><span>领先集团 · ${escapeHtml(leg.name)}</span><span class="top3-gap tnum">${cur.km.toFixed(1)} km</span></span>`
+      : top3.slice(0, 3).map((item, idx) => {
+          const t = state.teamMap.get(item.teamId);
+          const col = t?.uniform?.tasukiBg || t?.tasuki?.primary || "#64748B";
+          const teamLabel = t?.shortName || item.name;
+          const ath = item.runnerName ? findAthlete(item.teamId, item.runnerName) : null;
+          const runnerSpan = item.runnerName
+            ? (ath
+                ? ` · <button class="athlete-link" data-open-athlete-team="${escapeHtml(item.teamId)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button">${escapeHtml(item.runnerName)}</button>`
+                : ` · ${escapeHtml(item.runnerName)}`)
+            : "";
+          return `<span class="top3-chip"><span class="top3-rank" style="background:${escapeHtml(col)};color:${escapeHtml(t?.tasuki?.textOnColor || "#FFF")}">${idx + 1}</span><span>${escapeHtml(teamLabel)}${runnerSpan}</span>${item.gap ? `<span class="top3-gap tnum">${escapeHtml(item.gap)}</span>` : ""}</span>`;
+        }).join("");
     wireAthleteLinks($("ticker-top3"));
     renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners);
     renderElevationChart(cur.km);
@@ -2049,8 +2095,11 @@ function bindEvents() {
   $("team-drawer-backdrop").addEventListener("click", closeTeamDrawer);
   $("athlete-modal-close")?.addEventListener("click", closeAthleteModal);
   $("athlete-modal-backdrop")?.addEventListener("click", closeAthleteModal);
+  $("snap-modal-close")?.addEventListener("click", closeSnapModal);
+  $("snap-modal-backdrop")?.addEventListener("click", closeSnapModal);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if ($("snap-modal") && !$("snap-modal").hidden) { closeSnapModal(); return; }
       if ($("athlete-modal") && !$("athlete-modal").hidden) { closeAthleteModal(); return; }
       if (!$("team-drawer").hidden) closeTeamDrawer();
       if (!$("a2hs-modal").hidden) closeA2hsModal();

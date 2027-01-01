@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.cn" />
   <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" />
-  <link rel="stylesheet" href="./styles.css?v=20270102e" />
+  <link rel="stylesheet" href="./styles.css?v=20270102j" />
   <style>
     @media (max-width: 900px) {
       .mobile-bottom-nav {
@@ -462,6 +462,7 @@
               <div id="live-sync-strip" class="live-sync-strip">
                 <span id="live-sync-text">赛前待机 · 2027-01-02 07:00 CST 起跑后自动追踪（区间内按配速推演，中继所按官方计时校准）</span>
               </div>
+              <div id="live-snap-card" class="live-snap-card" hidden></div>
               <div id="live-leaderboard" class="live-leaderboard" aria-label="箱根驿传实时排名">
                 <div class="live-lb-head">
                   <div class="live-lb-title-group">
@@ -1008,6 +1009,14 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=20270102h"></script>
+  <!-- 直播校准截图放大弹窗 -->
+  <div id="snap-modal-backdrop" class="drawer-backdrop snap-backdrop" hidden></div>
+  <div id="snap-modal" class="snap-modal" hidden role="dialog" aria-modal="true" aria-label="直播实拍校准图">
+    <button id="snap-modal-close" class="drawer-close snap-modal-close" type="button" aria-label="关闭校准图">✕</button>
+    <img id="snap-modal-img" src="" alt="" />
+    <p id="snap-modal-caption" class="snap-modal-caption"></p>
+  </div>
+
+  <script type="module" src="./app.js?v=20270102i"></script>
 </body>
 </html>
