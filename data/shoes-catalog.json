@@ -576,19 +576,19 @@
       "badge": "男款同版型",
       "brand": "adidas",
       "brandColor": "#111827",
-      "name": "ADIZERO 男款竞速跑步背心（市售同版型）",
-      "subtitle": "注：青学/国学院印校名正赛服为校队非卖品；国内官方市售同版型为男款 ADIZERO SING M（LC8187 / JV9307）",
+      "name": "ADIZERO SING M 男款竞速背心（LC8187）",
+      "subtitle": "劲浪运动官方旗舰 · 男款 L/XL/2XL 有货（注：青学/国学院印校名正赛服为非卖品，此为市售同版型）",
       "teams": [
         "aoyama",
         "kokugakuin"
       ],
       "emoji": "🎽",
-      "image": "./assets/shoes/gear/adidas_adizero_sing.jpg",
+      "image": "./assets/shoes/gear/adidas_adizero_sing.jpg?v=20270102h",
       "buy": {
-        "priceRef": "暂无男款直链 · 点击搜京东/天猫官方旗舰店",
-        "jdUrl": "",
-        "jdPrice": null,
-        "jdStore": "",
+        "priceRef": "京东劲浪官方旗舰 ¥271（L/XL/2XL 有货）",
+        "jdUrl": "https://u.jd.com/tPiW9Wd",
+        "jdPrice": 271,
+        "jdStore": "劲浪运动潮流官方旗舰店",
         "pddUrl": "",
         "pddPrice": null,
         "pddStore": "",
@@ -597,7 +597,8 @@
         "tbPrice": null,
         "jdSearchKeyword": "adidas ADIZERO SING M 男款 跑步背心 LC8187",
         "tbSearchKeyword": "adidas官方旗舰店 ADIZERO 男款 竞速跑步背心",
-        "pddSearchKeyword": "阿迪达斯 ADIZERO 男款 竞速跑步背心"
+        "pddSearchKeyword": "阿迪达斯 ADIZERO 男款 竞速跑步背心",
+        "jdTag": "男款"
       }
     },
     {

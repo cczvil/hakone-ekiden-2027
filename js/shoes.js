@@ -4,7 +4,7 @@
  * - 自带独立样式注入（#shoes-styles），不干扰主站原有未提交 CSS 改动。
  */
 
-const CATALOG_URL = "./data/shoes-catalog.json?v=20270102g";
+const CATALOG_URL = "./data/shoes-catalog.json?v=20270102h";
 const STYLE_ID = "shoes-styles";
 
 let _catalog = null;
@@ -1036,7 +1036,7 @@ export async function mountHomeShoesPreview(containerEl) {
     <div class="hsp-head">
       <div>
         <div class="hsp-kicker">🏔️ 箱根×新年 · 明星同款装备</div>
-        <h3 class="hsp-title">战靴 · 服饰 · 跑表 · 三平台比价</h3>
+        <h3 class="hsp-title">战靴 · 装备 · 三平台比价</h3>
       </div>
       <button type="button" class="hsp-more-btn" data-go-tab="shoes">进入装备库 →</button>
     </div>
