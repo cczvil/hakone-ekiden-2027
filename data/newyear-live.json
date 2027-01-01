@@ -15,6 +15,18 @@
       "teamId": "gmo",
       "name": "GMO互联网集团",
       "gap": "领跑"
+    },
+    {
+      "rank": 2,
+      "teamId": "sumitomo",
+      "name": "住友电工",
+      "gap": "+0:24"
+    },
+    {
+      "rank": 3,
+      "teamId": "team_6",
+      "name": "中国电力",
+      "gap": "+0:31"
     }
   ],
   "standings": [
@@ -24,7 +36,112 @@
       "name": "GMO互联网集团",
       "gap": "领跑",
       "time": "2:19:11"
+    },
+    {
+      "rank": 2,
+      "teamId": "sumitomo",
+      "name": "住友电工",
+      "gap": "+0:24",
+      "time": "2:19:35"
+    },
+    {
+      "rank": 3,
+      "teamId": "team_6",
+      "name": "中国电力",
+      "gap": "+0:31",
+      "time": "2:19:42"
+    },
+    {
+      "rank": 4,
+      "teamId": "sg_holdings",
+      "name": "SG控股",
+      "gap": "+0:39",
+      "time": "2:19:50"
+    },
+    {
+      "rank": 5,
+      "teamId": "toyota",
+      "name": "丰田汽车",
+      "gap": "+0:42",
+      "time": "2:19:53"
+    },
+    {
+      "rank": 6,
+      "teamId": "team_14",
+      "name": "丰田纺织",
+      "gap": "+1:01",
+      "time": "2:20:12"
+    },
+    {
+      "rank": 7,
+      "teamId": "team_21",
+      "name": "Press工业",
+      "gap": "+1:05",
+      "time": "2:20:16"
+    },
+    {
+      "rank": 8,
+      "teamId": "honda",
+      "name": "Honda",
+      "gap": "+1:07",
+      "time": "2:20:18"
+    },
+    {
+      "rank": 9,
+      "teamId": "asahi",
+      "name": "旭化成",
+      "gap": "+1:07",
+      "time": "2:20:18"
+    },
+    {
+      "rank": 10,
+      "teamId": "team_35",
+      "name": "M&A BP",
+      "gap": "+1:11",
+      "time": "2:20:22"
+    },
+    {
+      "rank": 11,
+      "teamId": "logisteed",
+      "name": "Logisteed",
+      "gap": "+1:14",
+      "time": "2:20:25"
+    },
+    {
+      "rank": 12,
+      "teamId": "fujitsu",
+      "name": "富士通",
+      "gap": "+1:16",
+      "time": "2:20:27"
+    },
+    {
+      "rank": 13,
+      "teamId": "team_18",
+      "name": "爱知制钢",
+      "gap": "+1:22",
+      "time": "2:20:33"
+    },
+    {
+      "rank": 14,
+      "teamId": "team_7",
+      "name": "黑崎播磨",
+      "gap": "+1:53",
+      "time": "2:21:04"
+    },
+    {
+      "rank": 15,
+      "teamId": "team_5",
+      "name": "Sanbelx",
+      "gap": "+1:58",
+      "time": "2:21:09"
+    },
+    {
+      "rank": 16,
+      "teamId": "team_19",
+      "name": "养乐多",
+      "gap": "+1:59",
+      "time": "2:21:10"
     }
   ],
-  "note": "JAIC 官方第 3 中继所通过速报：GMO互联网集团领跑。"
+  "note": "JAIC 官方第 3 中继所通过速报：GMO互联网集团（2:19:11）领跑，第 2 名 住友电工 +0:24。"
 }
