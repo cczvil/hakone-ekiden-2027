@@ -3,11 +3,11 @@
   "mode": "live",
   "day": "outbound",
   "leg": 1,
-  "checkpoint": "蒲田附近（15.77km）",
-  "km": 15.77,
-  "paceMinPerKm": 2.86,
-  "timestamp": "2027-01-02T07:48:41+08:00",
-  "timeCst": "07:48",
+  "checkpoint": "蒲田附近（16.46km）",
+  "km": 16.46,
+  "paceMinPerKm": 3.45,
+  "timestamp": "2027-01-02T07:50:47+08:00",
+  "timeCst": "07:50",
   "source": "ntv_live_gps",
   "sourceLabel": "日テレ官方实时GPS",
   "packOnly": true,
@@ -31,7 +31,7 @@
       "gap": "集团"
     }
   ],
-  "note": "07:48 CST 日テレ官方实时 GPS：第 1 区领先集团行至 15.77 km（瞬时 21.0 km/h，约 2:52/km），待官方放开全队分列 GPS / 通过中继所后自动显示实时排名。",
+  "note": "07:50 CST 日テレ官方实时 GPS：第 1 区领先集团行至 16.46 km（瞬时 17.4 km/h，约 3:27/km），待官方放开全队分列 GPS / 通过中继所后自动显示实时排名。",
   "snapshot": {
     "image": "./assets/live-snap-20270102-leg1.jpg?v=20270102j",
     "title": "07:25 直播实拍参考 · 1区 8.06 km",
