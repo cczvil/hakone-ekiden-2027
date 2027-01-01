@@ -127,6 +127,76 @@
       "name": "黑崎播磨",
       "gap": "+1:30",
       "time": "2:41:38"
+    },
+    {
+      "rank": 15,
+      "teamId": "team_19",
+      "name": "养乐多",
+      "gap": "+1:48",
+      "time": "2:41:56"
+    },
+    {
+      "rank": 16,
+      "teamId": "asahi",
+      "name": "旭化成",
+      "gap": "+1:52",
+      "time": "2:42:00"
+    },
+    {
+      "rank": 17,
+      "teamId": "jr_east",
+      "name": "JR东日本",
+      "gap": "+2:15",
+      "time": "2:42:23"
+    },
+    {
+      "rank": 18,
+      "teamId": "team_26",
+      "name": "柯尼卡美能达",
+      "gap": "+2:23",
+      "time": "2:42:31"
+    },
+    {
+      "rank": 19,
+      "teamId": "subaru",
+      "name": "SUBARU",
+      "gap": "+2:43",
+      "time": "2:42:51"
+    },
+    {
+      "rank": 20,
+      "teamId": "team_29",
+      "name": "NTN",
+      "gap": "+2:43",
+      "time": "2:42:51"
+    },
+    {
+      "rank": 21,
+      "teamId": "team_23",
+      "name": "平松医院",
+      "gap": "+2:51",
+      "time": "2:42:59"
+    },
+    {
+      "rank": 22,
+      "teamId": "team_11",
+      "name": "三菱重工",
+      "gap": "+3:04",
+      "time": "2:43:12"
+    },
+    {
+      "rank": 23,
+      "teamId": "team_20",
+      "name": "马自达",
+      "gap": "+3:13",
+      "time": "2:43:21"
+    },
+    {
+      "rank": 24,
+      "teamId": "team_28",
+      "name": "Kraftia",
+      "gap": "+3:15",
+      "time": "2:43:23"
     }
   ],
   "note": "JAIC 官方第 4 中继所通过速报：丰田汽车（2:40:08）领跑，第 2 名 SG控股 +0:12。"
