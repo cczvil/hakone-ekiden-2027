@@ -4,7 +4,7 @@
  * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
  */
 
-import { setSplitFlap } from "./flipclock.js?v=20270101i";
+import { setSplitFlap } from "./flipclock.js?v=20270101j";
 
 const NY_SPOTLIGHT_POOL = ["gmo", "toyota", "asahi", "honda", "fujitsu", "sg_holdings", "logisteed"];
 const NY_LEG_STARS = {
@@ -20,9 +20,10 @@ const NY_LEG_STARS = {
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "ny-styles";
 const POLL_INTERVAL_MS = 60_000;
-const COURSE_URL = "./data/newyear-course.json?v=20270101i";
+const COURSE_URL = "./data/newyear-course.json?v=20270101j";
 const LIVE_URL = "./data/newyear-live.json";
-const GEO_URL = "./data/newyear-route-geojson.json?v=20270101i";
+const GEO_URL = "./data/newyear-route-geojson.json?v=20270101j";
+const RESULTS_URL = "./data/newyear-results-2027.json?v=20270101j";
 
 const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
 const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
@@ -1725,6 +1726,146 @@ function injectStyles() {
   .ny-topics { grid-template-columns: 1fr; gap: 20px; }
   .ny-alumni-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* 完赛官方成绩总览（37队 / 7区间 / 明星选手） */
+#ny-results-section { min-width: 0; max-width: 100%; }
+.ny-champ-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  background: linear-gradient(115deg, #11141B 0%, #17233B 58%, #3B0B14 100%);
+  border: 2px solid #D4A843;
+  border-radius: 18px;
+  padding: 18px 22px;
+  color: #FFFFFF;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+}
+.ny-champ-kicker { font-size: 11.5px; font-weight: 800; color: #F5C85B; letter-spacing: 0.08em; }
+.ny-champ-title { font-family: var(--font-serif, Georgia, serif); font-size: clamp(20px, 2.6vw, 26px); font-weight: 900; margin: 3px 0 4px; color: #FFFFFF; }
+.ny-champ-sub { font-size: 12.5px; color: #CBD5E1; line-height: 1.45; }
+.ny-champ-stats { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ny-champ-stat {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: 8px 13px;
+  min-width: 96px;
+}
+.ny-champ-stat small { display: block; font-size: 10.5px; color: #CBD5E1; }
+.ny-champ-stat strong { display: block; font-size: 17px; font-weight: 900; color: #FFE066; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.ny-res-tabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.ny-res-tab {
+  border: 1px solid var(--border-strong, #CBD5E1);
+  background: #FFFFFF;
+  color: var(--ink-muted, #525B66);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.ny-res-tab.active { background: var(--charcoal, #1E2022); border-color: var(--charcoal, #1E2022); color: #FFFFFF; }
+.ny-res-leg-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 12px;
+  min-width: 0;
+  max-width: 100%;
+  padding-bottom: 2px;
+}
+.ny-res-leg-pills::-webkit-scrollbar { display: none; }
+.ny-res-leg-btn {
+  border: 1px solid var(--border-strong, #CBD5E1);
+  background: #FFFFFF;
+  color: var(--ink, #1A1D21);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ny-res-leg-btn.active { background: var(--red, #D70016); border-color: var(--red, #D70016); color: #FFFFFF; }
+.ny-res-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border, #E5E7EB);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm, 0 2px 10px rgba(26, 29, 33, 0.05));
+  min-width: 0;
+  max-width: 100%;
+}
+.ny-res-list { display: flex; flex-direction: column; }
+.ny-res-row {
+  display: grid;
+  grid-template-columns: 44px 6px minmax(0, 1.35fr) minmax(0, 1.1fr) 78px 74px;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #F1F5F9;
+  font-size: 13px;
+}
+.ny-res-row:last-child { border-bottom: none; }
+.ny-res-row.is-champ { background: linear-gradient(90deg, #FFF7ED 0%, #FFFBEB 100%); }
+.ny-res-row.is-winner { background: #EFF6FF; }
+.ny-res-rank { font-weight: 900; font-size: 14px; text-align: center; font-variant-numeric: tabular-nums; color: var(--ink, #1A1D21); }
+.ny-res-bar { width: 5px; height: 22px; border-radius: 999px; }
+.ny-res-name { font-weight: 800; color: var(--ink, #1A1D21); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.ny-res-sub { font-size: 11.5px; color: var(--ink-soft, #64748B); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ny-res-time { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink, #1A1D21); }
+.ny-res-gap { font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink-muted, #525B66); }
+.ny-res-gap.is-gold { color: #B45309; font-weight: 900; }
+.ny-res-gap.is-red { color: var(--red, #D70016); font-weight: 800; }
+.ny-res-badge { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+.ny-res-badge.seed { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.ny-res-badge.win { background: #DBEAFE; color: #1E40AF; border: 1px solid #BFDBFE; }
+.ny-res-badge.nsr { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+.ny-res-more {
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--border, #E5E7EB);
+  background: #F8FAFC;
+  color: var(--ink-muted, #475569);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 10px;
+  cursor: pointer;
+}
+.ny-res-more:hover { background: #F1F5F9; color: var(--ink, #1A1D21); }
+.ny-stars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.ny-star-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border, #E5E7EB);
+  border-left: 4px solid var(--star-color, #1677FF);
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.ny-star-card.is-win { background: #FFFDF5; border-color: #EBD07C; border-left-color: #D4A843; }
+.ny-star-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.ny-star-card-name { font-size: 14.5px; font-weight: 900; color: var(--ink, #1A1D21); }
+.ny-star-card-rank { font-size: 11.5px; font-weight: 800; color: var(--red, #D70016); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ny-star-card-mid { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--ink-muted, #525B66); }
+.ny-star-card-time { font-size: 14px; font-weight: 800; color: var(--ink, #1A1D21); font-variant-numeric: tabular-nums; }
+.ny-star-card-tag { font-size: 11px; color: var(--ink-soft, #64748B); }
+
 @media (max-width: 680px) {
   .ny-hero-visual { min-height: 440px; }
   .ny-hero-content { padding: 72px 16px 46px; }
@@ -1750,6 +1891,9 @@ function injectStyles() {
   .ny-form-grid { grid-template-columns: 1fr; }
   .ny-field.span-2 { grid-column: span 1; }
   .ny-leg-pills { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ny-stars-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ny-res-row { grid-template-columns: 32px 4px minmax(0, 1fr) 68px 62px; padding: 9px 10px; gap: 6px 8px; font-size: 12.5px; }
+  .ny-res-sub { display: none; }
 }
 `;
   document.head.appendChild(style);
@@ -1910,17 +2054,20 @@ export async function initNewYearTab(containerEl) {
   let course;
   let live;
   let geo;
+  let results2027 = null;
   try {
-    const [courseRes, liveRes, geoRes] = await Promise.all([
+    const [courseRes, liveRes, geoRes, resultsRes] = await Promise.all([
       fetch(COURSE_URL, { cache: "no-store" }),
       fetch(`${LIVE_URL}?t=${Date.now()}`, { cache: "no-store" }),
       fetch(GEO_URL, { cache: "no-store" }),
+      fetch(RESULTS_URL, { cache: "no-store" }).catch(() => null),
     ]);
     if (!courseRes.ok) throw new Error(`赛道配置读取失败（HTTP ${courseRes.status}）`);
     if (!geoRes.ok) throw new Error(`群马坐标数据读取失败（HTTP ${geoRes.status}）`);
     course = await courseRes.json();
     geo = await geoRes.json();
     live = liveRes.ok ? await liveRes.json() : buildFallbackLive(course);
+    results2027 = resultsRes && resultsRes.ok ? await resultsRes.json() : null;
   } catch (err) {
     containerEl.dataset.nyInitialized = "";
     containerEl.innerHTML = `
@@ -2001,6 +2148,9 @@ export async function initNewYearTab(containerEl) {
     userBrowsedLeg: false,
     viewMode: "live",
     liveLbExpanded: false,
+    resultsTab: "teams",
+    resultsLeg: 5,
+    resultsExpanded: false,
     userOverrodeMode: false,
     mapEngine: "3d", // "3d" | "svg"
     simMin: 0,
@@ -2190,7 +2340,7 @@ export async function initNewYearTab(containerEl) {
   root.innerHTML = `
     <!-- 1. 全幅群马日出 Hero -->
     <section class="ny-hero-visual">
-      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101i" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
+      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101j" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
       <div class="ny-hero-scrim" aria-hidden="true"></div>
       <div class="ny-festive-layer" aria-hidden="true">
         <span class="ny-mote" style="left:10%;width:8px;height:8px;--ny-dur:8.5s;--ny-delay:0s;--ny-drift:28px;"></span>
@@ -2401,6 +2551,9 @@ export async function initNewYearTab(containerEl) {
         </div>
       </section>
 
+      <!-- B2. 官方完赛成绩总览（各队 / 区间 / 明星选手） -->
+      <section id="ny-results-section" ${results2027 ? "" : "hidden"}></section>
+
       <!-- C. 10 强 7 区官方出赛总表（12/30 公布） -->
       <section id="ny-lineup-section">
         <div class="ny-lineup-head">
@@ -2450,7 +2603,7 @@ export async function initNewYearTab(containerEl) {
       <!-- D. 箱根毕业明星横幅 + 筛选画廊 -->
       <section id="ny-alumni-section">
         <div class="ny-alumni-banner">
-          <img src="./assets/ny-banner-alumni.jpg?v=20270101i" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
+          <img src="./assets/ny-banner-alumni.jpg?v=20270101j" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
           <div class="ny-alumni-scrim" aria-hidden="true"></div>
           <div class="ny-alumni-banner-copy">
             <span class="ny-dot-label light"><span class="dot"></span>Hakone → Corporate</span>
@@ -3265,9 +3418,12 @@ export async function initNewYearTab(containerEl) {
     }
 
     const totalCount = fullStandings.length;
+    const isFin = cur.raceMode === "finished" && !cur.isPreview;
     const cpLabel = cur.checkpoint ? `${cur.checkpoint} · ` : "";
     if (metaEl) {
-      metaEl.textContent = `${cpLabel}${cur.calibratedTimeCst || cur.timeCst} CST · 共 ${totalCount} 队${leg ? ` · ${leg.name}` : ""}`;
+      metaEl.textContent = isFin
+        ? `终局完赛 · 共 ${totalCount} 队 · 冠军 ${fullStandings[0]?.time || "4:47:24"}`
+        : `${cpLabel}${cur.calibratedTimeCst || cur.timeCst} CST · 共 ${totalCount} 队${leg ? ` · ${leg.name}` : ""}`;
     }
     const canExpand = totalCount > 10;
     if (expandBtn) {
@@ -3359,6 +3515,7 @@ export async function initNewYearTab(containerEl) {
     const safePace = Math.max(2.2, Number(paceMinPerKm) || 2.9);
     const isLive = Boolean(runOpts.isLive);
     const isAutoGun = Boolean(runOpts.isAutoGun);
+    const isFinished = Boolean(runOpts.isFinished);
     const list = Array.isArray(mapRunners) ? mapRunners : [];
     const computeChase = (idx, fallbackOff) => {
       const item = list[idx];
@@ -3389,11 +3546,13 @@ export async function initNewYearTab(containerEl) {
     const leadShort = list[0]?.shortName || leadTeamObj?.shortName || list[0]?.name || "领跑";
     const curLegNum = legByKm(km)?.leg || 1;
     const leadRunner = list[0]?.runnerName || leadTeamObj?.lineup?.[String(curLegNum)] || "";
-    const txt = isAutoGun
-      ? `领先集团 · ${curLegNum}区 ${km.toFixed(1)}km`
-      : (km <= 0.1
-          ? (leadRunner ? `${leadShort} · ${leadRunner}（待起跑）` : `${leadShort} · 待起跑`)
-          : (leadRunner ? `领跑：${leadShort} · ${leadRunner}` : `领跑：${leadShort} · ${km.toFixed(1)}km`));
+    const txt = isFinished
+      ? `夺冠：${leadShort}${list[0]?.time ? ` · ${list[0].time}` : ""}`
+      : (isAutoGun
+          ? `领先集团 · ${curLegNum}区 ${km.toFixed(1)}km`
+          : (km <= 0.1
+              ? (leadRunner ? `${leadShort} · ${leadRunner}（待起跑）` : `${leadShort} · 待起跑`)
+              : (leadRunner ? `领跑：${leadShort} · ${leadRunner}` : `领跑：${leadShort} · ${km.toFixed(1)}km`)));
 
     // 同步 3D 标记（最多 6 个槽位：领跑 + 2 追击 + 最多 2 热门焦点队）
     if (state.map3dReady && state.runnerMarkers.length >= 3) {
@@ -3418,7 +3577,9 @@ export async function initNewYearTab(containerEl) {
         const col = tInfo.color || tObj?.color || "#475569";
         const rName = tInfo.runnerName || tObj?.lineup?.[String(curLegNum)] || "";
         const displayRank = Number(tInfo.rank) || (idx + 1);
-        const tip = `第${displayRank}名 · ${tInfo.shortName || tObj?.shortName || tInfo.name || "集团"}${rName ? ` · ${rName}` : ""}${tInfo.gap ? ` · ${tInfo.gap}` : ""}`;
+        const tip = isFinished && displayRank === 1
+          ? `冠军 · ${tInfo.shortName || tObj?.shortName || tInfo.name}${tInfo.time ? ` · ${tInfo.time}` : ""} · 夺冠`
+          : `第${displayRank}名 · ${tInfo.shortName || tObj?.shortName || tInfo.name || "集团"}${rName ? ` · ${rName}` : ""}${tInfo.gap ? ` · ${tInfo.gap}` : ""}`;
         const tipNode = rm.el.querySelector(".ml-runner-tip");
         if (tipNode && tipNode.textContent !== tip) tipNode.textContent = tip;
         rm.el.setAttribute("title", tip);
@@ -3576,6 +3737,7 @@ export async function initNewYearTab(containerEl) {
     animateRunnersTo(cur.km, mapRunners, instant, cur.paceMinPerKm, {
       isLive: isLiveMode,
       isAutoGun: Boolean(cur.isAutoGun && !cur.isPreview),
+      isFinished: cur.raceMode === "finished" && !cur.isPreview,
     });
   }
 
@@ -4046,9 +4208,130 @@ export async function initNewYearTab(containerEl) {
     } catch { /* ignore */ }
   }
 
+  function renderResultsSection() {
+    const sec = q("#ny-results-section");
+    if (!sec || !results2027) return;
+    sec.hidden = false;
+    const ch = results2027.champion || {};
+    const teams = results2027.teams || [];
+    const sections = results2027.sections || [];
+    const stars = results2027.stars || [];
+
+    let bodyHtml = "";
+    if (state.resultsTab === "teams") {
+      const visible = state.resultsExpanded ? teams : teams.slice(0, 10);
+      const rows = visible.map((t) => {
+        const isChamp = t.rank === 1;
+        const relayStr = Array.isArray(t.relayRanks) && t.relayRanks.length ? `顺位 ${t.relayRanks.join("→")}` : "";
+        const badge = isChamp
+          ? `<span class="ny-res-badge seed">冠军</span>`
+          : (t.isSeed ? `<span class="ny-res-badge seed">种子权</span>` : "");
+        return `<div class="ny-res-row ${isChamp ? "is-champ" : ""}">
+          <span class="ny-res-rank">${t.rank}</span>
+          <span class="ny-res-bar" style="background:${escapeHtml(t.color || "#64748B")}"></span>
+          <span class="ny-res-name">${escapeHtml(t.shortName || t.name)}${badge}</span>
+          <span class="ny-res-sub">${escapeHtml(relayStr)}</span>
+          <span class="ny-res-time">${escapeHtml(t.time)}</span>
+          <span class="ny-res-gap ${isChamp ? "is-gold" : ""}">${escapeHtml(t.gap)}</span>
+        </div>`;
+      }).join("");
+      const moreBtn = teams.length > 10
+        ? `<button type="button" class="ny-res-more" data-ny-res-more>${state.resultsExpanded ? "收起至前 10 名 ▴" : `展开全部 ${teams.length} 队完赛成绩 ▾`}</button>`
+        : "";
+      bodyHtml = `<div class="ny-res-card"><div class="ny-res-list">${rows}</div>${moreBtn}</div>`;
+    } else if (state.resultsTab === "sections") {
+      const curSec = sections.find((s) => Number(s.leg) === Number(state.resultsLeg)) || sections[0];
+      const allRows = curSec?.results || [];
+      const visible = state.resultsExpanded ? allRows : allRows.slice(0, 12);
+      const pills = sections.map((s) => `
+        <button type="button" class="ny-res-leg-btn ${Number(s.leg) === Number(curSec?.leg) ? "active" : ""}" data-ny-res-leg="${s.leg}">
+          ${escapeHtml(s.name)} ${Number(s.distanceKm).toFixed(1)}km
+        </button>`).join("");
+      const rows = visible.map((r) => {
+        const badge = r.isRecord
+          ? `<span class="ny-res-badge nsr">新纪录</span>`
+          : (r.isWinner ? `<span class="ny-res-badge win">区间赏</span>` : (r.isIntl ? `<span class="ny-res-badge seed">外援</span>` : ""));
+        return `<div class="ny-res-row ${r.isWinner ? "is-winner" : ""}">
+          <span class="ny-res-rank">${r.rank}</span>
+          <span class="ny-res-bar" style="background:${escapeHtml(r.color || "#64748B")}"></span>
+          <span class="ny-res-name">${escapeHtml(r.name)}${badge}</span>
+          <span class="ny-res-sub">${escapeHtml(r.team)}</span>
+          <span class="ny-res-time">${escapeHtml(r.time)}</span>
+          <span class="ny-res-gap ${r.isWinner ? "is-red" : ""}">${escapeHtml(r.gap)}</span>
+        </div>`;
+      }).join("");
+      const moreBtn = allRows.length > 12
+        ? `<button type="button" class="ny-res-more" data-ny-res-more>${state.resultsExpanded ? "收起至前 12 名 ▴" : `展开本区全部 ${allRows.length} 人 ▾`}</button>`
+        : "";
+      bodyHtml = `<div class="ny-res-leg-pills">${pills}</div><div class="ny-res-card"><div class="ny-res-list">${rows}</div>${moreBtn}</div>`;
+    } else {
+      const cards = stars.map((st) => `
+        <div class="ny-star-card ${st.isWinner ? "is-win" : ""}" style="--star-color:${escapeHtml(st.color || "#1677FF")}">
+          <div class="ny-star-card-top">
+            <span class="ny-star-card-name">${escapeHtml(st.name)}</span>
+            <span class="ny-star-card-rank">${st.isRecord ? "新纪录" : (st.isWinner ? "区间赏" : `第${st.rank}名`)}</span>
+          </div>
+          <div class="ny-star-card-mid">
+            <span>${escapeHtml(st.team)} · ${st.leg}区</span>
+            <span class="ny-star-card-time">${escapeHtml(st.time)}</span>
+          </div>
+          <div class="ny-star-card-tag">${escapeHtml(st.tag)}</div>
+        </div>`).join("");
+      bodyHtml = `<div class="ny-stars-grid">${cards}</div>`;
+    }
+
+    sec.innerHTML = `
+      <div class="ny-lineup-head">
+        <div>
+          <span class="ny-dot-label"><span class="dot"></span>Official Final Results · 2027</span>
+          <h2 class="ny-h2">第 71 回新年驿传 · 官方完赛成绩总览</h2>
+        </div>
+        <span class="ny-entries-badge">✓ JAIC 官方终局 37 队 / 7 区间全收录</span>
+      </div>
+      <div class="ny-champ-strip">
+        <div>
+          <div class="ny-champ-kicker">BACK-TO-BACK CHAMPION · 两连冠</div>
+          <div class="ny-champ-title">冠军：${escapeHtml(ch.name || "GMO互联网集团")}</div>
+          <div class="ny-champ-sub">${escapeHtml(ch.note || "")}</div>
+        </div>
+        <div class="ny-champ-stats">
+          <div class="ny-champ-stat"><small>100km 总成绩</small><strong>${escapeHtml(ch.time || "4:47:24")}</strong></div>
+          <div class="ny-champ-stat"><small>领先亚军</small><strong>${escapeHtml(ch.marginToSecond || "+3:34")}</strong></div>
+          <div class="ny-champ-stat"><small>5区 黑田朝日</small><strong>46:13</strong></div>
+        </div>
+      </div>
+      <div class="ny-res-tabs" role="tablist" aria-label="完赛成绩分类">
+        <button type="button" class="ny-res-tab ${state.resultsTab === "teams" ? "active" : ""}" data-ny-res-tab="teams">各队成绩（${teams.length}队）</button>
+        <button type="button" class="ny-res-tab ${state.resultsTab === "sections" ? "active" : ""}" data-ny-res-tab="sections">各区间成绩（1–7区）</button>
+        <button type="button" class="ny-res-tab ${state.resultsTab === "stars" ? "active" : ""}" data-ny-res-tab="stars">明星选手战绩（${stars.length}人）</button>
+      </div>
+      ${bodyHtml}
+    `;
+
+    sec.querySelectorAll("[data-ny-res-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.resultsTab = btn.dataset.nyResTab;
+        state.resultsExpanded = false;
+        renderResultsSection();
+      });
+    });
+    sec.querySelectorAll("[data-ny-res-leg]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.resultsLeg = Number(btn.dataset.nyResLeg);
+        state.resultsExpanded = false;
+        renderResultsSection();
+      });
+    });
+    sec.querySelector("[data-ny-res-more]")?.addEventListener("click", () => {
+      state.resultsExpanded = !state.resultsExpanded;
+      renderResultsSection();
+    });
+  }
+
   /* ========== 首次渲染 ========== */
   renderLegBadges();
   renderLegSidebar();
+  renderResultsSection();
   renderAlumniFilters();
   renderAlumni();
   seedCalibForm(state.live);
