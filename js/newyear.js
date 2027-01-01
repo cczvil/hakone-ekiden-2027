@@ -5,6 +5,7 @@
  */
 
 import { setSplitFlap } from "./flipclock.js?v=20270101l";
+import { ensureShoesCatalog, renderShoeInlineChip, mountShoesShowcase } from "./shoes.js?v=20270102a";
 
 const NY_SPOTLIGHT_POOL = ["gmo", "toyota", "asahi", "honda", "fujitsu", "sg_holdings", "logisteed"];
 const NY_LEG_STARS = {
@@ -3913,6 +3914,7 @@ export async function initNewYearTab(containerEl) {
             </div>
           </div>
           <p class="ny-alumni-note">${escapeHtml(a.note || "")}</p>
+          ${renderShoeInlineChip(a.runner, { block: true })}
           <div class="ny-alumni-status">${escapeHtml(a.entryStatus || "待官方区间名单公布")}</div>
         </article>`;
     }).join("");
@@ -4254,7 +4256,7 @@ export async function initNewYearTab(containerEl) {
         return `<div class="ny-res-row ${r.isWinner ? "is-winner" : ""}">
           <span class="ny-res-rank">${r.rank}</span>
           <span class="ny-res-bar" style="background:${escapeHtml(r.color || "#64748B")}"></span>
-          <span class="ny-res-name">${escapeHtml(r.name)}${badge}</span>
+          <span class="ny-res-name">${escapeHtml(r.name)}${badge}${renderShoeInlineChip(r.name)}</span>
           <span class="ny-res-sub">${escapeHtml(r.team)}</span>
           <span class="ny-res-time">${escapeHtml(r.time)}</span>
           <span class="ny-res-gap ${r.isWinner ? "is-red" : ""}">${escapeHtml(r.gap)}</span>
@@ -4264,6 +4266,8 @@ export async function initNewYearTab(containerEl) {
         ? `<button type="button" class="ny-res-more" data-ny-res-more>${state.resultsExpanded ? "收起至前 12 名 ▴" : `展开本区全部 ${allRows.length} 人 ▾`}</button>`
         : "";
       bodyHtml = `<div class="ny-res-leg-pills">${pills}</div><div class="ny-res-card"><div class="ny-res-list">${rows}</div>${moreBtn}</div>`;
+    } else if (state.resultsTab === "shoes") {
+      bodyHtml = `<div id="ny-shoes-embedded" class="ny-res-card" style="padding:16px;"></div>`;
     } else {
       const cards = stars.map((st) => `
         <div class="ny-star-card ${st.isWinner ? "is-win" : ""}" style="--star-color:${escapeHtml(st.color || "#1677FF")}">
@@ -4276,6 +4280,7 @@ export async function initNewYearTab(containerEl) {
             <span class="ny-star-card-time">${escapeHtml(st.time)}</span>
           </div>
           <div class="ny-star-card-tag">${escapeHtml(st.tag)}</div>
+          ${renderShoeInlineChip(st.name, { block: true })}
         </div>`).join("");
       bodyHtml = `<div class="ny-stars-grid">${cards}</div>`;
     }
@@ -4304,6 +4309,7 @@ export async function initNewYearTab(containerEl) {
         <button type="button" class="ny-res-tab ${state.resultsTab === "teams" ? "active" : ""}" data-ny-res-tab="teams">各队成绩（${teams.length}队）</button>
         <button type="button" class="ny-res-tab ${state.resultsTab === "sections" ? "active" : ""}" data-ny-res-tab="sections">各区间成绩（1–7区）</button>
         <button type="button" class="ny-res-tab ${state.resultsTab === "stars" ? "active" : ""}" data-ny-res-tab="stars">明星选手战绩（${stars.length}人）</button>
+        <button type="button" class="ny-res-tab ${state.resultsTab === "shoes" ? "active" : ""}" data-ny-res-tab="shoes">👟 选手战靴（9款）</button>
       </div>
       ${bodyHtml}
       <div class="tip-inline-bar is-ny-results" role="note">
@@ -4330,6 +4336,9 @@ export async function initNewYearTab(containerEl) {
       state.resultsExpanded = !state.resultsExpanded;
       renderResultsSection();
     });
+    if (state.resultsTab === "shoes") {
+      mountShoesShowcase(sec.querySelector("#ny-shoes-embedded"), { compact: true });
+    }
   }
 
   /* ========== 首次渲染 ========== */
@@ -4338,6 +4347,12 @@ export async function initNewYearTab(containerEl) {
   renderResultsSection();
   renderAlumniFilters();
   renderAlumni();
+  ensureShoesCatalog().then((cat) => {
+    if (cat) {
+      renderResultsSection();
+      renderAlumni();
+    }
+  });
   seedCalibForm(state.live);
   renderTickerAndMap(true);
   updateCountdown();

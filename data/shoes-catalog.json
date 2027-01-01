@@ -1,0 +1,895 @@
+{
+  "updatedAt": "2027-01-02T00:22:00+08:00",
+  "disclaimer": "部分按钮含京东/淘宝/拼多多联盟推广返佣链接，不会增加您的购买价格；按钮按收录券后参考价从低到高排序，实时价格以跳转页面为准。",
+  "shoes": [
+    {
+      "shoeId": "asics-metaspeed-tokyo",
+      "brand": "ASICS",
+      "brandColor": "#D92B2B",
+      "name": "METASPEED TOKYO 系列",
+      "shortName": "METASPEED TOKYO",
+      "colorway": "白 / 珊瑚橙（SKY 与 EDGE 同外观）",
+      "sku": "1013A162 / 1013A163",
+      "image": "./assets/shoes/asics_metaspeed_tokyo.png",
+      "retailStatus": "available",
+      "statusBadge": "市售现货",
+      "highlight": "FF LEAP 泡棉 · 2027 新年驿传 3/4/7 区三项区间赏（含两项区间新纪录）",
+      "buy": {
+        "retailModel": "ASICS METASPEED EDGE TOKYO（白 · 京东自营 / 天猫官方旗舰）",
+        "jdUrl": "https://u.jd.com/tnijUo8",
+        "jdLabel": "京东自营查看 ↗",
+        "tbUrl": "https://m.tb.cn/h.QZrAqyD",
+        "tbTkl": "78￥ CZ057 belZ6tgmwZO￥",
+        "jdSearchKeyword": "ASICS METASPEED EDGE TOKYO",
+        "tbSearchKeyword": "亚瑟士 METASPEED TOKYO 官方旗舰店",
+        "priceRef": "京东自营 ¥1,592 · 拼多多 ¥1,609 · 天猫 ¥1,890",
+        "pddUrl": "https://p.pinduoduo.com/V3Okpigy?sc=EFAC",
+        "pddSearchKeyword": "亚瑟士 METASPEED EDGE TOKYO 碳板跑鞋",
+        "jdPrice": 1592,
+        "jdStore": "ASICS亚瑟士京东自营",
+        "tbPrice": 1890,
+        "tbStore": "asics官方旗舰店",
+        "pddPrice": 1609,
+        "pddStore": "天天运动旗舰店"
+      },
+      "runners": [
+        "伊藤苍唯",
+        "塞缪尔·基巴蒂",
+        "小野知大",
+        "川濑翔矢",
+        "渡邉奏太",
+        "中山显"
+      ]
+    },
+    {
+      "shoeId": "asics-metaspeed-ekiden-green",
+      "brand": "ASICS",
+      "brandColor": "#16A34A",
+      "name": "METASPEED EDGE TOKYO（驿传绿）",
+      "shortName": "METASPEED 驿传绿",
+      "colorway": "Green Gecko / Black（EKIDEN Pack）",
+      "sku": "1013A163-300",
+      "image": "./assets/shoes/asics_metaspeed_ekiden_green.png",
+      "retailStatus": "available",
+      "statusBadge": "市售现货",
+      "highlight": "2026–27 驿传主题荧光绿配色 · 富田峻平 1 区第 2（34:30）同款",
+      "buy": {
+        "retailModel": "ASICS METASPEED SKY TOKYO 绿（1013A162-300 · 滔搏）",
+        "jdUrl": "https://u.jd.com/tYije5m",
+        "jdLabel": "京东旗舰查看 ↗",
+        "tbUrl": "",
+        "tbTkl": "",
+        "jdSearchKeyword": "ASICS METASPEED EDGE TOKYO 1013A163 绿",
+        "tbSearchKeyword": "亚瑟士 METASPEED 驿传绿 EKIDEN",
+        "priceRef": "滔搏京东 ¥1,425（部分大码在售）",
+        "pddUrl": "",
+        "pddSearchKeyword": "亚瑟士 METASPEED EDGE TOKYO 1013A163 绿",
+        "jdPrice": 1425,
+        "jdStore": "滔搏运动官方旗舰",
+        "tbPrice": null,
+        "tbStore": ""
+      },
+      "runners": [
+        "富田峻平"
+      ]
+    },
+    {
+      "shoeId": "adidas-adios-pro-evo-3",
+      "brand": "adidas",
+      "brandColor": "#111827",
+      "name": "ADIZERO ADIOS PRO EVO 3",
+      "shortName": "ADIOS PRO EVO 3",
+      "colorway": "Cloud White / Core Black",
+      "sku": "ADIZERO EVO 3",
+      "image": "./assets/shoes/adidas_evo3.png",
+      "retailStatus": "limited_alt",
+      "statusBadge": "限量 · 推市售款",
+      "highlight": "超轻竞赛旗舰 · 黑田朝日 5 区 46:13 封神战靴（黑点三道杠 + 红三角）",
+      "buy": {
+        "retailModel": "adidas ADIZERO ADIOS PRO 4（同系市售主力）",
+        "jdUrl": "https://u.jd.com/tYijmww",
+        "jdLabel": "京东旗舰查看 ↗",
+        "tbUrl": "https://m.tb.cn/h.QalkyvI",
+        "tbTkl": "89￥ MF287 vBxx6tgmXYe￥",
+        "jdSearchKeyword": "adidas ADIOS PRO 4 碳板跑鞋",
+        "tbSearchKeyword": "阿迪达斯 ADIOS PRO 4 官方旗舰店",
+        "priceRef": "天猫官方奥莱 ¥709 · 京东 ¥979 · 拼多多 ¥999",
+        "pddUrl": "https://p.pinduoduo.com/WsHk8iY6?sc=EFAC",
+        "pddSearchKeyword": "阿迪达斯 ADIZERO ADIOS PRO 4 碳柱跑鞋",
+        "jdPrice": 979,
+        "jdStore": "yysports官方旗舰",
+        "tbPrice": 709,
+        "tbStore": "adidas官方奥莱",
+        "pddPrice": 999,
+        "pddStore": "FashionFever进口旗舰店"
+      },
+      "runners": [
+        "黑田朝日",
+        "溜池一太",
+        "吉田响",
+        "平林清澄"
+      ]
+    },
+    {
+      "shoeId": "on-cloudboom-strike-2-ls",
+      "brand": "On",
+      "brandColor": "#1E293B",
+      "name": "LightSpray Cloudboom Strike 2",
+      "shortName": "Strike 2 LS",
+      "colorway": "白黄绿 / 白薄荷绿（无鞋带喷涂）",
+      "sku": "3UG30022929",
+      "image": "./assets/shoes/on_strike2_ls_b.png",
+      "retailStatus": "available",
+      "statusBadge": "市售 · 尺码紧俏",
+      "highlight": "LightSpray 一体喷涂袜套鞋面 · Helion HF · 今江勇人 / 铃木垒人实拍复核",
+      "buy": {
+        "retailModel": "On Cloudboom Strike 2（天猫 LightSpray / 京东汇跑标准款）",
+        "jdUrl": "https://u.jd.com/tnifCuR",
+        "jdLabel": "京东授权店查看 ↗",
+        "tbUrl": "https://m.tb.cn/h.QZrAyEQ",
+        "tbTkl": "48￥ CZ057 PlHR6tgNjKZ￥",
+        "jdSearchKeyword": "On 昂跑 Cloudboom Strike 2",
+        "tbSearchKeyword": "On昂跑官方旗舰店 Cloudboom Strike 2",
+        "priceRef": "京东汇跑 ¥2,090 · 天猫国际直邮 ¥2,297",
+        "pddUrl": "",
+        "pddSearchKeyword": "On 昂跑 Cloudboom Strike 2 竞速跑鞋",
+        "jdPrice": 2090,
+        "jdStore": "汇跑体育服务专营",
+        "tbPrice": 2297,
+        "tbStore": "天猫国际探物日本"
+      },
+      "runners": [
+        "今江勇人",
+        "铃木垒人"
+      ]
+    },
+    {
+      "shoeId": "on-cloudboom-strike-2-aspire",
+      "brand": "On",
+      "brandColor": "#EA580C",
+      "name": "Cloudboom Strike 2 Aspire Pack",
+      "shortName": "Strike 2 Aspire",
+      "colorway": "三浦龙司限定「山阴夕日」",
+      "sku": "Aspire Pack (2026.12)",
+      "image": "./assets/shoes/on_strike2_aspire.png",
+      "retailStatus": "available",
+      "statusBadge": "限定配色",
+      "highlight": "On 为三浦龙司打造的夕日渐变限定版 · 1 区第 3（34:30）本人亲穿",
+      "buy": {
+        "retailModel": "On Cloudboom Strike 2（国内暂无 Aspire 配色，标准款承接）",
+        "jdUrl": "https://u.jd.com/tnifCuR",
+        "jdLabel": "京东授权店查看 ↗",
+        "tbUrl": "https://m.tb.cn/h.QbUT6AL",
+        "tbTkl": "17￥ HU293 KijD6tgNg15￥",
+        "jdSearchKeyword": "On 昂跑 Cloudboom Strike 2 三浦龙司",
+        "tbSearchKeyword": "On昂跑 Cloudboom Strike 2 Aspire",
+        "priceRef": "京东汇跑 ¥2,090 · 天猫国际直邮 ¥2,547",
+        "pddUrl": "",
+        "pddSearchKeyword": "On 昂跑 Cloudboom Strike 2 竞速跑鞋",
+        "jdPrice": 2090,
+        "jdStore": "汇跑体育服务专营",
+        "tbPrice": 2547,
+        "tbStore": "天猫国际全球探物"
+      },
+      "runners": [
+        "三浦龙司"
+      ]
+    },
+    {
+      "shoeId": "mizuno-hyperwarp-pure-2",
+      "brand": "Mizuno",
+      "brandColor": "#0B5EA8",
+      "name": "HYPERWARP PURE 2",
+      "shortName": "HYPERWARP PURE 2",
+      "colorway": "White / Black / Lime Green",
+      "sku": "J1GU270031",
+      "image": "./assets/shoes/mizuno_pure2.png",
+      "retailStatus": "available",
+      "statusBadge": "少量在售",
+      "highlight": "约 135g 超轻 3D 碳板 · 岛津雄大 6 区三连区间赏（27:20）战靴",
+      "buy": {
+        "retailModel": "Mizuno HYPERWARP PURE 2 白黑绿（官方旗舰同款）",
+        "jdUrl": "https://u.jd.com/tyifzBn",
+        "jdLabel": "京东旗舰查看 ↗",
+        "tbUrl": "https://m.tb.cn/h.Qalkwjj",
+        "tbTkl": "78￥ CZ321 nnIj6tgN51V￥",
+        "jdSearchKeyword": "美津浓 HYPERWARP PURE 2 碳板跑鞋",
+        "tbSearchKeyword": "Mizuno 美津浓 HYPERWARP PURE 2",
+        "priceRef": "美津浓京东 / 天猫官方旗舰 ¥2,198",
+        "pddUrl": "",
+        "pddSearchKeyword": "美津浓 HYPERWARP PURE 2 碳板跑鞋",
+        "jdPrice": 2198,
+        "jdStore": "MIZUNO官方旗舰店",
+        "tbPrice": 2198,
+        "tbStore": "美津浓官方旗舰店"
+      },
+      "runners": [
+        "岛津雄大",
+        "市村朋树",
+        "染谷雄辉"
+      ]
+    },
+    {
+      "shoeId": "nike-vaporfly-5",
+      "brand": "Nike",
+      "brandColor": "#18181B",
+      "name": "Vaporfly 5（原型发布款）",
+      "shortName": "Vaporfly 5",
+      "colorway": "2027 夏上市预定 · 波浪碳板",
+      "sku": "TBD (2027 Summer)",
+      "image": "./assets/shoes/nike_vf5.png",
+      "retailStatus": "upcoming_alt",
+      "statusBadge": "未上市 · 推现行款",
+      "highlight": "ZoomX LT + 中空大挖槽 · 森凪也 1 区赏（34:29）抢先上脚",
+      "buy": {
+        "retailModel": "Nike Vaporfly 4（耐克京东自营 / 天猫国际直邮）",
+        "jdUrl": "https://u.jd.com/tPijFWX",
+        "jdLabel": "京东自营查看 ↗",
+        "tbUrl": "https://m.tb.cn/h.QbU9hif",
+        "tbTkl": "37￥ HU293 SHdr6tgHdtw￥",
+        "jdSearchKeyword": "Nike Vaporfly 4 碳板跑鞋",
+        "tbSearchKeyword": "耐克官方旗舰店 Vaporfly 4 跑鞋",
+        "priceRef": "拼多多 ¥769 · 天猫国际 ¥1,121 · 京东自营 ¥1,179",
+        "pddUrl": "https://p.pinduoduo.com/TdRkeSDe?sc=EFAC",
+        "pddSearchKeyword": "耐克 Vaporfly 4 碳板跑鞋",
+        "jdPrice": 1179,
+        "jdStore": "耐克京东自营旗舰",
+        "tbPrice": 1121,
+        "tbStore": "天猫国际全球探物",
+        "pddPrice": 769,
+        "pddStore": "实洋户外休闲专营店"
+      },
+      "runners": [
+        "森凪也",
+        "青木凉真"
+      ]
+    },
+    {
+      "shoeId": "nb-dev-rr012738",
+      "brand": "New Balance",
+      "brandColor": "#CF102D",
+      "name": "DEV RR012738（WA 原型鞋）",
+      "shortName": "NB DEV 原型",
+      "colorway": "White / Black Dot N",
+      "sku": "DEV RR012738",
+      "image": "./assets/shoes/nb_dev_rr012738.png",
+      "retailStatus": "prototype_alt",
+      "statusBadge": "原型 · 推市售款",
+      "highlight": "WA 批准开发款（有效至 2027-11-26）· 西泽侑真 2 区赏（1:01:24）",
+      "buy": {
+        "retailModel": "New Balance FuelCell SC Elite v5（汇跑 / 正品折扣）",
+        "jdUrl": "https://u.jd.com/tnifqhG",
+        "jdLabel": "京东授权店查看 ↗",
+        "tbUrl": "https://m.tb.cn/h.QbUkWib",
+        "tbTkl": "07￥ HU006 5bJi6tgt06s￥",
+        "jdSearchKeyword": "New Balance FuelCell SC Elite v5",
+        "tbSearchKeyword": "New Balance SC Elite v5 官方旗舰店",
+        "priceRef": "拼多多 ¥593 · 京东汇跑 ¥769 · 淘宝 ¥829",
+        "pddUrl": "https://p.pinduoduo.com/VoikJsu0?sc=EFAC",
+        "pddSearchKeyword": "New Balance FuelCell SC Elite v5",
+        "jdPrice": 769,
+        "jdStore": "汇跑体育服务专营",
+        "tbPrice": 829,
+        "tbStore": "大猩猩正品折扣店",
+        "pddPrice": 593,
+        "pddStore": "理想跑社运动装备专营店"
+      },
+      "runners": [
+        "西泽侑真"
+      ]
+    },
+    {
+      "shoeId": "puma-fastr-nitro-elite-3",
+      "brand": "PUMA",
+      "brandColor": "#D9381E",
+      "name": "NITRO 竞速系列（FAST-R 3）",
+      "shortName": "PUMA FAST-R 3",
+      "colorway": "Orange / Ekiden Pack",
+      "sku": "FAST-R NITRO ELITE 3",
+      "image": "./assets/shoes/puma_nitro_orange.png",
+      "retailStatus": "available",
+      "statusBadge": "单款黑马 NO.1",
+      "highlight": "2027 新年驿传全场单款最多（45 人上脚）· 关口绚太等实穿",
+      "buy": {
+        "retailModel": "PUMA FAST-R NITRO ELITE 3 异爪 3（彪马京东自营 / 田径精英）",
+        "jdUrl": "https://u.jd.com/tSiyfwz",
+        "jdLabel": "京东自营查看 ↗",
+        "tbUrl": "https://m.tb.cn/h.QalqSu9",
+        "tbTkl": "39￥ CZ001 1u9G6tgHWD0￥",
+        "jdSearchKeyword": "PUMA 彪马 FAST-R NITRO ELITE 3",
+        "tbSearchKeyword": "PUMA官方旗舰店 FAST-R NITRO ELITE 3",
+        "priceRef": "彪马京东自营 ¥1,469 · 淘宝田径精英 ¥1,589",
+        "pddUrl": "",
+        "pddSearchKeyword": "PUMA 彪马 FAST-R NITRO ELITE 3 异爪3",
+        "jdPrice": 1469,
+        "jdStore": "彪马京东自营旗舰",
+        "tbPrice": 1589,
+        "tbStore": "田径精英专营店"
+      },
+      "runners": [
+        "关口绚太"
+      ]
+    }
+  ],
+  "runnerMap": {
+    "森凪也": {
+      "shoeId": "nike-vaporfly-5",
+      "event": "2027 新年驿传 1区赏",
+      "note": "2027夏上市原型",
+      "avatar": "./assets/shoes/avatars/mori.jpg",
+      "race": "newyear",
+      "team": "Honda",
+      "time": "1区赏 · 34:29"
+    },
+    "富田峻平": {
+      "shoeId": "asics-metaspeed-ekiden-green",
+      "event": "2027 新年驿传 1区第2",
+      "note": "荧光绿 EKIDEN Pack",
+      "avatar": "./assets/shoes/avatars/tomita.jpg",
+      "race": "newyear",
+      "team": "LOGISTEED",
+      "time": "1区第2 · 34:30"
+    },
+    "三浦龙司": {
+      "shoeId": "on-cloudboom-strike-2-aspire",
+      "event": "2027 新年驿传 1区第3",
+      "note": "山阴夕日限定",
+      "avatar": "./assets/shoes/avatars/miura.jpg",
+      "race": "newyear",
+      "team": "SUBARU",
+      "time": "1区第3 · 34:30"
+    },
+    "西泽侑真": {
+      "shoeId": "nb-dev-rr012738",
+      "event": "2027 新年驿传 2区赏",
+      "note": "WA 开发原型",
+      "avatar": "./assets/shoes/avatars/nishizawa.jpg",
+      "race": "newyear",
+      "team": "丰田纺织",
+      "time": "2区赏 · 1:01:24"
+    },
+    "溜池一太": {
+      "shoeId": "adidas-adios-pro-evo-3",
+      "event": "2027 新年驿传 2区第2",
+      "note": "白黑三道杠*",
+      "avatar": "./assets/shoes/avatars/tameike.jpg",
+      "race": "newyear",
+      "team": "SG控股",
+      "time": "2区第2 · 1:01:32"
+    },
+    "今江勇人": {
+      "shoeId": "on-cloudboom-strike-2-ls",
+      "event": "2027 新年驿传 2区第3",
+      "note": "白黄绿 LightSpray",
+      "avatar": "./assets/shoes/avatars/imae.jpg",
+      "race": "newyear",
+      "team": "GMO",
+      "time": "2区第3 · 1:01:39"
+    },
+    "伊藤苍唯": {
+      "shoeId": "asics-metaspeed-tokyo",
+      "event": "2027 新年驿传 3区新",
+      "note": "白/珊瑚橙 · 疑似新代",
+      "avatar": "./assets/shoes/avatars/ito.jpg",
+      "race": "newyear",
+      "team": "富士通",
+      "time": "3区新 · 42:33"
+    },
+    "铃木垒人": {
+      "shoeId": "on-cloudboom-strike-2-ls",
+      "event": "2027 新年驿传 3区第2",
+      "note": "白薄荷绿 LightSpray",
+      "avatar": "./assets/shoes/avatars/suzuki_r.jpg",
+      "race": "newyear",
+      "team": "GMO",
+      "time": "3区第2 · 42:40"
+    },
+    "川濑翔矢": {
+      "shoeId": "asics-metaspeed-tokyo",
+      "event": "2027 新年驿传 3区第3",
+      "note": "参考赛后汇总†",
+      "avatar": "./assets/shoes/avatars/kawase.jpg",
+      "race": "newyear",
+      "team": "NTN",
+      "time": "3区第3 · 42:44"
+    },
+    "塞缪尔·基巴蒂": {
+      "shoeId": "asics-metaspeed-tokyo",
+      "event": "2027 新年驿传 4区新",
+      "note": "白/珊瑚橙实拍",
+      "avatar": "./assets/shoes/avatars/kibathi.jpg",
+      "race": "newyear",
+      "team": "丰田汽车",
+      "time": "4区新 · 20:15"
+    },
+    "黑田朝日": {
+      "shoeId": "adidas-adios-pro-evo-3",
+      "event": "2027 新年驿传 5区赏",
+      "note": "EVO 3 实锤",
+      "avatar": "./assets/shoes/avatars/kuroda.jpg",
+      "race": "newyear",
+      "team": "GMO",
+      "time": "5区赏 · 46:13"
+    },
+    "渡邉奏太": {
+      "shoeId": "asics-metaspeed-tokyo",
+      "event": "2027 新年驿传 5区第2",
+      "note": "参考赛后汇总†",
+      "avatar": "./assets/shoes/avatars/watanabe.jpg",
+      "race": "newyear",
+      "team": "Sun Bel'x",
+      "time": "5区第2 · 47:17"
+    },
+    "青木凉真": {
+      "shoeId": "nike-vaporfly-5",
+      "event": "2027 新年驿传 5区第3",
+      "note": "参考赛后汇总†",
+      "avatar": "./assets/shoes/avatars/aoki_ryoma.jpg",
+      "race": "newyear",
+      "team": "Honda",
+      "time": "5区第3 · 47:24"
+    },
+    "岛津雄大": {
+      "shoeId": "mizuno-hyperwarp-pure-2",
+      "event": "2027 新年驿传 6区赏",
+      "note": "J1GU270031 实锤",
+      "avatar": "./assets/shoes/avatars/shimazu.jpg",
+      "race": "newyear",
+      "team": "GMO",
+      "time": "6区赏 · 27:20"
+    },
+    "市村朋树": {
+      "shoeId": "mizuno-hyperwarp-pure-2",
+      "event": "2027 新年驿传 6区第2",
+      "note": "参考赛后汇总†",
+      "avatar": "./assets/shoes/avatars/ichimura.jpg",
+      "race": "newyear",
+      "team": "Sun Bel'x",
+      "time": "6区第2 · 27:24"
+    },
+    "中山显": {
+      "shoeId": "asics-metaspeed-tokyo",
+      "event": "2027 新年驿传 6区第3",
+      "note": "参考赛后汇总†",
+      "avatar": "./assets/shoes/avatars/nakayama.jpg",
+      "race": "newyear",
+      "team": "Honda",
+      "time": "6区第3 · 27:26"
+    },
+    "小野知大": {
+      "shoeId": "asics-metaspeed-tokyo",
+      "event": "2027 新年驿传 7区赏",
+      "note": "白/珊瑚橙 1920px 实拍",
+      "avatar": "./assets/shoes/avatars/ono.jpg",
+      "race": "newyear",
+      "team": "GMO",
+      "time": "7区赏 · 53:08"
+    },
+    "染谷雄辉": {
+      "shoeId": "mizuno-hyperwarp-pure-2",
+      "event": "2027 新年驿传 7区第2",
+      "note": "参考赛后汇总†",
+      "avatar": "./assets/shoes/avatars/someya.jpg",
+      "race": "newyear",
+      "team": "PRESS工业",
+      "time": "7区第2 · 54:18"
+    },
+    "星岳": {
+      "shoeId": "asics-metaspeed-tokyo",
+      "event": "2027 新年驿传 7区第3",
+      "note": "冰蓝款 · 参考汇总†",
+      "avatar": "./assets/shoes/avatars/hoshi.jpg",
+      "race": "newyear",
+      "team": "柯尼卡美能达",
+      "time": "7区第3 · 54:19"
+    },
+    "平林清澄": {
+      "shoeId": "adidas-adios-pro-evo-3",
+      "event": "2027 新年驿传 2区",
+      "note": "蓝白红系*",
+      "avatar": "./assets/shoes/avatars/hirabayashi.jpg",
+      "race": "newyear",
+      "team": "ロジスティード",
+      "time": "2区明星"
+    },
+    "吉田响": {
+      "shoeId": "adidas-adios-pro-evo-3",
+      "event": "2027 新年驿传 2区",
+      "note": "白黑三道杠*",
+      "avatar": "./assets/shoes/avatars/yoshida.jpg",
+      "race": "newyear",
+      "team": "サンベルクス",
+      "time": "2区明星"
+    },
+    "关口绚太": {
+      "shoeId": "puma-fastr-nitro-elite-3",
+      "event": "2027 新年驿传 3区",
+      "note": "PUMA 亮橙系*",
+      "avatar": "./assets/shoes/avatars/sekiguchi.jpg",
+      "race": "newyear",
+      "team": "サンベルクス",
+      "time": "3区明星"
+    },
+    "工藤慎作": {
+      "shoeId": "asics-metaspeed-tokyo",
+      "event": "早稻田 · 箱根 5 区",
+      "note": "2026 出云实穿 METASPEED SKY TOKYO · 明日复核",
+      "avatar": "./assets/athletes/waseda/kudo-shinsaku.jpg",
+      "race": "hakone"
+    },
+    "铃木琉胤": {
+      "shoeId": "adidas-adios-pro-evo-3",
+      "event": "早稻田 · 箱根 2 区",
+      "note": "2026 本季实穿 EVO 3 · 明日复核",
+      "avatar": "./assets/athletes/waseda/suzuki-rui.jpg",
+      "race": "hakone"
+    },
+    "榅山一飒": {
+      "shoeId": "adidas-adios-pro-evo-3",
+      "event": "青山学院 · 箱根 1 区",
+      "note": "青学阿迪合作队配系 · 明日复核",
+      "avatar": "./assets/athletes/aoyama/sugiyama-ibuki.jpg",
+      "race": "hakone"
+    },
+    "饭田翔大": {
+      "shoeId": "adidas-adios-pro-evo-3",
+      "event": "青山学院 · 箱根 2 区",
+      "note": "青学阿迪合作队配系 · 明日复核",
+      "avatar": "./assets/athletes/aoyama/iida-kaito.jpg",
+      "race": "hakone"
+    },
+    "小河原阳琉": {
+      "shoeId": "adidas-adios-pro-evo-3",
+      "event": "青山学院 · 箱根 3 区",
+      "note": "青学阿迪合作队配系 · 明日复核",
+      "avatar": "./assets/athletes/aoyama/ogawara-hikaru.jpg",
+      "race": "hakone"
+    },
+    "辻原辉": {
+      "shoeId": "adidas-adios-pro-evo-3",
+      "event": "国学院 · 箱根 3 区",
+      "note": "国学院阿迪合作队配系 · 明日复核",
+      "avatar": "./assets/athletes/kokugakuin/tsujihara-hikaru.jpg",
+      "race": "hakone"
+    }
+  },
+  "gear": [
+    {
+      "gearId": "gear-adidas-ekiden",
+      "category": "服饰",
+      "badge": "青学/国学院同系",
+      "brand": "adidas",
+      "brandColor": "#111827",
+      "name": "ADIZERO 竞速跑步背心（驿传同系）",
+      "subtitle": "青山学院 × 国学院合作系列同系轻量速干背心（LC8197 / JZ8034）",
+      "teams": [
+        "aoyama",
+        "kokugakuin"
+      ],
+      "emoji": "🎽",
+      "image": "./assets/shoes/gear/adidas_adizero_sing.jpg",
+      "buy": {
+        "priceRef": "拼多多 ¥149 · 京东 TOPSPORTS ¥199",
+        "jdUrl": "https://u.jd.com/tSijB56",
+        "jdPrice": 199,
+        "jdStore": "TOPSPORTS官方旗舰店",
+        "pddUrl": "https://p.pinduoduo.com/DCjkUIQF?sc=EFAC",
+        "pddPrice": 149,
+        "pddStore": "实洋户外休闲专营店",
+        "tbUrl": "",
+        "tbTkl": "",
+        "tbPrice": null,
+        "jdSearchKeyword": "阿迪达斯 ADIZERO 跑步背心 LC8197",
+        "tbSearchKeyword": "adidas官方旗舰店 ADIZERO 驿传 背心",
+        "pddSearchKeyword": "阿迪达斯 ADIZERO 跑步背心 正品"
+      }
+    },
+    {
+      "gearId": "gear-asics-ekiden",
+      "category": "服饰",
+      "badge": "早稻田/东京同系",
+      "brand": "ASICS",
+      "brandColor": "#D92B2B",
+      "name": "ASICS METASPEED 竞速背心（珊瑚橙同系）",
+      "subtitle": "早稻田主力工藤慎作同品牌竞速系列 · 田径精英官方（2011E086）",
+      "teams": [
+        "waseda"
+      ],
+      "emoji": "👕",
+      "image": "./assets/shoes/gear/asics_sing.jpg",
+      "buy": {
+        "priceRef": "京东田径精英 ¥199 · 拼多多 ¥243",
+        "jdUrl": "https://u.jd.com/t3ijBcU",
+        "jdPrice": 199,
+        "jdStore": "田径精英官方旗舰店",
+        "pddUrl": "https://p.pinduoduo.com/XBrksStQ?sc=EFAC",
+        "pddPrice": 243,
+        "pddStore": "品牌好货",
+        "tbUrl": "",
+        "tbTkl": "",
+        "tbPrice": null,
+        "jdSearchKeyword": "亚瑟士 2011E086 马拉松背心",
+        "tbSearchKeyword": "asics官方旗舰店 METASPEED 跑步背心",
+        "pddSearchKeyword": "亚瑟士 竞速 跑步背心"
+      }
+    },
+    {
+      "gearId": "gear-coros-pace3",
+      "category": "跑表",
+      "badge": "大迫杰联名",
+      "brand": "COROS",
+      "brandColor": "#0F172A",
+      "name": "高驰 COROS PACE 4（大迫杰联名款 / 标准版）",
+      "subtitle": "京东自营大迫杰联名款 ¥1,899 · 天猫旗舰标准版 ¥1,699 · 双频全星座",
+      "teams": [],
+      "emoji": "⌚",
+      "image": "./assets/shoes/gear/coros_pace4_osako.jpg",
+      "buy": {
+        "priceRef": "天猫高驰旗舰 ¥1,699 · 京东大迫杰联名 ¥1,899",
+        "jdUrl": "https://u.jd.com/tvijlOQ",
+        "jdPrice": 1899,
+        "jdStore": "COROS高驰京东自营",
+        "tbUrl": "https://m.tb.cn/h.QZsdcCp",
+        "tbTkl": "89￥ HU071 rdLB6tTFcTK￥",
+        "tbPrice": 1699,
+        "tbStore": "COROS高驰旗舰店",
+        "pddUrl": "",
+        "pddPrice": null,
+        "jdSearchKeyword": "高驰 COROS PACE 4 大迫杰",
+        "tbSearchKeyword": "COROS高驰旗舰店 PACE 4",
+        "pddSearchKeyword": "高驰 COROS PACE 4"
+      },
+      "stageDark": true
+    },
+    {
+      "gearId": "gear-garmin-265",
+      "category": "跑表",
+      "badge": "进阶跑表",
+      "brand": "Garmin",
+      "brandColor": "#0284C7",
+      "name": "佳明 Forerunner 265 音乐版 GPS 跑表",
+      "subtitle": "AMOLED 彩屏 · 跑步功率与训练准备度 · 官方旗舰 / 专卖正品",
+      "teams": [],
+      "emoji": "⌚",
+      "image": "./assets/shoes/gear/garmin_fr265.jpg",
+      "buy": {
+        "priceRef": "拼多多专卖 ¥1,997 · 京东官方旗舰 ¥1,999",
+        "jdUrl": "https://u.jd.com/tvijylV",
+        "jdPrice": 1999,
+        "jdStore": "GARMIN佳明官方旗舰店",
+        "pddUrl": "https://p.pinduoduo.com/4gOkZxOE?sc=EFAC",
+        "pddPrice": 1997,
+        "pddStore": "GARMIN佳明金元尚杰专卖店",
+        "tbUrl": "",
+        "tbTkl": "",
+        "tbPrice": null,
+        "jdSearchKeyword": "佳明 Forerunner 265 音乐版",
+        "tbSearchKeyword": "Garmin佳明官方旗舰店 Forerunner 265",
+        "pddSearchKeyword": "佳明 Forerunner 265"
+      }
+    },
+    {
+      "gearId": "gear-shokz-openrun",
+      "category": "耳机",
+      "badge": "基普乔格代言",
+      "brand": "Shokz",
+      "brandColor": "#0369A1",
+      "name": "Shokz 韶音 OpenRun Pro 2s（基普乔格同款）",
+      "subtitle": "天猫官方骨传导旗舰 ¥1,298 · 拼多多开放式耳夹款 ¥829",
+      "teams": [],
+      "emoji": "🎧",
+      "image": "./assets/shoes/gear/shokz_openrun_kipchoge.jpg",
+      "buy": {
+        "priceRef": "拼多多 OpenDots 2 ¥829 · 天猫 OpenRun Pro 2s ¥1,298",
+        "jdUrl": "",
+        "jdPrice": null,
+        "tbUrl": "https://m.tb.cn/h.QZs2tjD",
+        "tbTkl": "39￥ CZ225 krUf6tTusg1￥",
+        "tbPrice": 1298,
+        "tbStore": "SHOKZ韶音旗舰店",
+        "pddUrl": "https://p.pinduoduo.com/9y1kMxz7?sc=EFAC",
+        "pddPrice": 829,
+        "pddStore": "韶音",
+        "jdSearchKeyword": "韶音 OpenRun Pro 2 骨传导耳机",
+        "tbSearchKeyword": "SHOKZ韶音旗舰店 OpenRun Pro 2",
+        "pddSearchKeyword": "韶音 OpenRun Pro 2"
+      }
+    },
+    {
+      "gearId": "gear-massage-gun",
+      "category": "康复",
+      "badge": "明星恢复",
+      "brand": "麦瑞克",
+      "brandColor": "#0F766E",
+      "name": "麦瑞克三合一深度筋膜枪（跑后恢复）",
+      "subtitle": "麦瑞克官方旗舰店 · 练完长距离/间歇缓解小腿与股四头肌酸胀",
+      "teams": [],
+      "emoji": "💆",
+      "image": "./assets/shoes/gear/massage_gun.jpg",
+      "buy": {
+        "priceRef": "天猫麦瑞克官方旗舰 ¥237",
+        "tbUrl": "https://m.tb.cn/h.QamPkpf",
+        "tbTkl": "87￥ CZ028 UZ9u6t6Hivj￥",
+        "tbPrice": 237,
+        "tbStore": "MERACH麦瑞克官方旗舰店",
+        "jdUrl": "",
+        "pddUrl": "",
+        "jdSearchKeyword": "麦瑞克 筋膜枪 专业深度",
+        "tbSearchKeyword": "MERACH麦瑞克官方旗舰店 筋膜枪",
+        "pddSearchKeyword": "麦瑞克 筋膜枪"
+      }
+    },
+    {
+      "gearId": "gear-foam-roller",
+      "category": "康复",
+      "badge": "驿传必备",
+      "brand": "Keep",
+      "brandColor": "#0D9488",
+      "name": "Keep 高密度狼牙泡沫轴（肌肉放松）",
+      "subtitle": "Keep 官方旗舰店 · 预防髂胫束综合征 & 足底筋膜紧张",
+      "teams": [],
+      "emoji": "🧘",
+      "image": "./assets/shoes/gear/foam_roller.jpg",
+      "buy": {
+        "priceRef": "天猫 Keep 官方旗舰 ¥40",
+        "tbUrl": "https://m.tb.cn/h.Qaml695",
+        "tbTkl": "77￥ HU591 japa6t6sMFG￥",
+        "tbPrice": 40,
+        "tbStore": "Keep官方旗舰店",
+        "jdUrl": "",
+        "pddUrl": "",
+        "jdSearchKeyword": "Keep 泡沫轴 狼牙 肌肉放松",
+        "tbSearchKeyword": "Keep官方旗舰店 泡沫轴",
+        "pddSearchKeyword": "Keep 泡沫轴"
+      }
+    },
+    {
+      "gearId": "gear-energy-gel",
+      "category": "补给配件",
+      "badge": "官方旗舰",
+      "brand": "康比特",
+      "brandColor": "#EA580C",
+      "name": "康比特 FAST 加速电解质 / 能量胶补给",
+      "subtitle": "康比特加速官方旗舰店正品 · 半马/全马训练刚需",
+      "teams": [],
+      "emoji": "⚡",
+      "image": "./assets/shoes/gear/energy_gel.jpg",
+      "buy": {
+        "priceRef": "拼多多康比特官方旗舰 ¥29 起",
+        "jdUrl": "",
+        "jdPrice": null,
+        "tbUrl": "",
+        "tbTkl": "",
+        "tbPrice": null,
+        "pddUrl": "https://p.pinduoduo.com/SsJkp0tT?sc=EFAC",
+        "pddPrice": 29,
+        "pddStore": "康比特加速官方旗舰店",
+        "jdSearchKeyword": "康比特 能量胶 马拉松 盒装",
+        "tbSearchKeyword": "康比特官方旗舰店 能量胶",
+        "pddSearchKeyword": "康比特 能量胶 马拉松"
+      }
+    },
+    {
+      "gearId": "gear-tabio-socks",
+      "category": "补给配件",
+      "badge": "马拉松五指袜",
+      "brand": "奥尼捷",
+      "brandColor": "#991B1B",
+      "name": "奥尼捷 专业马拉松跑步五指袜（防滑中筒）",
+      "subtitle": "奥尼捷官方旗舰店 · 分趾防磨泡，长距离拉练 & 比赛刚需（图示为 Tabio 同类参考）",
+      "teams": [],
+      "emoji": "🧦",
+      "image": "./assets/shoes/gear/tabio_socks.jpg",
+      "buy": {
+        "priceRef": "天猫奥尼捷官方旗舰 ¥99",
+        "tbUrl": "https://m.tb.cn/h.QZH1MWO",
+        "tbTkl": "67￥ MF287 CK106t6HnoH￥",
+        "tbPrice": 99,
+        "tbStore": "奥尼捷旗舰店",
+        "jdUrl": "",
+        "pddUrl": "",
+        "jdSearchKeyword": "奥尼捷 跑步五指袜",
+        "tbSearchKeyword": "奥尼捷旗舰店 五指袜",
+        "pddSearchKeyword": "奥尼捷 跑步五指袜"
+      }
+    },
+    {
+      "gearId": "gear-kaze-book",
+      "category": "书刊杂志",
+      "badge": "经典原著",
+      "brand": "正版图书",
+      "brandColor": "#334155",
+      "name": "《强风吹拂》（三浦紫苑 · 箱根驿传小说）",
+      "subtitle": "“明明这么痛苦，这么难过，为什么就是不能放弃跑步？”",
+      "teams": [],
+      "emoji": "📖",
+      "image": "./assets/shoes/gear/kaze_book.jpg",
+      "buy": {
+        "priceRef": "参考约 ¥29–¥49（待挂推广链）",
+        "jdUrl": "",
+        "tbUrl": "",
+        "tbTkl": "",
+        "pddUrl": "",
+        "jdSearchKeyword": "强风吹拂 三浦紫苑 正版",
+        "tbSearchKeyword": "强风吹拂 三浦紫苑 正版 旗舰店",
+        "pddSearchKeyword": "强风吹拂 三浦紫苑 正版"
+      }
+    },
+    {
+      "gearId": "gear-ekiden-mag",
+      "category": "书刊杂志",
+      "badge": "2027特辑",
+      "brand": "月刊陆上竞技",
+      "brandColor": "#7C2D12",
+      "name": "《月刊陆上竞技》2027年1月号（箱根特辑）",
+      "subtitle": "含全 21 校深度访谈、区间解析与鞋款统计 · 搜日文代购现货",
+      "teams": [],
+      "emoji": "📰",
+      "image": "./assets/shoes/gear/ekiden_mag.jpg",
+      "buy": {
+        "priceRef": "代购参考约 ¥78–¥148（搜索直达）",
+        "jdUrl": "",
+        "tbUrl": "",
+        "tbTkl": "",
+        "pddUrl": "",
+        "jdSearchKeyword": "箱根驿传 2027 杂志 月刊陆上竞技",
+        "tbSearchKeyword": "箱根驿传 月刊陆上竞技 日文原版",
+        "pddSearchKeyword": "箱根驿传 日文 杂志"
+      }
+    }
+  ],
+  "services": [
+    {
+      "serviceId": "srv-shoe-fit",
+      "icon": "👟",
+      "badge": "跑友热门",
+      "title": "1 对 1 驿传跑鞋选鞋 & 配速匹配",
+      "desc": "根据你的全马/半马配速、足弓类型、预算，帮你从箱根同款与市售旗舰里挑对鞋、避开坑款和溢价。",
+      "cta": "扫码进群 / 私信咨询",
+      "tags": [
+        "新手避坑",
+        "脚型配速",
+        "三平台比价"
+      ]
+    },
+    {
+      "serviceId": "srv-jp-guide",
+      "icon": "🗾",
+      "badge": "实地观赛",
+      "title": "东马 / 箱根驿传 现场观赛路线攻略",
+      "desc": "机位踩点、东京—箱根交通卡避雷、沿线接力点换乘与住宿建议，计划明年现场看箱根或跑东马的跑友可直接聊。",
+      "cta": "预约路线咨询",
+      "tags": [
+        "芦之湖机位",
+        "交通换乘",
+        "行前清单"
+      ]
+    },
+    {
+      "serviceId": "srv-poster",
+      "icon": "🖼️",
+      "badge": "晒图纪念",
+      "title": "主队专属完赛战报 & 纪念海报定制",
+      "desc": "赛后为你支持的学校或个人跑团整理高清数据战报与手机壁纸（朋友圈 / 小红书 3:4 竖版直出）。",
+      "cta": "联系定制战报",
+      "tags": [
+        "21校应援",
+        "竖版直出",
+        "无水印"
+      ]
+    },
+    {
+      "serviceId": "srv-sponsor",
+      "icon": "🤝",
+      "badge": "商务合作",
+      "title": "品牌 / 跑团 / 买手店 首页合作位",
+      "desc": "面向运动补给、跑表耳机、垂直跑鞋买手店与赛事报名平台开放「联合推荐位」与赛事期专栏包断合作。",
+      "cta": "获取合作数据与报价",
+      "tags": [
+        "垂直跑友",
+        "首页露出",
+        "按场包断"
+      ]
+    }
+  ]
+}

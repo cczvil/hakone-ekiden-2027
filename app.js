@@ -2,6 +2,7 @@ import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from
 import { Hakone3DMap } from "./js/map3d.js?v=20270101l";
 import { initNewYearTab } from "./js/newyear.js?v=20270101l";
 import { setSplitFlap } from "./js/flipclock.js?v=20270101l";
+import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102a";
 
 const HAKONE_SPOTLIGHT_POOL = ["aoyama", "komazawa", "waseda", "kokugakuin", "chuo"];
 
@@ -132,7 +133,7 @@ function svgPointForKm(d, km) {
 
 /* ========== 频道切换 ========== */
 function switchTab(tab, updateHash = true) {
-  if (!["overview", "map", "rankings", "teams", "guide", "newyear"].includes(tab)) tab = "overview";
+  if (!["overview", "map", "rankings", "teams", "guide", "newyear", "shoes"].includes(tab)) tab = "overview";
   state.activeTab = tab;
   document.querySelectorAll(".tab-panel").forEach((p) => { const a = p.id === `tab-${tab}`; p.hidden = !a; p.classList.toggle("active", a); });
   document.querySelectorAll(".nav-tab, .mb-tab, .ny-header-pill").forEach((b) => { const a = b.dataset.tab === tab; b.classList.toggle("active", a); b.setAttribute("aria-selected", String(a)); });
@@ -154,6 +155,9 @@ function switchTab(tab, updateHash = true) {
   if (tab === "newyear" && !state.newYearInitialized) {
     state.newYearInitialized = true;
     initNewYearTab($("newyear-root"));
+  }
+  if (tab === "shoes") {
+    mountShoesShowcase($("shoes-showcase-root"));
   }
 }
 
@@ -1509,8 +1513,8 @@ function openTeamDrawer(id) {
     if (!it) return `<div class="drawer-entry-cell"><strong>${n}区</strong><span style="color:var(--ink-soft)">12/29待公布</span></div>`;
     const ath = findAthlete(t.id, it.runner);
     return ath
-      ? `<div class="drawer-entry-cell"><button class="athlete-entry-btn" data-open-athlete-team="${escapeHtml(t.id)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button"><span class="athlete-entry-left"><strong>${n}区</strong><span class="athlete-entry-name">${escapeHtml(it.runner)}</span>${it.isChange ? `<span class="change-tag">变更</span>` : ""}</span><span class="athlete-link-caret" aria-hidden="true">›</span></button></div>`
-      : `<div class="drawer-entry-cell"><strong>${n}区</strong>${escapeHtml(it.runner)}${it.isChange ? `<span class="change-tag">变更</span>` : ""}</div>`;
+      ? `<div class="drawer-entry-cell"><div style="display:flex;align-items:center;gap:4px;min-width:0;"><button class="athlete-entry-btn" style="flex:1;min-width:0;" data-open-athlete-team="${escapeHtml(t.id)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button"><span class="athlete-entry-left"><strong>${n}区</strong><span class="athlete-entry-name">${escapeHtml(it.runner)}</span>${it.isChange ? `<span class="change-tag">变更</span>` : ""}</span><span class="athlete-link-caret" aria-hidden="true">›</span></button>${renderShoeInlineChip(it.runner)}</div></div>`
+      : `<div class="drawer-entry-cell"><strong>${n}区</strong>${escapeHtml(it.runner)}${renderShoeInlineChip(it.runner)}${it.isChange ? `<span class="change-tag">变更</span>` : ""}</div>`;
   }).join("");
   const reserves = state.entries?.reserves?.[t.id] || [];
   const reservesHtml = reserves.length
@@ -1530,6 +1534,7 @@ function openTeamDrawer(id) {
       <button id="drawer-rank-btn" class="btn btn-outline btn-sm" type="button">看走势图 →</button>
     </div>
     <h4>已核实注目选手</h4>${pHtml}
+    ${renderTeamGearBlock(t.id)}
     <h4>第 103 回 1–10 区出战名单 <small style="font-family:var(--font-sans);font-size:11px;font-weight:500;color:var(--ink-soft)">· 点击姓名看资料</small></h4><div class="drawer-entries-grid">${eGrid}</div>
     <h4>候补 6 人（当日变更候选）</h4>${reservesHtml}
   `;
@@ -1708,6 +1713,7 @@ function openAthleteModal(teamId, name) {
       </div>
     </div>
     ${pbHtml}
+    ${renderAthleteShoeBlock(ath.name)}
     ${bioHtml}
     ${commentHtml}
     ${metaHtml}
@@ -2125,8 +2131,12 @@ function setTipChannel(channel) {
   }
   if (hint) {
     hint.innerHTML = isAlipay
-      ? "截图保存后，在支付宝「扫一扫 → 相册」识别<br />2–5 元心意都很暖"
-      : "微信内长按识别<br />非微信环境请截图保存，在微信「扫一扫 → 相册」识别";
+      ? "手机可直接点下方蓝色按钮免保存拉起支付宝付款<br />电脑端请用支付宝扫一扫"
+      : "微信内长按上方二维码直接识别<br />如不在微信内，推荐切到「支付宝」一键直达免保存";
+  }
+  const directBtn = $("tip-alipay-direct-btn");
+  if (directBtn) {
+    directBtn.hidden = false;
   }
   document.querySelectorAll("[data-tip-channel]").forEach((btn) => {
     const active = btn.dataset.tipChannel === (isAlipay ? "alipay" : "wechat");
@@ -2138,6 +2148,8 @@ function setTipChannel(channel) {
 }
 function openTipModal() {
   if (!$("tip-modal-backdrop") || !$("tip-modal")) return;
+  const inWeChat = /MicroMessenger/i.test(navigator.userAgent || "");
+  setTipChannel(inWeChat ? "wechat" : "alipay");
   $("tip-modal-backdrop").hidden = false;
   $("tip-modal").hidden = false;
 }
@@ -2506,7 +2518,10 @@ async function init() {
     if (params.get("admin") === "1") $("admin-panel").hidden = false;
     if (params.get("poster") === "1") { state.posterMode = true; document.body.classList.add("poster-mode"); $("toggle-poster-btn")?.setAttribute("aria-pressed", "true"); }
     const h = window.location.hash.replace("#", "");
-    if (["overview", "map", "rankings", "teams", "guide", "newyear"].includes(h)) switchTab(h, false);
+    if (["overview", "map", "rankings", "teams", "guide", "newyear", "shoes"].includes(h)) switchTab(h, false);
+    bindShoeGlobalEvents();
+    ensureShoesCatalog();
+    mountHomeShoesPreview($("home-shoes-preview"));
 
     state.countdownTimer = setInterval(updateCountdown, 1000);
     state.pollTimer = setInterval(() => pollLive(false), 60000);
