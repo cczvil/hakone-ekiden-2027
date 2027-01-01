@@ -867,19 +867,21 @@ export class Hakone3DMap {
     return this.autoFollow;
   }
 
-  updateRunners(day, km, routePaths, mapRunners, teamMap, paceMinPerKm = 2.95) {
+  updateRunners(day, km, routePaths, mapRunners, teamMap, paceMinPerKm = 2.95, runOpts = {}) {
     if (!this.ready) return;
     this.lastRoutePaths = routePaths;
     this.lastLeadKm = km;
 
-    const offsets = [0, -1.8, -3.4];
+    const isLive = Boolean(runOpts.isLive);
+    const isAutoGun = Boolean(runOpts.isAutoGun);
+    const offsets = [0, -0.35, -0.75];
     const safePace = Math.max(2.2, Number(paceMinPerKm) || 2.95);
     const list = Array.isArray(mapRunners) ? mapRunners : [];
     for (let idx = 0; idx < this.runnerMarkers.length; idx++) {
       const m = this.runnerMarkers[idx];
       if (!m) continue;
       const tInfo = list[idx];
-      if (!tInfo) {
+      if (!tInfo || (isAutoGun && idx > 0)) {
         m.el.style.display = "none";
         m.el.classList.remove("is-spotlight", "is-myteam");
         continue;
@@ -891,19 +893,19 @@ export class Hakone3DMap {
         const gapSec = parseGapSeconds(tInfo?.gap);
         if (gapSec !== null) {
           const rankOrder = Number(tInfo.rank) || (idx + 1);
-          const kmGap = gapSec === 0 ? 0.05 * Math.min(rankOrder, 4) : Math.max(0.08, (gapSec / 60) / safePace);
+          const kmGap = gapSec === 0 ? 0.04 * Math.min(rankOrder, 4) : (gapSec / 60) / safePace;
           targetKm = Math.max(0, km - kmGap);
           shouldShow = km > 0.02;
-        } else if (isExtra) {
-          // 热门校/主队无真实秒差时不编造落点
+        } else if (isExtra || isLive) {
+          // 实时模式或热门校/主队无真实秒差时不编造落点
           shouldShow = false;
         } else {
-          const off = offsets[idx] ?? -1.8 * idx;
+          const off = offsets[idx] ?? -0.35 * idx;
           targetKm = Math.max(0, km + (km > Math.abs(off) ? off : 0));
           shouldShow = km > Math.abs(off) * 0.5;
         }
       }
-      if (!shouldShow && isExtra) {
+      if (!shouldShow && (isExtra || isLive)) {
         m.el.style.display = "none";
         m.el.classList.remove("is-spotlight", "is-myteam");
         continue;
@@ -913,7 +915,7 @@ export class Hakone3DMap {
       m.marker.setLngLat(coords);
       if (idx === 0) this.lastLeadCoords = coords;
       const team = tInfo ? teamMap.get(tInfo.teamId) : null;
-      const color = tInfo?.color || team?.tasuki?.primary || "#D70016";
+      const color = isAutoGun ? "#D70016" : (tInfo?.color || team?.tasuki?.primary || "#D70016");
       const teamLabel = tInfo?.shortName || team?.shortName || tInfo?.name || "集团";
       const displayRank = Number(tInfo?.rank) || (idx + 1);
       const tipText = `第${displayRank}名 · ${teamLabel}${tInfo?.runnerName ? ` · ${tInfo.runnerName}` : ""}${tInfo?.gap ? ` · ${tInfo.gap}` : ""}`;
@@ -924,9 +926,11 @@ export class Hakone3DMap {
         m.el.setAttribute("title", tipText);
       }
       if (idx === 0) {
-        const nextLabel = tInfo?.runnerName
-          ? `领跑：${teamLabel} · ${tInfo.runnerName}`
-          : `领跑：${teamLabel}`;
+        const nextLabel = isAutoGun
+          ? `领先集团 · ${runOpts.legName || "1区"} ${km.toFixed(1)}km`
+          : (tInfo?.runnerName
+              ? `领跑：${teamLabel} · ${tInfo.runnerName}`
+              : `领跑：${teamLabel}`);
         if (this.lastLeadTeamId !== color) {
           this.lastLeadTeamId = color;
           const core = m.el.querySelector(".ml-runner-core");

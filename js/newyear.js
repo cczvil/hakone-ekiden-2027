@@ -4,16 +4,16 @@
  * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
  */
 
-import { setSplitFlap } from "./flipclock.js?v=20270101d";
+import { setSplitFlap } from "./flipclock.js?v=20270101e";
 
 const NY_SPOTLIGHT_POOL = ["gmo", "toyota", "asahi", "honda", "fujitsu", "sg_holdings", "logisteed"];
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "ny-styles";
 const POLL_INTERVAL_MS = 60_000;
-const COURSE_URL = "./data/newyear-course.json?v=20270101d";
+const COURSE_URL = "./data/newyear-course.json?v=20270101e";
 const LIVE_URL = "./data/newyear-live.json";
-const GEO_URL = "./data/newyear-route-geojson.json?v=20270101d";
+const GEO_URL = "./data/newyear-route-geojson.json?v=20270101e";
 
 const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
 const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
@@ -2132,7 +2132,7 @@ export async function initNewYearTab(containerEl) {
   root.innerHTML = `
     <!-- 1. 全幅群马日出 Hero -->
     <section class="ny-hero-visual">
-      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101d" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
+      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101e" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
       <div class="ny-hero-scrim" aria-hidden="true"></div>
       <div class="ny-festive-layer" aria-hidden="true">
         <span class="ny-mote" style="left:10%;width:8px;height:8px;--ny-dur:8.5s;--ny-delay:0s;--ny-drift:28px;"></span>
@@ -2391,7 +2391,7 @@ export async function initNewYearTab(containerEl) {
       <!-- D. 箱根毕业明星横幅 + 筛选画廊 -->
       <section id="ny-alumni-section">
         <div class="ny-alumni-banner">
-          <img src="./assets/ny-banner-alumni.jpg?v=20270101d" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
+          <img src="./assets/ny-banner-alumni.jpg?v=20270101e" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
           <div class="ny-alumni-scrim" aria-hidden="true"></div>
           <div class="ny-alumni-banner-copy">
             <span class="ny-dot-label light"><span class="dot"></span>Hakone → Corporate</span>
@@ -3163,6 +3163,17 @@ export async function initNewYearTab(containerEl) {
       return;
     }
 
+    if (cur.isAutoGun && !cur.isPreview) {
+      if (metaEl) metaEl.textContent = `1区进行中 · ${cur.timeCst} CST`;
+      if (expandBtn) expandBtn.hidden = true;
+      if (pinnedEl) { pinnedEl.hidden = true; pinnedEl.innerHTML = ""; }
+      if (legendEl) { legendEl.hidden = true; legendEl.innerHTML = ""; }
+      if (bodyEl) {
+        bodyEl.innerHTML = `<div class="ny-live-lb-prerace"><strong>第 1 区大集团行进中 · 预计 08:49 通过高崎市役所（第 1 中继所）</strong><br />官方放出第 1 中继所计时后，此处将自动同步 JAIC 全 37 队实时排名与精确秒差，并在地图上展开前 3 名与热门企业队点位。</div>`;
+      }
+      return;
+    }
+
     const totalCount = fullStandings.length;
     const cpLabel = cur.checkpoint ? `${cur.checkpoint} · ` : "";
     if (metaEl) {
@@ -3249,8 +3260,10 @@ export async function initNewYearTab(containerEl) {
     }
   }
 
-  function drawRunnersAtKm(km, mapRunners, paceMinPerKm = 2.9) {
+  function drawRunnersAtKm(km, mapRunners, paceMinPerKm = 2.9, runOpts = {}) {
     const safePace = Math.max(2.2, Number(paceMinPerKm) || 2.9);
+    const isLive = Boolean(runOpts.isLive);
+    const isAutoGun = Boolean(runOpts.isAutoGun);
     const list = Array.isArray(mapRunners) ? mapRunners : [];
     const computeChase = (idx, fallbackOff) => {
       const item = list[idx];
@@ -3258,46 +3271,48 @@ export async function initNewYearTab(containerEl) {
       const gapSec = parseNyGapSeconds(item?.gap);
       if (gapSec !== null) {
         const rankOrder = Number(item?.rank) || (idx + 1);
-        const kmGap = gapSec === 0 ? 0.05 * Math.min(rankOrder, 4) : Math.max(0.08, (gapSec / 60) / safePace);
+        const kmGap = gapSec === 0 ? 0.04 * Math.min(rankOrder, 4) : (gapSec / 60) / safePace;
         return { km: Math.max(0, km - kmGap), show: km > 0.02 };
       }
-      if (isExtra) return { km: 0, show: false };
+      if (isExtra || isLive) return { km: 0, show: false };
       return {
         km: Math.max(0, km - (km > Math.abs(fallbackOff) ? Math.abs(fallbackOff) : 0)),
-        show: km > (idx === 1 ? 0.6 : 1.2),
+        show: km > (idx === 1 ? 0.2 : 0.4),
       };
     };
-    const c2Info = computeChase(1, -1.8);
-    const c3Info = computeChase(2, -3.5);
+    const c2Info = computeChase(1, -0.35);
+    const c3Info = computeChase(2, -0.75);
     const leadLngLat = lngLatForKm(km);
     const chase2LngLat = lngLatForKm(c2Info.km);
     const chase3LngLat = lngLatForKm(c3Info.km);
     state.lastLeadLngLat = leadLngLat;
 
-    const c1 = list[0]?.color || teamMap.get(list[0]?.teamId)?.color || "#D70016";
+    const c1 = isAutoGun ? "#D70016" : (list[0]?.color || teamMap.get(list[0]?.teamId)?.color || "#D70016");
     const c2 = list[1]?.color || teamMap.get(list[1]?.teamId)?.color || "#C59B43";
     const c3 = list[2]?.color || teamMap.get(list[2]?.teamId)?.color || "#0F5C55";
     const leadTeamObj = teamMap.get(list[0]?.teamId);
     const leadShort = list[0]?.shortName || leadTeamObj?.shortName || list[0]?.name || "领跑";
     const curLegNum = legByKm(km)?.leg || 1;
     const leadRunner = list[0]?.runnerName || leadTeamObj?.lineup?.[String(curLegNum)] || "";
-    const txt = km <= 0.1
-      ? (leadRunner ? `${leadShort} · ${leadRunner}（待起跑）` : `${leadShort} · 待起跑`)
-      : (leadRunner ? `领跑：${leadShort} · ${leadRunner}` : `领跑：${leadShort} · ${km.toFixed(1)}km`);
+    const txt = isAutoGun
+      ? `领先集团 · ${curLegNum}区 ${km.toFixed(1)}km`
+      : (km <= 0.1
+          ? (leadRunner ? `${leadShort} · ${leadRunner}（待起跑）` : `${leadShort} · 待起跑`)
+          : (leadRunner ? `领跑：${leadShort} · ${leadRunner}` : `领跑：${leadShort} · ${km.toFixed(1)}km`));
 
     // 同步 3D 标记（最多 6 个槽位：领跑 + 2 追击 + 最多 2 热门焦点队）
     if (state.map3dReady && state.runnerMarkers.length >= 3) {
       for (let idx = 0; idx < state.runnerMarkers.length; idx++) {
         const rm = state.runnerMarkers[idx];
         const tInfo = list[idx];
-        if (!tInfo) {
+        if (!tInfo || (isAutoGun && idx > 0)) {
           rm.el.style.display = "none";
           rm.el.classList.remove("is-spotlight");
           continue;
         }
-        const info = idx === 0 ? { km, show: true } : computeChase(idx, idx === 1 ? -1.8 : -3.5);
+        const info = idx === 0 ? { km, show: true } : computeChase(idx, idx === 1 ? -0.35 : -0.75);
         const isExtra = tInfo.kind === "spotlight";
-        if (isExtra && !info.show) {
+        if ((isExtra || isLive) && idx > 0 && !info.show) {
           rm.el.style.display = "none";
           rm.el.classList.remove("is-spotlight");
           continue;
@@ -3385,11 +3400,11 @@ export async function initNewYearTab(containerEl) {
     callout.setAttribute("transform", `translate(${cx.toFixed(1)},${cy.toFixed(1)})`);
   }
 
-  function animateRunnersTo(targetKm, topTeams, instant = false, paceMinPerKm = 2.9) {
+  function animateRunnersTo(targetKm, topTeams, instant = false, paceMinPerKm = 2.9, runOpts = {}) {
     if (state.animFrame) { cancelAnimationFrame(state.animFrame); state.animFrame = null; }
     if (instant || Math.abs(targetKm - state.displayKm) < 0.08) {
       state.displayKm = targetKm;
-      drawRunnersAtKm(targetKm, topTeams, paceMinPerKm);
+      drawRunnersAtKm(targetKm, topTeams, paceMinPerKm, runOpts);
       return;
     }
     const startKm = state.displayKm;
@@ -3398,7 +3413,7 @@ export async function initNewYearTab(containerEl) {
       const t = Math.min(1, (now - startTs) / 260);
       const eased = 1 - Math.pow(1 - t, 3);
       state.displayKm = startKm + (targetKm - startKm) * eased;
-      drawRunnersAtKm(state.displayKm, topTeams, paceMinPerKm);
+      drawRunnersAtKm(state.displayKm, topTeams, paceMinPerKm, runOpts);
       if (t < 1) state.animFrame = requestAnimationFrame(step);
       else state.animFrame = null;
     };
@@ -3440,10 +3455,9 @@ export async function initNewYearTab(containerEl) {
       if (isLiveMode) {
         if (cur.raceMode === "live") {
           if (cur.isAutoGun) {
-            liveText.textContent = `已鸣枪起跑 · ${startTimeCst} CST 起按配速实时推演中（预计 08:49 第 1 中继所通过后自动同步 JAIC 全 37 队排名）`;
+            liveText.textContent = `实时追踪中 · ${startTimeCst} 鸣枪起跑，正按实时配速推进（约 08:49 第 1 中继所出官方排名）`;
           } else {
-            const ago = cur.diffMin > 0 ? `（约 ${cur.diffMin} 分钟前校准）` : "（刚刚校准）";
-            liveText.textContent = `实时追踪中 · 官方定点 ${cur.calibratedTimeCst} CST${ago} · 每 5 秒按配速平滑推进`;
+            liveText.textContent = `实时追踪中 · 经${cur.checkpoint ? ` ${cur.checkpoint}` : "官方定点"}校准（${cur.calibratedTimeCst} CST），正按配速实时推进`;
           }
         } else if (cur.raceMode === "finished") {
           liveText.textContent = "新年驿传已完赛 · 最终成绩已定格";
@@ -3464,7 +3478,10 @@ export async function initNewYearTab(containerEl) {
     root.querySelectorAll("[data-ny-mode]").forEach((btn) => {
       btn.classList.toggle("active", !cur.isPreview && btn.dataset.nyMode === state.viewMode);
     });
-    animateRunnersTo(cur.km, mapRunners, instant, cur.paceMinPerKm);
+    animateRunnersTo(cur.km, mapRunners, instant, cur.paceMinPerKm, {
+      isLive: isLiveMode,
+      isAutoGun: Boolean(cur.isAutoGun && !cur.isPreview),
+    });
   }
 
   function renderLegSidebar() {

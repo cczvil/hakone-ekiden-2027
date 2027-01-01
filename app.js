@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101d";
-import { Hakone3DMap } from "./js/map3d.js?v=20270101d";
-import { initNewYearTab } from "./js/newyear.js?v=20270101d";
-import { setSplitFlap } from "./js/flipclock.js?v=20270101d";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101e";
+import { Hakone3DMap } from "./js/map3d.js?v=20270101e";
+import { initNewYearTab } from "./js/newyear.js?v=20270101e";
+import { setSplitFlap } from "./js/flipclock.js?v=20270101e";
 
 const HAKONE_SPOTLIGHT_POOL = ["aoyama", "komazawa", "waseda", "kokugakuin", "chuo"];
 
@@ -645,6 +645,17 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
     return;
   }
 
+  if (cur.isAutoGun) {
+    if (metaEl) metaEl.textContent = `${leg ? leg.name : "1区"}进行中 · ${cur.timeCst} CST`;
+    if (expandBtn) expandBtn.hidden = true;
+    if (pinnedEl) { pinnedEl.hidden = true; pinnedEl.innerHTML = ""; }
+    if (legendEl) { legendEl.hidden = true; legendEl.innerHTML = ""; }
+    if (bodyEl) {
+      bodyEl.innerHTML = `<div class="live-lb-prerace"><strong>第 1 区集团行进中 · 通过首个中继所后自动刷新官方排名</strong><br />官方放出定点计时与秒差后，此处将同步展示前 10 名（可展开全部 21 校），并在地图上精准标出前 3 名、热门校与你的主队位置。</div>`;
+    }
+    return;
+  }
+
   const totalCount = fullStandings.length;
   const cpLabel = cur.checkpoint ? `${cur.checkpoint} · ` : "";
   if (metaEl) {
@@ -910,15 +921,18 @@ function updateRunnersAndTicker(opts = {}) {
   // 同步 SVG 光标
   if (!$("mapsvg-wrapper").hidden) {
     const p1 = svgPointForKm(cur.day, cur.km);
-    const p2 = svgPointForKm(cur.day, Math.max(0, cur.km - (cur.km > 1 ? 1.8 : 0)));
-    const p3 = svgPointForKm(cur.day, Math.max(0, cur.km - (cur.km > 2 ? 3.4 : 0)));
-    const c1 = state.teamMap.get(top3[0]?.teamId)?.tasuki?.primary || "#6E1423";
+    const p2 = svgPointForKm(cur.day, Math.max(0, cur.km - (cur.km > 0.4 ? 0.35 : 0)));
+    const p3 = svgPointForKm(cur.day, Math.max(0, cur.km - (cur.km > 0.8 ? 0.75 : 0)));
+    const c1 = cur.isAutoGun ? "#D70016" : (state.teamMap.get(top3[0]?.teamId)?.tasuki?.primary || "#6E1423");
     $("runner-dot-1").setAttribute("cx", p1.x.toFixed(1)); $("runner-dot-1").setAttribute("cy", p1.y.toFixed(1)); $("runner-dot-1").setAttribute("fill", c1);
     $("runner-pulse-1").setAttribute("cx", p1.x.toFixed(1)); $("runner-pulse-1").setAttribute("cy", p1.y.toFixed(1)); $("runner-pulse-1").setAttribute("fill", c1);
-    $("runner-dot-2").setAttribute("cx", p2.x.toFixed(1)); $("runner-dot-2").setAttribute("cy", p2.y.toFixed(1)); $("runner-dot-2").setAttribute("fill", state.teamMap.get(top3[1]?.teamId)?.tasuki?.primary || "#D6336C"); $("runner-dot-2").style.opacity = cur.km > 0.6 ? "0.94" : "0";
-    $("runner-dot-3").setAttribute("cx", p3.x.toFixed(1)); $("runner-dot-3").setAttribute("cy", p3.y.toFixed(1)); $("runner-dot-3").setAttribute("fill", state.teamMap.get(top3[2]?.teamId)?.tasuki?.primary || "#00995D"); $("runner-dot-3").style.opacity = cur.km > 1.2 ? "0.88" : "0";
+    const hideChase = Boolean(cur.isAutoGun || state.viewMode === "live");
+    $("runner-dot-2").setAttribute("cx", p2.x.toFixed(1)); $("runner-dot-2").setAttribute("cy", p2.y.toFixed(1)); $("runner-dot-2").setAttribute("fill", state.teamMap.get(top3[1]?.teamId)?.tasuki?.primary || "#D6336C"); $("runner-dot-2").style.opacity = (!hideChase && cur.km > 0.2) ? "0.94" : "0";
+    $("runner-dot-3").setAttribute("cx", p3.x.toFixed(1)); $("runner-dot-3").setAttribute("cy", p3.y.toFixed(1)); $("runner-dot-3").setAttribute("fill", state.teamMap.get(top3[2]?.teamId)?.tasuki?.primary || "#00995D"); $("runner-dot-3").style.opacity = (!hideChase && cur.km > 0.4) ? "0.88" : "0";
     const leadTeamLabel = state.teamMap.get(top3[0]?.teamId)?.shortName || top3[0]?.name || "集团";
-    const calloutText = top3[0]?.runnerName ? `领跑：${leadTeamLabel} · ${top3[0].runnerName}` : `领跑：${leadTeamLabel}`;
+    const calloutText = cur.isAutoGun
+      ? `领先集团 · ${leg.name} ${cur.km.toFixed(1)}km`
+      : (top3[0]?.runnerName ? `领跑：${leadTeamLabel} · ${top3[0].runnerName}` : `领跑：${leadTeamLabel}`);
     const calloutEl = $("runner-callout-text");
     calloutEl.textContent = calloutText;
     const estWidth = Math.max(112, Math.min(240, calloutText.length * 11.2 + 24));
@@ -932,9 +946,13 @@ function updateRunnersAndTicker(opts = {}) {
     $("runner-callout").setAttribute("transform", `translate(${cx.toFixed(1)},${cy.toFixed(1)})`);
   }
 
-  // 同步 3D 地图（60fps 连续丝滑推进；实时模式下按真实秒差落点前 3 名 + 2 所热门校 + 主队）
+  // 同步 3D 地图（60fps 连续丝滑推进；实时模式下仅按官方真实秒差落点追击点）
   if (state.map3d?.ready) {
-    state.map3d.updateRunners(cur.day, cur.km, state.course.routePaths, mapRunners, state.teamMap, cur.paceMinPerKm);
+    state.map3d.updateRunners(cur.day, cur.km, state.course.routePaths, mapRunners, state.teamMap, cur.paceMinPerKm, {
+      isLive: state.viewMode === "live",
+      isAutoGun: Boolean(cur.isAutoGun),
+      legName: leg.name,
+    });
   }
   updateLegendElevation(ev);
 
@@ -954,10 +972,9 @@ function updateRunnersAndTicker(opts = {}) {
     if (showLiveStrip) {
       if (cur.raceMode === "live") {
         if (cur.isAutoGun) {
-          liveText.textContent = `已鸣枪起跑 · 07:00 CST 起按配速实时推演中（首个官方定点校准后自动同步实时排名）`;
+          liveText.textContent = `实时追踪中 · 07:00 鸣枪起跑，正按实时配速推进（通过各中继所后自动校准官方排名）`;
         } else {
-          const agoText = cur.diffMin > 0 ? `（约 ${cur.diffMin} 分钟前校准）` : "（刚刚校准）";
-          liveText.textContent = `实时追踪中 · 官方定点 ${cur.calibratedTimeCst} CST${agoText} · 每 5 秒按配速平滑推进`;
+          liveText.textContent = `实时追踪中 · 经${cur.checkpoint ? ` ${cur.checkpoint}` : "官方定点"}校准（${cur.calibratedTimeCst} CST），正按配速实时推进`;
         }
       } else if (cur.raceMode === "finished") {
         liveText.textContent = `赛事已完赛 · 最终成绩已定格`;
@@ -1063,7 +1080,7 @@ function syncDayTabs() {
 function ensureAthletesLoaded() {
   if (state.athletes) return Promise.resolve(state.athletes);
   if (state.athletesPromise) return state.athletesPromise;
-  state.athletesPromise = fetch("./data/athletes.json?v=20270101d")
+  state.athletesPromise = fetch("./data/athletes.json?v=20270101e")
     .then((r) => {
       if (!r.ok) throw new Error("选手档案加载失败");
       return r.json();
@@ -1089,7 +1106,7 @@ function ensureAthletesLoaded() {
 function ensureReplayLoaded() {
   if (state.replay2026) return Promise.resolve(state.replay2026);
   if (state.replayPromise) return state.replayPromise;
-  state.replayPromise = fetch("./data/replay-2026.json?v=20270101d")
+  state.replayPromise = fetch("./data/replay-2026.json?v=20270101e")
     .then((r) => {
       if (!r.ok) throw new Error("回放数据加载失败");
       return r.json();
@@ -2035,7 +2052,7 @@ function setTipChannel(channel) {
   const img = $("tip-qr-img");
   const hint = $("tip-qr-hint");
   if (img) {
-    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101d" : "./assets/tip-wechat.jpg?v=20270101d";
+    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101e" : "./assets/tip-wechat.jpg?v=20270101e";
     img.alt = isAlipay ? "支付宝收款码" : "微信收款码";
     img.width = isAlipay ? 560 : 420;
     img.height = isAlipay ? 560 : 420;
@@ -2078,7 +2095,7 @@ function setSocialChannel(channel) {
   const hint = $("social-qr-hint");
   const copyBtn = $("social-copy-btn");
   if (img) {
-    img.src = isDouyin ? "./assets/social-douyin-qr.jpg?v=20270101d" : "./assets/social-xhs-qr.jpg?v=20270101d";
+    img.src = isDouyin ? "./assets/social-douyin-qr.jpg?v=20270101e" : "./assets/social-xhs-qr.jpg?v=20270101e";
     img.alt = isDouyin ? "抖音主页二维码" : "小红书主页二维码";
     img.width = isDouyin ? 580 : 600;
     img.height = isDouyin ? 866 : 819;
@@ -2313,7 +2330,7 @@ async function init() {
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json?v=20270101d"),
+      fetch("./data/route-geojson.json?v=20270101e"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();
