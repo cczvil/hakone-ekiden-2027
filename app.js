@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101c";
-import { Hakone3DMap } from "./js/map3d.js?v=20270101c";
-import { initNewYearTab } from "./js/newyear.js?v=20270101c";
-import { setSplitFlap } from "./js/flipclock.js?v=20270101c";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101d";
+import { Hakone3DMap } from "./js/map3d.js?v=20270101d";
+import { initNewYearTab } from "./js/newyear.js?v=20270101d";
+import { setSplitFlap } from "./js/flipclock.js?v=20270101d";
 
 const HAKONE_SPOTLIGHT_POOL = ["aoyama", "komazawa", "waseda", "kokugakuin", "chuo"];
 
@@ -454,6 +454,20 @@ function renderElevationChart(curKm) {
   svg.appendChild(el("circle", { cx: xOf(cKm), cy: yOf(interpElev(state.day, cKm)), r: 6.5, fill: col, stroke: "#FFF", "stroke-width": 2.2 }));
 }
 
+function detectHakoneAutoGunWindow(nowMs = Date.now()) {
+  const windows = [
+    { day: "outbound", startIso: "2027-01-02T07:00:00+08:00", startTimeCst: "07:00" },
+    { day: "inbound", startIso: "2027-01-03T07:00:00+08:00", startTimeCst: "07:00" },
+  ];
+  for (const w of windows) {
+    const startMs = Date.parse(w.startIso);
+    if (nowMs >= startMs && nowMs <= startMs + 6 * 3600_000) {
+      return { ...w, startMs, elapsedMin: (nowMs - startMs) / 60000 };
+    }
+  }
+  return null;
+}
+
 function currentRunnerState() {
   const topDef = state.liveStatus?.topTeams?.length ? state.liveStatus.topTeams : [
     { rank: 1, teamId: "waseda", name: "早稻田大学", gap: "演练" },
@@ -461,6 +475,31 @@ function currentRunnerState() {
     { rank: 3, teamId: "aoyama", name: "青山学院大学", gap: "+0:42" },
   ];
   const standingsDef = state.liveStatus?.standings?.length ? state.liveStatus.standings : topDef;
+  const autoWin = state.viewMode === "live" ? detectHakoneAutoGunWindow() : null;
+  const needAutoGun = Boolean(
+    autoWin && (
+      !state.liveStatus
+      || state.liveStatus.mode === "pre_race"
+      || (autoWin.day === "inbound" && state.liveStatus.day === "outbound" && state.liveStatus.mode === "finished")
+    )
+  );
+  if (needAutoGun) {
+    const maxD = dayMeta(autoWin.day).totalDistanceKm;
+    const paceMinPerKm = 2.95;
+    const km = Math.min(maxD, autoWin.elapsedMin / paceMinPerKm);
+    return {
+      day: autoWin.day, km, timeCst: fmtCst(autoWin.elapsedMin),
+      calibratedTimeCst: autoWin.startTimeCst,
+      checkpoint: autoWin.day === "outbound" ? "大手町起点（已鸣枪）" : "芦之湖起点（已鸣枪）",
+      diffMin: Math.round(autoWin.elapsedMin),
+      paceMinPerKm,
+      raceMode: "live",
+      modeLabel: "实时追踪",
+      isAutoGun: true,
+      topTeams: topDef,
+      standings: standingsDef,
+    };
+  }
   if (state.viewMode === "live" && state.liveStatus && state.liveStatus.mode !== "pre_race") {
     const ld = state.liveStatus.day || "outbound";
     const maxD = dayMeta(ld).totalDistanceKm;
@@ -470,8 +509,8 @@ function currentRunnerState() {
     let displayTimeCst = state.liveStatus.timeCst || fmtCst(minFromKm(ld, km));
     if (state.liveStatus.mode === "live" && state.liveStatus.timestamp) {
       const rawDiff = (Date.now() - Date.parse(state.liveStatus.timestamp)) / 60000;
-      if (rawDiff > 0 && rawDiff < 45) {
-        diffMin = Math.min(rawDiff, 25);
+      if (rawDiff > 0 && rawDiff < 360) {
+        diffMin = Math.min(rawDiff, 80);
         km = Math.min(maxD, km + diffMin / paceMinPerKm);
         const baseParts = String(displayTimeCst).match(/^(\d{1,2}):(\d{2})$/);
         if (baseParts) {
@@ -488,6 +527,7 @@ function currentRunnerState() {
       paceMinPerKm,
       raceMode: state.liveStatus.mode,
       modeLabel: state.liveStatus.mode === "finished" ? "比赛结束" : "实时追踪",
+      isAutoGun: state.liveStatus.source === "gun_auto_start",
       topTeams: topDef,
       standings: standingsDef,
     };
@@ -497,6 +537,7 @@ function currentRunnerState() {
     calibratedTimeCst: fmtCst(state.simMinutes), checkpoint: "", diffMin: 0, paceMinPerKm: 2.95,
     raceMode: state.liveStatus?.mode || "pre_race",
     modeLabel: state.viewMode === "live" ? "赛前待机" : "演练预览",
+    isAutoGun: false,
     topTeams: topDef,
     standings: standingsDef,
   };
@@ -912,8 +953,12 @@ function updateRunnersAndTicker(opts = {}) {
     liveStrip.hidden = !showLiveStrip;
     if (showLiveStrip) {
       if (cur.raceMode === "live") {
-        const agoText = cur.diffMin > 0 ? `（约 ${cur.diffMin} 分钟前校准）` : "（刚刚校准）";
-        liveText.textContent = `实时追踪中 · 官方定点 ${cur.calibratedTimeCst} CST${agoText} · 每 5 秒按配速平滑推进`;
+        if (cur.isAutoGun) {
+          liveText.textContent = `已鸣枪起跑 · 07:00 CST 起按配速实时推演中（首个官方定点校准后自动同步实时排名）`;
+        } else {
+          const agoText = cur.diffMin > 0 ? `（约 ${cur.diffMin} 分钟前校准）` : "（刚刚校准）";
+          liveText.textContent = `实时追踪中 · 官方定点 ${cur.calibratedTimeCst} CST${agoText} · 每 5 秒按配速平滑推进`;
+        }
       } else if (cur.raceMode === "finished") {
         liveText.textContent = `赛事已完赛 · 最终成绩已定格`;
       } else {
@@ -1018,7 +1063,7 @@ function syncDayTabs() {
 function ensureAthletesLoaded() {
   if (state.athletes) return Promise.resolve(state.athletes);
   if (state.athletesPromise) return state.athletesPromise;
-  state.athletesPromise = fetch("./data/athletes.json?v=20270101c")
+  state.athletesPromise = fetch("./data/athletes.json?v=20270101d")
     .then((r) => {
       if (!r.ok) throw new Error("选手档案加载失败");
       return r.json();
@@ -1044,7 +1089,7 @@ function ensureAthletesLoaded() {
 function ensureReplayLoaded() {
   if (state.replay2026) return Promise.resolve(state.replay2026);
   if (state.replayPromise) return state.replayPromise;
-  state.replayPromise = fetch("./data/replay-2026.json?v=20270101c")
+  state.replayPromise = fetch("./data/replay-2026.json?v=20270101d")
     .then((r) => {
       if (!r.ok) throw new Error("回放数据加载失败");
       return r.json();
@@ -1990,7 +2035,7 @@ function setTipChannel(channel) {
   const img = $("tip-qr-img");
   const hint = $("tip-qr-hint");
   if (img) {
-    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101c" : "./assets/tip-wechat.jpg?v=20270101c";
+    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101d" : "./assets/tip-wechat.jpg?v=20270101d";
     img.alt = isAlipay ? "支付宝收款码" : "微信收款码";
     img.width = isAlipay ? 560 : 420;
     img.height = isAlipay ? 560 : 420;
@@ -2033,7 +2078,7 @@ function setSocialChannel(channel) {
   const hint = $("social-qr-hint");
   const copyBtn = $("social-copy-btn");
   if (img) {
-    img.src = isDouyin ? "./assets/social-douyin-qr.jpg?v=20270101c" : "./assets/social-xhs-qr.jpg?v=20270101c";
+    img.src = isDouyin ? "./assets/social-douyin-qr.jpg?v=20270101d" : "./assets/social-xhs-qr.jpg?v=20270101d";
     img.alt = isDouyin ? "抖音主页二维码" : "小红书主页二维码";
     img.width = isDouyin ? 580 : 600;
     img.height = isDouyin ? 866 : 819;
@@ -2223,12 +2268,15 @@ async function checkNewYearLiveBanner() {
     const r = await fetch(`./data/newyear-live.json?t=${Date.now()}`, { cache: "no-store" });
     if (!r.ok) return;
     const ny = await r.json();
-    if (ny?.mode === "live") {
-      const lead = ny.topTeams?.[0]?.name || "";
+    const nowMs = Date.now();
+    const inNyWindow = nowMs >= Date.parse("2027-01-01T08:15:00+08:00") && nowMs <= Date.parse("2027-01-01T13:30:00+08:00");
+    if (ny?.mode === "live" || (inNyWindow && ny?.mode === "pre_race")) {
+      const isLive = ny?.mode === "live";
+      const lead = isLive ? (ny.topTeams?.[0]?.name || "") : "";
       const parts = [
         `第 71 回新年驿传正在进行`,
-        ny.leg ? `${ny.leg}区` : "",
-        ny.km != null ? `${Number(ny.km).toFixed(1)} km` : "",
+        isLive && ny.leg ? `${ny.leg}区` : "",
+        isLive && ny.km != null ? `${Number(ny.km).toFixed(1)} km` : "",
         lead ? `领跑：${lead}` : "",
       ].filter(Boolean);
       textEl.textContent = parts.join(" · ");
@@ -2265,7 +2313,7 @@ async function init() {
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json?v=20270101c"),
+      fetch("./data/route-geojson.json?v=20270101d"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();
@@ -2310,7 +2358,7 @@ async function init() {
     state.countdownTimer = setInterval(updateCountdown, 1000);
     state.pollTimer = setInterval(() => pollLive(false), 60000);
     state.liveTickTimer = setInterval(() => {
-      if (state.viewMode === "live" && state.liveStatus?.mode === "live" && state.activeTab === "map") {
+      if (state.viewMode === "live" && state.activeTab === "map" && currentRunnerState().raceMode === "live") {
         updateRunnersAndTicker({ fast: false });
       }
     }, 5000);

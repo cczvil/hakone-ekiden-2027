@@ -1,18 +1,95 @@
 {
   "edition": 71,
-  "mode": "pre_race",
+  "mode": "live",
   "leg": 1,
-  "checkpoint": "群马县厅起点",
+  "checkpoint": "群马县厅起点（已鸣枪）",
   "km": 0.0,
   "paceMinPerKm": 2.9,
   "timestamp": "2027-01-01T08:15:00+08:00",
   "timeCst": "08:15",
-  "source": "pre_race",
-  "sourceLabel": "赛前待机",
+  "source": "gun_auto_start",
+  "sourceLabel": "已鸣枪 · 自动推演",
   "topTeams": [
-    { "rank": 1, "teamId": "gmo", "name": "GMO互联网集团", "gap": "待起跑" },
-    { "rank": 2, "teamId": "logisteed", "name": "Logisteed", "gap": "" },
-    { "rank": 3, "teamId": "toyota", "name": "丰田汽车", "gap": "" }
+    {
+      "rank": 1,
+      "teamId": "gmo",
+      "name": "GMO互联网集团",
+      "gap": "领跑"
+    },
+    {
+      "rank": 2,
+      "teamId": "logisteed",
+      "name": "Logisteed",
+      "gap": ""
+    },
+    {
+      "rank": 3,
+      "teamId": "toyota",
+      "name": "丰田汽车",
+      "gap": ""
+    }
   ],
-  "note": "2027 年 1 月 1 日北京时间 08:15（日本时间 09:15）群马县厅鸣枪起跑，比赛日同步更新领先集团位置与区间战况。"
+  "standings": [
+    {
+      "rank": 1,
+      "teamId": "gmo",
+      "name": "GMO互联网集团",
+      "gap": "领跑"
+    },
+    {
+      "rank": 2,
+      "teamId": "logisteed",
+      "name": "Logisteed",
+      "gap": ""
+    },
+    {
+      "rank": 3,
+      "teamId": "toyota",
+      "name": "丰田汽车",
+      "gap": ""
+    },
+    {
+      "rank": 4,
+      "teamId": "jr_east",
+      "name": "JR东日本",
+      "gap": ""
+    },
+    {
+      "rank": 5,
+      "teamId": "honda",
+      "name": "Honda",
+      "gap": ""
+    },
+    {
+      "rank": 6,
+      "teamId": "asahi",
+      "name": "旭化成",
+      "gap": ""
+    },
+    {
+      "rank": 7,
+      "teamId": "fujitsu",
+      "name": "富士通",
+      "gap": ""
+    },
+    {
+      "rank": 8,
+      "teamId": "subaru",
+      "name": "SUBARU",
+      "gap": ""
+    },
+    {
+      "rank": 9,
+      "teamId": "sumitomo",
+      "name": "住友电工",
+      "gap": ""
+    },
+    {
+      "rank": 10,
+      "teamId": "sg_holdings",
+      "name": "SG控股",
+      "gap": ""
+    }
+  ],
+  "note": "第 71 回新年驿传已于北京时间 08:15 群马县厅鸣枪起跑，正按配速实时推演；第 1 中继所通过后将自动同步 JAIC 官方速报。"
 }
