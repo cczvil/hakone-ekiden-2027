@@ -102,8 +102,8 @@
     },
     {
       "rank": 11,
-      "teamId": "toyota",
-      "name": "丰田汽车",
+      "teamId": "team_14",
+      "name": "丰田纺织",
       "gap": "+0:08",
       "time": "34:37"
     },
@@ -173,7 +173,7 @@
     {
       "rank": 21,
       "teamId": "team_37",
-      "name": "コモディイイダ",
+      "name": "Comodi-iida",
       "gap": "+0:22",
       "time": "34:51"
     },
@@ -201,7 +201,7 @@
     {
       "rank": 25,
       "teamId": "team_36",
-      "name": "NTTExCパートナーG",
+      "name": "NTT ExC",
       "gap": "+0:25",
       "time": "34:54"
     },
@@ -256,8 +256,8 @@
     },
     {
       "rank": 33,
-      "teamId": "toyota",
-      "name": "丰田汽车",
+      "teamId": "team_27",
+      "name": "丰田九州",
       "gap": "+1:09",
       "time": "35:38"
     },

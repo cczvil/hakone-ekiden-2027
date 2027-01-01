@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101e";
-import { Hakone3DMap } from "./js/map3d.js?v=20270101e";
-import { initNewYearTab } from "./js/newyear.js?v=20270101e";
-import { setSplitFlap } from "./js/flipclock.js?v=20270101e";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101f";
+import { Hakone3DMap } from "./js/map3d.js?v=20270101f";
+import { initNewYearTab } from "./js/newyear.js?v=20270101f";
+import { setSplitFlap } from "./js/flipclock.js?v=20270101f";
 
 const HAKONE_SPOTLIGHT_POOL = ["aoyama", "komazawa", "waseda", "kokugakuin", "chuo"];
 
@@ -622,6 +622,41 @@ function renderLiveLbRowHtml(item, spotlightIds) {
   </div>`;
 }
 
+function renderHakoneLegStars(el, legNum, fullStandings, showRank) {
+  if (!el) return;
+  const safeLeg = Number(legNum) || 1;
+  const basePool = ["aoyama", "komazawa", "kokugakuin", "waseda", "chuo"];
+  const pool = state.myTeamId && !basePool.includes(state.myTeamId)
+    ? [state.myTeamId, ...basePool].slice(0, 5)
+    : basePool;
+  const rankMap = new Map((fullStandings || []).map((s) => [s.teamId, s.rank]));
+  const chips = [];
+  for (const tid of pool) {
+    const t = state.teamMap.get(tid);
+    const entry = getRunnerForTeamLeg(tid, safeLeg);
+    if (!t || !entry?.runner) continue;
+    const rank = showRank ? rankMap.get(tid) : null;
+    const sub = rank ? `${t.shortName} ${rank}位` : t.shortName;
+    const color = t.uniform?.tasukiBg || t.tasuki?.primary || "#475569";
+    const ath = findAthlete(tid, entry.runner);
+    const inner = `<span class="live-star-dot" style="background:${escapeHtml(color)}"></span>${escapeHtml(entry.runner)}<span class="live-star-sub">${escapeHtml(sub)}</span>`;
+    if (ath) {
+      chips.push(`<button class="live-star-chip" data-open-athlete-team="${escapeHtml(tid)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button">${inner}</button>`);
+    } else {
+      chips.push(`<span class="live-star-chip">${inner}</span>`);
+    }
+  }
+  if (!chips.length) {
+    el.hidden = true;
+    el.innerHTML = "";
+    return;
+  }
+  const label = showRank ? `${safeLeg}区看点` : `${safeLeg}区焦点（非排名）`;
+  el.hidden = false;
+  el.innerHTML = `<span class="live-lb-stars-label">${escapeHtml(label)}</span>${chips.join("")}`;
+  wireAthleteLinks(el);
+}
+
 function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners) {
   const wrap = $("live-leaderboard");
   if (!wrap) return;
@@ -632,13 +667,16 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
   const expandBtn = $("live-lb-expand-btn");
   const bodyEl = $("live-lb-body");
   const pinnedEl = $("live-lb-pinned");
+  const starsEl = $("live-lb-stars");
   const legendEl = $("live-lb-legend");
+  const starLegNum = (leg && leg.leg) || cur.leg || 1;
 
   if (cur.raceMode === "pre_race") {
     if (metaEl) metaEl.textContent = "赛前待机";
     if (expandBtn) expandBtn.hidden = true;
     if (pinnedEl) { pinnedEl.hidden = true; pinnedEl.innerHTML = ""; }
     if (legendEl) { legendEl.hidden = true; legendEl.innerHTML = ""; }
+    renderHakoneLegStars(starsEl, starLegNum, [], false);
     if (bodyEl) {
       bodyEl.innerHTML = `<div class="live-lb-prerace"><strong>2027-01-02 07:00 CST 开跑后自动展示实时排名</strong><br />默认显示前 10 名（可展开全部 21 校），地图同步标注「实时前 3 名 + 2 所热门校（如青学、驹泽）+ 你的主队」；若热门校或主队掉出前 10，会自动置底钉住。</div>`;
     }
@@ -650,6 +688,7 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
     if (expandBtn) expandBtn.hidden = true;
     if (pinnedEl) { pinnedEl.hidden = true; pinnedEl.innerHTML = ""; }
     if (legendEl) { legendEl.hidden = true; legendEl.innerHTML = ""; }
+    renderHakoneLegStars(starsEl, starLegNum, [], false);
     if (bodyEl) {
       bodyEl.innerHTML = `<div class="live-lb-prerace"><strong>第 1 区集团行进中 · 通过首个中继所后自动刷新官方排名</strong><br />官方放出定点计时与秒差后，此处将同步展示前 10 名（可展开全部 21 校），并在地图上精准标出前 3 名、热门校与你的主队位置。</div>`;
     }
@@ -687,6 +726,7 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
       pinnedEl.innerHTML = "";
     }
   }
+  renderHakoneLegStars(starsEl, starLegNum, fullStandings, true);
   const extras = (mapRunners || []).slice(3);
   if (legendEl) {
     if (extras.length) {
@@ -1080,7 +1120,7 @@ function syncDayTabs() {
 function ensureAthletesLoaded() {
   if (state.athletes) return Promise.resolve(state.athletes);
   if (state.athletesPromise) return state.athletesPromise;
-  state.athletesPromise = fetch("./data/athletes.json?v=20270101e")
+  state.athletesPromise = fetch("./data/athletes.json?v=20270101f")
     .then((r) => {
       if (!r.ok) throw new Error("选手档案加载失败");
       return r.json();
@@ -1106,7 +1146,7 @@ function ensureAthletesLoaded() {
 function ensureReplayLoaded() {
   if (state.replay2026) return Promise.resolve(state.replay2026);
   if (state.replayPromise) return state.replayPromise;
-  state.replayPromise = fetch("./data/replay-2026.json?v=20270101e")
+  state.replayPromise = fetch("./data/replay-2026.json?v=20270101f")
     .then((r) => {
       if (!r.ok) throw new Error("回放数据加载失败");
       return r.json();
@@ -2052,7 +2092,7 @@ function setTipChannel(channel) {
   const img = $("tip-qr-img");
   const hint = $("tip-qr-hint");
   if (img) {
-    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101e" : "./assets/tip-wechat.jpg?v=20270101e";
+    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101f" : "./assets/tip-wechat.jpg?v=20270101f";
     img.alt = isAlipay ? "支付宝收款码" : "微信收款码";
     img.width = isAlipay ? 560 : 420;
     img.height = isAlipay ? 560 : 420;
@@ -2095,7 +2135,7 @@ function setSocialChannel(channel) {
   const hint = $("social-qr-hint");
   const copyBtn = $("social-copy-btn");
   if (img) {
-    img.src = isDouyin ? "./assets/social-douyin-qr.jpg?v=20270101e" : "./assets/social-xhs-qr.jpg?v=20270101e";
+    img.src = isDouyin ? "./assets/social-douyin-qr.jpg?v=20270101f" : "./assets/social-xhs-qr.jpg?v=20270101f";
     img.alt = isDouyin ? "抖音主页二维码" : "小红书主页二维码";
     img.width = isDouyin ? 580 : 600;
     img.height = isDouyin ? 866 : 819;
@@ -2330,7 +2370,7 @@ async function init() {
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json?v=20270101e"),
+      fetch("./data/route-geojson.json?v=20270101f"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();

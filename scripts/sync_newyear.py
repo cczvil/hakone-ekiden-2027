@@ -49,7 +49,7 @@ MODE_LABELS = {
 EXTRA_TEAM_ALIASES: dict[str, list[str]] = {
     "gmo": ["GMOインターネット", "GMOｲﾝﾀｰﾈｯﾄ", "GMOインターネットグループ"],
     "logisteed": ["ロジスティード", "ロジス"],
-    "toyota": ["トヨタ自動車", "トヨタ"],
+    "toyota": ["トヨタ自動車"],
     "jr_east": ["JR東日本", "ＪＲ東日本"],
     "honda": ["Honda", "Ｈｏｎｄａ", "ホンダ"],
     "asahi": ["旭化成"],
@@ -95,11 +95,16 @@ NON_FEATURED_CN_NAMES: dict[str, str] = {
     "小森コーポレーション": "小森",
     "NDソフト": "ND软件",
     "自衛隊体育学校": "自卫队体校",
+    "コモディイイダ": "Comodi-iida",
+    "NTTExCパートナーG": "NTT ExC",
 }
 
 
 def norm_text(value: str) -> str:
     return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value or "")).casefold()
+
+
+NON_FEATURED_NORM_SET: set[str] = {norm_text(k) for k in NON_FEATURED_CN_NAMES}
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -141,6 +146,8 @@ def resolve_team(raw_name: str, alias_index: list[tuple[str, dict[str, Any]]]) -
     for alias, team in alias_index:
         if cleaned == alias:
             return team
+    if cleaned in NON_FEATURED_NORM_SET:
+        return None
     for alias, team in alias_index:
         if len(alias) >= 2 and alias in cleaned:
             return team
@@ -261,15 +268,18 @@ def parse_jaic_team_standings(standings_html: str, course_data: dict[str, Any], 
     lead_elapsed = rows_parsed[0]["elapsed"]
     finished_flag = bool(is_finished or leg_num >= 7)
     standings: list[dict[str, Any]] = []
+    seen_team_ids: set[str] = set()
     for idx, row in enumerate(rows_parsed, start=1):
         resolved = resolve_team(row["rawTeam"], alias_index)
-        if resolved:
+        if resolved and resolved["id"] not in seen_team_ids:
             tid = resolved["id"]
             tname = resolved["name"]
+            seen_team_ids.add(tid)
         else:
             norm_jp = unicodedata.normalize("NFKC", row["rawTeam"]).strip()
             tname = NON_FEATURED_CN_NAMES.get(norm_jp, norm_jp)
             tid = f"team_{row['bib'] or idx}"
+            seen_team_ids.add(tid)
         gap = (
             "完赛夺冠"
             if (idx == 1 and finished_flag)

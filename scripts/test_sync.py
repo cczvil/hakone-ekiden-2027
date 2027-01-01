@@ -448,16 +448,16 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20270101e", html)
-        self.assertIn("app.js?v=20270101e", html)
+        self.assertIn("styles.css?v=20270101f", html)
+        self.assertIn("app.js?v=20270101f", html)
         self.assertIn('id="athlete-modal"', html)
         self.assertIn('id="athlete-modal-backdrop"', html)
         app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./data/athletes.json?v=20270101e", app_js)
-        self.assertIn("./data/route-geojson.json?v=20270101e", app_js)
-        self.assertIn("./data/replay-2026.json?v=20270101e", app_js)
+        self.assertIn("./data/athletes.json?v=20270101f", app_js)
+        self.assertIn("./data/route-geojson.json?v=20270101f", app_js)
+        self.assertIn("./data/replay-2026.json?v=20270101f", app_js)
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
-        self.assertIn("newyear-route-geojson.json?v=20270101e", ny_js)
+        self.assertIn("newyear-route-geojson.json?v=20270101f", ny_js)
         self.assertIn("ny-sun-mark", html)
 
     def test_3d_terrain_suite_integrity(self) -> None:
@@ -775,8 +775,8 @@ class TestSyncLive(unittest.TestCase):
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
 
         self.assertIn('id="live-leaderboard"', html)
-        self.assertIn("styles.css?v=20270101e", html)
-        self.assertIn("app.js?v=20270101e", html)
+        self.assertIn("styles.css?v=20270101f", html)
+        self.assertIn("app.js?v=20270101f", html)
         self.assertIn(".ml-runner-pill", css)
         self.assertIn(".chip-btn.chip-btn-live.active", css)
         self.assertIn("HAKONE_SPOTLIGHT_POOL", app_js)
@@ -787,7 +787,7 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn("data-ny-live-lb", ny_js)
         self.assertIn("buildNyMapRunners", ny_js)
         self.assertIn("renderNyLiveLeaderboard", ny_js)
-        self.assertIn("?v=20270101e", ny_js)
+        self.assertIn("?v=20270101f", ny_js)
 
     def test_tip_modal_live_first_rankings_and_clean_map_footer(self) -> None:
         wx_qr = sync_live.ROOT / "assets" / "tip-wechat.jpg"
@@ -833,6 +833,34 @@ class TestSyncLive(unittest.TestCase):
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
         self.assertIn("isAutoGun", ny_js)
         self.assertNotIn("分钟前校准", ny_js)
+
+    def test_jaic_toyota_variants_no_collision(self) -> None:
+        course = sync_newyear.load_json(sync_newyear.COURSE_PATH)
+        sample_html = """
+        <table>
+          <tr><td>1</td><td>34:29</td><td>8</td><td>Honda</td></tr>
+          <tr><td>2</td><td>34:37</td><td>14</td><td>トヨタ紡織</td></tr>
+          <tr><td>3</td><td>34:52</td><td>1</td><td>GMOインターネット</td></tr>
+          <tr><td>4</td><td>34:57</td><td>3</td><td>トヨタ自動車</td></tr>
+          <tr><td>5</td><td>35:38</td><td>27</td><td>トヨタ自動車九州</td></tr>
+          <tr><td>6</td><td>34:51</td><td>37</td><td>コモディイイダ</td></tr>
+          <tr><td>7</td><td>34:54</td><td>36</td><td>NTTExCパートナーG</td></tr>
+        </table>
+        """
+        parsed = sync_newyear.parse_jaic_team_standings(sample_html, course, leg_num=1)
+        self.assertIsNotNone(parsed)
+        standings = parsed["standings"]
+        ids = [s["teamId"] for s in standings]
+        self.assertEqual(len(ids), len(set(ids)), f"teamId 存在重复: {ids}")
+        by_rank = {s["rank"]: s for s in standings}
+        self.assertEqual(by_rank[2]["name"], "丰田纺织")
+        self.assertNotEqual(by_rank[2]["teamId"], "toyota")
+        self.assertEqual(by_rank[4]["teamId"], "toyota")
+        self.assertEqual(by_rank[4]["name"], "丰田汽车")
+        self.assertEqual(by_rank[5]["name"], "丰田九州")
+        self.assertNotEqual(by_rank[5]["teamId"], "toyota")
+        self.assertEqual(by_rank[6]["name"], "Comodi-iida")
+        self.assertEqual(by_rank[7]["name"], "NTT ExC")
 
 
 if __name__ == "__main__":

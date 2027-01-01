@@ -4,16 +4,25 @@
  * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
  */
 
-import { setSplitFlap } from "./flipclock.js?v=20270101e";
+import { setSplitFlap } from "./flipclock.js?v=20270101f";
 
 const NY_SPOTLIGHT_POOL = ["gmo", "toyota", "asahi", "honda", "fujitsu", "sg_holdings", "logisteed"];
+const NY_LEG_STARS = {
+  1: ["gmo", "toyota", "subaru", "sg_holdings", "logisteed"],
+  2: ["logisteed", "fujitsu", "asahi", "sumitomo", "gmo"],
+  3: ["toyota", "fujitsu", "honda", "logisteed", "gmo"],
+  4: ["fujitsu", "toyota", "honda", "logisteed", "asahi"],
+  5: ["gmo", "toyota", "asahi", "sg_holdings", "subaru"],
+  6: ["fujitsu", "gmo", "toyota", "honda", "asahi"],
+  7: ["gmo", "toyota", "honda", "asahi", "fujitsu"],
+};
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "ny-styles";
 const POLL_INTERVAL_MS = 60_000;
-const COURSE_URL = "./data/newyear-course.json?v=20270101e";
+const COURSE_URL = "./data/newyear-course.json?v=20270101f";
 const LIVE_URL = "./data/newyear-live.json";
-const GEO_URL = "./data/newyear-route-geojson.json?v=20270101e";
+const GEO_URL = "./data/newyear-route-geojson.json?v=20270101f";
 
 const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
 const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
@@ -972,7 +981,7 @@ function injectStyles() {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   justify-content: flex-start;
 }
-.ny-cam-row-sub[hidden], .ny-live-strip[hidden], .ny-live-lb[hidden], .ny-live-lb-pinned[hidden], .ny-live-lb-legend[hidden], .ny-lb-expand-btn[hidden], .ny-slider-row[hidden] { display: none !important; }
+.ny-cam-row-sub[hidden], .ny-live-strip[hidden], .ny-live-lb[hidden], .ny-live-lb-pinned[hidden], .ny-live-lb-stars[hidden], .ny-live-lb-legend[hidden], .ny-lb-expand-btn[hidden], .ny-slider-row[hidden] { display: none !important; }
 .ny-cam-right-tools { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
 .ny-cam-sub-toggle {
   border: 1px solid rgba(255, 255, 255, 0.24);
@@ -1100,6 +1109,48 @@ function injectStyles() {
   gap: 5px;
 }
 .ny-live-lb-pinned-label { font-size: 10.5px; font-weight: 700; color: var(--ink-soft, #7E8792); }
+.ny-live-lb-stars {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border, #E5E7EB);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.ny-live-lb-stars::-webkit-scrollbar { display: none; }
+.ny-live-lb-stars-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-soft, #7E8792);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ny-star-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface, #F7F8FA);
+  border: 1px solid var(--border, #E5E7EB);
+  font-size: 11px;
+  color: var(--ink, #1A1D21);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ny-star-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ny-star-sub {
+  color: var(--ink-soft, #7E8792);
+  font-size: 10.5px;
+}
 .ny-live-lb-legend { margin-top: 7px; font-size: 11px; color: var(--ink-soft, #7E8792); line-height: 1.45; }
 @media (max-width: 640px) {
   .ny-live-lb-grid { grid-template-columns: 1fr; gap: 4px; }
@@ -2132,7 +2183,7 @@ export async function initNewYearTab(containerEl) {
   root.innerHTML = `
     <!-- 1. 全幅群马日出 Hero -->
     <section class="ny-hero-visual">
-      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101e" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
+      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101f" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
       <div class="ny-hero-scrim" aria-hidden="true"></div>
       <div class="ny-festive-layer" aria-hidden="true">
         <span class="ny-mote" style="left:10%;width:8px;height:8px;--ny-dur:8.5s;--ny-delay:0s;--ny-drift:28px;"></span>
@@ -2319,6 +2370,7 @@ export async function initNewYearTab(containerEl) {
                 </div>
                 <div class="ny-live-lb-body" data-ny-lb-body></div>
                 <div class="ny-live-lb-pinned" data-ny-live-lb-pinned hidden></div>
+                <div class="ny-live-lb-stars" data-ny-live-lb-stars hidden></div>
                 <div class="ny-live-lb-legend" data-ny-live-lb-legend hidden></div>
               </div>
               <div class="ny-sim-drawer" data-ny-sim-drawer hidden>
@@ -2391,7 +2443,7 @@ export async function initNewYearTab(containerEl) {
       <!-- D. 箱根毕业明星横幅 + 筛选画廊 -->
       <section id="ny-alumni-section">
         <div class="ny-alumni-banner">
-          <img src="./assets/ny-banner-alumni.jpg?v=20270101e" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
+          <img src="./assets/ny-banner-alumni.jpg?v=20270101f" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
           <div class="ny-alumni-scrim" aria-hidden="true"></div>
           <div class="ny-alumni-banner-copy">
             <span class="ny-dot-label light"><span class="dot"></span>Hakone → Corporate</span>
@@ -3140,6 +3192,25 @@ export async function initNewYearTab(containerEl) {
     </div>`;
   }
 
+  function renderNyLegStarsHtml(legNum, fullStandings, showRank) {
+    const safeLeg = Number(legNum) || 1;
+    const pool = NY_LEG_STARS[safeLeg] || NY_LEG_STARS[1];
+    const rankMap = new Map((fullStandings || []).map((s) => [s.teamId, s.rank]));
+    const chips = [];
+    for (const tid of pool) {
+      const team = teamMap.get(tid);
+      if (!team) continue;
+      const runner = team.lineup?.[String(safeLeg)] || "";
+      if (!runner) continue;
+      const rank = showRank ? rankMap.get(tid) : null;
+      const sub = rank ? `${team.shortName} ${rank}位` : team.shortName;
+      chips.push(`<span class="ny-star-chip"><span class="ny-star-dot" style="background:${escapeHtml(team.color || "#475569")}"></span>${escapeHtml(runner)}<span class="ny-star-sub">${escapeHtml(sub)}</span></span>`);
+    }
+    if (!chips.length) return "";
+    const label = showRank ? `${safeLeg}区看点` : `${safeLeg}区焦点（非排名）`;
+    return `<span class="ny-live-lb-stars-label">${escapeHtml(label)}</span>${chips.join("")}`;
+  }
+
   function renderNyLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners) {
     const wrap = q("[data-ny-live-lb]");
     if (!wrap) return;
@@ -3150,13 +3221,20 @@ export async function initNewYearTab(containerEl) {
     const expandBtn = q("[data-ny-lb-expand]");
     const bodyEl = q("[data-ny-lb-body]");
     const pinnedEl = q("[data-ny-live-lb-pinned]");
+    const starsEl = q("[data-ny-live-lb-stars]");
     const legendEl = q("[data-ny-live-lb-legend]");
+    const starLegNum = (leg && leg.leg) || cur.leg || 1;
 
     if (cur.raceMode === "pre_race" && !cur.isPreview) {
       if (metaEl) metaEl.textContent = "赛前待机";
       if (expandBtn) expandBtn.hidden = true;
       if (pinnedEl) { pinnedEl.hidden = true; pinnedEl.innerHTML = ""; }
       if (legendEl) { legendEl.hidden = true; legendEl.innerHTML = ""; }
+      if (starsEl) {
+        const html = renderNyLegStarsHtml(starLegNum, [], false);
+        starsEl.hidden = !html;
+        starsEl.innerHTML = html;
+      }
       if (bodyEl) {
         bodyEl.innerHTML = `<div class="ny-live-lb-prerace"><strong>2027-01-01 ${escapeHtml(startTimeCst)} CST 开跑后自动展示实时排名</strong><br />第 1 中继所通过后同步 JAIC 官方全 37 队顺位（默认显示前 10 名，可展开全部）；地图同步标注「实时前 3 名 + 2 支热门企业队（GMO / 丰田 / 旭化成等）」，掉出前 10 自动置底钉住。</div>`;
       }
@@ -3168,6 +3246,11 @@ export async function initNewYearTab(containerEl) {
       if (expandBtn) expandBtn.hidden = true;
       if (pinnedEl) { pinnedEl.hidden = true; pinnedEl.innerHTML = ""; }
       if (legendEl) { legendEl.hidden = true; legendEl.innerHTML = ""; }
+      if (starsEl) {
+        const html = renderNyLegStarsHtml(starLegNum, [], false);
+        starsEl.hidden = !html;
+        starsEl.innerHTML = html;
+      }
       if (bodyEl) {
         bodyEl.innerHTML = `<div class="ny-live-lb-prerace"><strong>第 1 区大集团行进中 · 预计 08:49 通过高崎市役所（第 1 中继所）</strong><br />官方放出第 1 中继所计时后，此处将自动同步 JAIC 全 37 队实时排名与精确秒差，并在地图上展开前 3 名与热门企业队点位。</div>`;
       }
@@ -3200,6 +3283,11 @@ export async function initNewYearTab(containerEl) {
         pinnedEl.hidden = true;
         pinnedEl.innerHTML = "";
       }
+    }
+    if (starsEl) {
+      const html = renderNyLegStarsHtml(starLegNum, fullStandings, true);
+      starsEl.hidden = !html;
+      starsEl.innerHTML = html;
     }
     const extras = (mapRunners || []).slice(3);
     if (legendEl) {
