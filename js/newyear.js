@@ -4,7 +4,7 @@
  * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
  */
 
-import { setSplitFlap } from "./flipclock.js?v=20270101k";
+import { setSplitFlap } from "./flipclock.js?v=20270101l";
 
 const NY_SPOTLIGHT_POOL = ["gmo", "toyota", "asahi", "honda", "fujitsu", "sg_holdings", "logisteed"];
 const NY_LEG_STARS = {
@@ -20,10 +20,10 @@ const NY_LEG_STARS = {
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "ny-styles";
 const POLL_INTERVAL_MS = 60_000;
-const COURSE_URL = "./data/newyear-course.json?v=20270101k";
+const COURSE_URL = "./data/newyear-course.json?v=20270101l";
 const LIVE_URL = "./data/newyear-live.json";
-const GEO_URL = "./data/newyear-route-geojson.json?v=20270101k";
-const RESULTS_URL = "./data/newyear-results-2027.json?v=20270101k";
+const GEO_URL = "./data/newyear-route-geojson.json?v=20270101l";
+const RESULTS_URL = "./data/newyear-results-2027.json?v=20270101l";
 
 const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
 const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
@@ -2340,7 +2340,7 @@ export async function initNewYearTab(containerEl) {
   root.innerHTML = `
     <!-- 1. 全幅群马日出 Hero -->
     <section class="ny-hero-visual">
-      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101k" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
+      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101l" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
       <div class="ny-hero-scrim" aria-hidden="true"></div>
       <div class="ny-festive-layer" aria-hidden="true">
         <span class="ny-mote" style="left:10%;width:8px;height:8px;--ny-dur:8.5s;--ny-delay:0s;--ny-drift:28px;"></span>
@@ -2603,7 +2603,7 @@ export async function initNewYearTab(containerEl) {
       <!-- D. 箱根毕业明星横幅 + 筛选画廊 -->
       <section id="ny-alumni-section">
         <div class="ny-alumni-banner">
-          <img src="./assets/ny-banner-alumni.jpg?v=20270101k" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
+          <img src="./assets/ny-banner-alumni.jpg?v=20270101l" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
           <div class="ny-alumni-scrim" aria-hidden="true"></div>
           <div class="ny-alumni-banner-copy">
             <span class="ny-dot-label light"><span class="dot"></span>Hakone → Corporate</span>
@@ -4306,6 +4306,10 @@ export async function initNewYearTab(containerEl) {
         <button type="button" class="ny-res-tab ${state.resultsTab === "stars" ? "active" : ""}" data-ny-res-tab="stars">明星选手战绩（${stars.length}人）</button>
       </div>
       ${bodyHtml}
+      <div class="tip-inline-bar is-ny-results" role="note">
+        <span class="tip-inline-copy">整理完 37 队与 7 区间官方成绩 · 明早 05:45 接着盯箱根</span>
+        <button class="tip-inline-btn" type="button" data-open-tip="ny-results" aria-haspopup="dialog" aria-controls="tip-modal">☕ 请喝热咖啡</button>
+      </div>
     `;
 
     sec.querySelectorAll("[data-ny-res-tab]").forEach((btn) => {

@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101k";
-import { Hakone3DMap } from "./js/map3d.js?v=20270101k";
-import { initNewYearTab } from "./js/newyear.js?v=20270101k";
-import { setSplitFlap } from "./js/flipclock.js?v=20270101k";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101l";
+import { Hakone3DMap } from "./js/map3d.js?v=20270101l";
+import { initNewYearTab } from "./js/newyear.js?v=20270101l";
+import { setSplitFlap } from "./js/flipclock.js?v=20270101l";
 
 const HAKONE_SPOTLIGHT_POOL = ["aoyama", "komazawa", "waseda", "kokugakuin", "chuo"];
 
@@ -1132,7 +1132,7 @@ function syncDayTabs() {
 function ensureAthletesLoaded() {
   if (state.athletes) return Promise.resolve(state.athletes);
   if (state.athletesPromise) return state.athletesPromise;
-  state.athletesPromise = fetch("./data/athletes.json?v=20270101k")
+  state.athletesPromise = fetch("./data/athletes.json?v=20270101l")
     .then((r) => {
       if (!r.ok) throw new Error("选手档案加载失败");
       return r.json();
@@ -1158,7 +1158,7 @@ function ensureAthletesLoaded() {
 function ensureReplayLoaded() {
   if (state.replay2026) return Promise.resolve(state.replay2026);
   if (state.replayPromise) return state.replayPromise;
-  state.replayPromise = fetch("./data/replay-2026.json?v=20270101k")
+  state.replayPromise = fetch("./data/replay-2026.json?v=20270101l")
     .then((r) => {
       if (!r.ok) throw new Error("回放数据加载失败");
       return r.json();
@@ -1931,12 +1931,17 @@ function bindEvents() {
     pollLive(true);
   });
   $("ny-live-banner-btn")?.addEventListener("click", () => {
-    switchTab("newyear");
-    setTimeout(() => {
-      const target = document.getElementById("ny-results-section");
-      if (target && !target.hidden) target.scrollIntoView({ behavior: "smooth", block: "start" });
-      else document.getElementById("ny-map-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 220);
+    const mode = $("ny-live-banner")?.dataset.mode || "finished";
+    jumpToNewYearSection(mode === "live" ? "ny-map-section" : "ny-results-section");
+  });
+  $("ny-live-banner-map-btn")?.addEventListener("click", () => {
+    jumpToNewYearSection("ny-map-section");
+  });
+  document.querySelectorAll("[data-go-ny-section]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      jumpToNewYearSection(btn.dataset.goNySection || "ny-results-section");
+    });
   });
   document.querySelectorAll("[data-basemap]").forEach((b) => b.addEventListener("click", () => {
     document.querySelectorAll("[data-basemap]").forEach((x) => x.classList.remove("active"));
@@ -2113,15 +2118,15 @@ function setTipChannel(channel) {
   const img = $("tip-qr-img");
   const hint = $("tip-qr-hint");
   if (img) {
-    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101k" : "./assets/tip-wechat.jpg?v=20270101k";
+    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101l" : "./assets/tip-wechat.jpg?v=20270101l";
     img.alt = isAlipay ? "支付宝收款码" : "微信收款码";
     img.width = isAlipay ? 560 : 420;
     img.height = isAlipay ? 560 : 420;
   }
   if (hint) {
-    hint.textContent = isAlipay
-      ? "打开支付宝扫一扫（截图保存后可相册识别）· 金额随意，心意最重要"
-      : "微信内长按识别或扫一扫 · 金额随意，心意最重要";
+    hint.innerHTML = isAlipay
+      ? "截图保存后，在支付宝「扫一扫 → 相册」识别<br />2–5 元心意都很暖"
+      : "微信内长按识别<br />非微信环境请截图保存，在微信「扫一扫 → 相册」识别";
   }
   document.querySelectorAll("[data-tip-channel]").forEach((btn) => {
     const active = btn.dataset.tipChannel === (isAlipay ? "alipay" : "wechat");
@@ -2143,6 +2148,13 @@ function closeTipModal() {
 }
 function setupTipModal() {
   $("open-tip-modal-btn")?.addEventListener("click", openTipModal);
+  document.addEventListener("click", (e) => {
+    const trigger = e.target.closest("[data-open-tip]");
+    if (trigger) {
+      e.preventDefault();
+      openTipModal();
+    }
+  });
   $("tip-modal-close")?.addEventListener("click", closeTipModal);
   $("tip-modal-backdrop")?.addEventListener("click", closeTipModal);
   document.querySelectorAll("[data-tip-channel]").forEach((btn) => {
@@ -2156,7 +2168,7 @@ function setSocialChannel(channel) {
   const hint = $("social-qr-hint");
   const copyBtn = $("social-copy-btn");
   if (img) {
-    img.src = isDouyin ? "./assets/social-douyin-qr.jpg?v=20270101k" : "./assets/social-xhs-qr.jpg?v=20270101k";
+    img.src = isDouyin ? "./assets/social-douyin-qr.jpg?v=20270101l" : "./assets/social-xhs-qr.jpg?v=20270101l";
     img.alt = isDouyin ? "抖音主页二维码" : "小红书主页二维码";
     img.width = isDouyin ? 580 : 600;
     img.height = isDouyin ? 866 : 819;
@@ -2338,9 +2350,31 @@ function setupNewYearGreeting() {
   }
 }
 
+function jumpToNewYearSection(sectionId = "ny-results-section") {
+  switchTab("newyear");
+  let attempts = 0;
+  const maxAttempts = 40;
+  const tryScroll = () => {
+    const target = document.getElementById(sectionId);
+    if (target && !target.hidden) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (++attempts < maxAttempts) {
+      setTimeout(tryScroll, 80);
+    } else {
+      document.getElementById("ny-map-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+  setTimeout(tryScroll, 80);
+}
+
 async function checkNewYearLiveBanner() {
   const banner = $("ny-live-banner");
+  const tagEl = $("ny-live-banner-tag") || banner?.querySelector(".ny-live-tag");
   const textEl = $("ny-live-banner-text");
+  const btn = $("ny-live-banner-btn");
+  const mapBtn = $("ny-live-banner-map-btn");
   if (!banner || !textEl) return;
   if (
     Date.now() >= Date.parse("2027-01-02T06:00:00+08:00")
@@ -2359,9 +2393,12 @@ async function checkNewYearLiveBanner() {
     if (ny?.mode === "finished") {
       const lead = ny.topTeams?.[0]?.name || ny.standings?.[0]?.name || "GMO互联网集团";
       const time = ny.standings?.[0]?.time || "4:47:24";
+      banner.classList.add("is-finished");
+      banner.dataset.mode = "finished";
+      if (tagEl) tagEl.textContent = "已完赛";
       textEl.textContent = `第 71 回新年驿传已完赛 · 冠军：${lead}（${time}）`;
-      const btn = $("ny-live-banner-btn");
       if (btn) btn.textContent = "查看完赛成绩 →";
+      if (mapBtn) mapBtn.hidden = false;
       banner.hidden = false;
     } else if (ny?.mode === "live" || (inNyWindow && ny?.mode === "pre_race")) {
       const isLive = ny?.mode === "live";
@@ -2372,9 +2409,12 @@ async function checkNewYearLiveBanner() {
         isLive && ny.km != null ? `${Number(ny.km).toFixed(1)} km` : "",
         lead ? `领跑：${lead}` : "",
       ].filter(Boolean);
+      banner.classList.remove("is-finished");
+      banner.dataset.mode = "live";
+      if (tagEl) tagEl.textContent = "元旦直播中";
       textEl.textContent = parts.join(" · ");
-      const btn = $("ny-live-banner-btn");
       if (btn) btn.textContent = "直达群马实时大地图 →";
+      if (mapBtn) mapBtn.hidden = true;
       banner.hidden = false;
     } else {
       banner.hidden = true;
@@ -2426,7 +2466,7 @@ async function init() {
       fetch(`./data/live-status.json?t=${bust}`, { cache: "no-store" }),
       fetch(`./data/rankings.json?t=${bust}`, { cache: "no-store" }),
       fetch(`./data/entries.json?t=${bust}`, { cache: "no-store" }),
-      fetch("./data/route-geojson.json?v=20270101k"),
+      fetch("./data/route-geojson.json?v=20270101l"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();

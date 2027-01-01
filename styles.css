@@ -669,6 +669,18 @@ body.poster-mode .only-poster { display: flex !important; }
   color: var(--ink-muted);
   line-height: 1.45;
 }
+.ny-entry-strip.is-finished {
+  border-color: #DFD2AF;
+  border-left-color: #C9972E;
+  background: linear-gradient(90deg, #FFFBF0 0%, #F7F7F8 100%);
+}
+.ny-entry-strip.is-finished .ny-entry-badge {
+  background: #1E2430;
+  color: #FDE68A;
+}
+.ny-entry-strip.is-finished .ny-entry-arrow {
+  color: #9A6B16;
+}
 .ny-entry-arrow {
   flex-shrink: 0;
   font-size: 16px;
@@ -830,19 +842,41 @@ body.poster-mode .only-poster { display: flex !important; }
   border-bottom: 1px solid rgba(255,255,255,0.18);
   padding: 8px 16px;
 }
+.ny-live-banner.is-finished {
+  background: linear-gradient(90deg, #161823 0%, #202634 60%, #2B2418 100%);
+  border-bottom: 1px solid rgba(253, 230, 138, 0.28);
+}
+.ny-live-banner.is-finished .pulse-dot { display: none; }
 .ny-live-banner-inner {
   max-width: 1260px; margin: 0 auto;
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
   gap: 8px 12px; font-size: 13px; font-weight: 600;
 }
+.ny-live-banner-actions {
+  display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
 .ny-live-tag {
   background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.34);
   border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 800; letter-spacing: 0.03em;
+}
+.ny-live-banner.is-finished .ny-live-tag {
+  background: rgba(245, 198, 92, 0.16);
+  border-color: rgba(253, 230, 138, 0.48);
+  color: #FDE68A;
 }
 .ny-live-go-btn {
   border: none; background: #FFF; color: #9F1239; font-family: inherit;
   font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 999px;
   cursor: pointer; white-space: nowrap; transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.ny-live-banner.is-finished .ny-live-go-btn {
+  background: #FDE68A; color: #161823;
+}
+.ny-live-go-btn.is-ghost {
+  background: rgba(255,255,255,0.12) !important;
+  color: #F3F4F6 !important;
+  border: 1px solid rgba(255,255,255,0.28);
+  font-weight: 700;
 }
 .ny-live-go-btn:hover { opacity: 0.94; transform: translateY(-1px); }
 
@@ -1325,9 +1359,56 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   color: var(--ink-soft);
   line-height: 1.45;
 }
+.tip-inline-bar {
+  margin-top: 10px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 10px;
+  background: #FFFBF0;
+  border: 1px solid #EFE0B6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tip-inline-bar.is-ny-results {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(133, 77, 14, 0.05);
+}
+.tip-inline-copy {
+  font-size: 12px;
+  color: #785A1E;
+  line-height: 1.4;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.tip-inline-btn {
+  border: 1px solid #E2BE68;
+  background: #FFF3D1;
+  color: #713F12;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.tip-inline-btn:hover {
+  background: #FDE8AD;
+  border-color: #D4A438;
+  transform: translateY(-1px);
+}
 @media (max-width: 640px) {
   .live-lb-grid { grid-template-columns: 1fr; gap: 4px; }
   .live-lb-row { padding: 4px 7px; font-size: 11.5px; }
+  .tip-inline-bar { padding: 8px 10px; gap: 8px; }
+  .tip-inline-copy { font-size: 11.5px; line-height: 1.38; }
+  .tip-inline-btn { padding: 6px 11px; font-size: 11.5px; }
 }
 
 /* 2026 前十队回放：简洁倍速与紧凑排行榜 */

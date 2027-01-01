@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.cn" />
   <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" />
-  <link rel="stylesheet" href="./styles.css?v=20270101k" />
+  <link rel="stylesheet" href="./styles.css?v=20270101l" />
 </head>
 <body>
   <!-- ========== 官网风悬浮顶栏：左红白方印 + 居中白底胶囊导航 + 右鲜红攻略块 ========== -->
@@ -88,13 +88,16 @@
     </div>
   </div>
 
-  <!-- 元旦直播中顶部直达条（仅 newyear-live.json 为 live 时显示） -->
-  <div id="ny-live-banner" class="ny-live-banner no-poster" hidden role="region" aria-label="新年驿传实时直播入口">
+  <!-- 新年驿传顶部直达条（直播中显示红底直播条，完赛后切换为黑金已完赛条） -->
+  <div id="ny-live-banner" class="ny-live-banner no-poster" hidden role="region" aria-label="新年驿传赛况入口">
     <div class="ny-live-banner-inner">
       <span class="pulse-dot" aria-hidden="true"></span>
-      <span class="ny-live-tag">元旦直播中</span>
-      <span id="ny-live-banner-text">第 71 回新年驿传正在进行</span>
-      <button id="ny-live-banner-btn" class="ny-live-go-btn" type="button">直达群马实时大地图 →</button>
+      <span id="ny-live-banner-tag" class="ny-live-tag">已完赛</span>
+      <span id="ny-live-banner-text">第 71 回新年驿传已完赛</span>
+      <div class="ny-live-banner-actions">
+        <button id="ny-live-banner-btn" class="ny-live-go-btn" type="button">查看完赛成绩 →</button>
+        <button id="ny-live-banner-map-btn" class="ny-live-go-btn is-ghost" type="button" hidden>看群马地图</button>
+      </div>
     </div>
   </div>
 
@@ -103,7 +106,7 @@
     <section id="tab-overview" class="tab-panel active" role="tabpanel" aria-label="总览与入坑">
       <!-- 全屏大手町起跑主视觉 Hero（对标 hakone-ekiden.jp 官网） -->
       <div class="hero-visual">
-        <img class="hero-bg-img" src="./assets/hero-start.jpg?v=20270101k" fetchpriority="high" decoding="async" alt="东京大手町箱根驿传冬日清晨起跑氛围画面" />
+        <img class="hero-bg-img" src="./assets/hero-start.jpg?v=20270101l" fetchpriority="high" decoding="async" alt="东京大手町箱根驿传冬日清晨起跑氛围画面" />
         <div class="hero-scrim" aria-hidden="true"></div>
         <div class="hero-overlay-content">
           <div class="hero-kicker">第 <span class="hero-num">103</span> 回</div>
@@ -145,9 +148,9 @@
 
       <!-- 官方风 Topics：三大争冠主线（左标题 + 右红标 Pickup 列表） -->
       <div class="page-wrap">
-        <button class="ny-entry-strip" data-go-tab="newyear" type="button">
-          <span class="ny-entry-badge">元旦先看</span>
-          <span class="ny-entry-text">1月1日第71回新年驿传：群马 7 区 100 km 实业团巅峰战，追踪黑田朝日、盐出翔太、青木瑠郁等箱根毕业明星首秀</span>
+        <button class="ny-entry-strip is-finished" data-go-ny-section="ny-results-section" type="button">
+          <span class="ny-entry-badge">元旦完赛</span>
+          <span class="ny-entry-text">第 71 回新年驿传已完赛：GMO 卫冕两连冠（4:47:24），黑田朝日 5 区 46:13 逆袭夺赏 · 直达 37 队官方成绩</span>
           <span class="ny-entry-arrow" aria-hidden="true">→</span>
         </button>
 
@@ -191,7 +194,7 @@
         <!-- 《强风吹拂》现实对照（配箱根芦之湖冬季摄影大片） -->
         <div class="section-spacer">
           <div class="kaze-feature-banner">
-            <img src="./assets/scene-hakone.jpg?v=20270101k" loading="lazy" decoding="async" alt="冬日清晨箱根芦之湖红鸟居与富士山" />
+            <img src="./assets/scene-hakone.jpg?v=20270101l" loading="lazy" decoding="async" alt="冬日清晨箱根芦之湖红鸟居与富士山" />
             <div class="kaze-banner-scrim"></div>
             <div class="kaze-banner-copy">
               <span class="red-dot-label light"><span class="dot"></span>Anime → Reality</span>
@@ -463,6 +466,10 @@
                 <div id="live-lb-pinned" class="live-lb-pinned" hidden></div>
                 <div id="live-lb-stars" class="live-lb-stars" hidden></div>
                 <div id="live-lb-legend" class="live-lb-legend" hidden></div>
+                <div class="tip-inline-bar" role="note">
+                  <span class="tip-inline-copy">一人盯赛整理不易，明早 05:45 继续同步当日换人</span>
+                  <button class="tip-inline-btn" type="button" data-open-tip="hakone-lb" aria-haspopup="dialog" aria-controls="tip-modal">☕ 请喝热咖啡</button>
+                </div>
               </div>
               <div id="sim-tools-drawer" class="sim-tools-drawer" hidden>
                 <div class="sim-drawer-bar">
@@ -509,7 +516,7 @@
     <section id="tab-rankings" class="tab-panel" role="tabpanel" aria-label="动态排名走势与历代冠军" hidden>
       <!-- Sportsnavi 风金色富士山奔跑横幅 -->
       <div class="gold-fuji-banner">
-        <img src="./assets/banner-fuji.jpg?v=20270101k" loading="lazy" decoding="async" alt="浮世绘风格金底富士山与箱根驿传跑者" />
+        <img src="./assets/banner-fuji.jpg?v=20270101l" loading="lazy" decoding="async" alt="浮世绘风格金底富士山与箱根驿传跑者" />
         <div class="gold-banner-text">
           <span class="gold-ed-badge">第 103 回</span>
           <h2>箱根驿传 · 走势与荣耀</h2>
@@ -656,7 +663,7 @@
     <section id="tab-guide" class="tab-panel" role="tabpanel" aria-label="中国观众实战攻略" hidden>
       <div class="page-wrap">
         <div class="guide-hero-banner">
-          <img src="./assets/scene-hakone.jpg?v=20270101k" loading="lazy" decoding="async" alt="冬日箱根芦之湖与富士山" />
+          <img src="./assets/scene-hakone.jpg?v=20270101l" loading="lazy" decoding="async" alt="冬日箱根芦之湖与富士山" />
           <div class="guide-hero-scrim"></div>
           <div class="guide-hero-inner">
             <span class="red-dot-label light"><span class="dot"></span>Spectator Guide</span>
@@ -869,17 +876,17 @@
     <div class="qr-modal-accent" aria-hidden="true"></div>
     <button id="tip-modal-close" class="drawer-close qr-modal-close" type="button" aria-label="关闭赞赏弹窗">✕</button>
     <div class="qr-modal-body">
-      <div class="qr-modal-kicker">自愿支持 · 感谢陪伴</div>
+      <div class="qr-modal-kicker">自愿支持 · 明早继续陪看</div>
       <h3 id="tip-modal-title">请站长喝杯热咖啡 ☕</h3>
-      <p class="qr-modal-sub">整理不易，觉得有用可以自愿请喝个热咖啡</p>
+      <p class="qr-modal-sub">一人盯赛整理不易，2–5 元买杯热饮就好。<br />明早 05:45 继续同步箱根当日换人与实时战况。</p>
       <div class="tip-tabs" role="tablist" aria-label="选择支持方式">
         <button class="tip-tab active is-wechat" type="button" role="tab" aria-selected="true" data-tip-channel="wechat">微信支付</button>
         <button class="tip-tab" type="button" role="tab" aria-selected="false" data-tip-channel="alipay">支付宝</button>
       </div>
       <div class="qr-frame tip-qr-frame">
-        <img id="tip-qr-img" src="./assets/tip-wechat.jpg?v=20270101k" loading="lazy" decoding="async" alt="微信收款码" width="420" height="420" />
+        <img id="tip-qr-img" src="./assets/tip-wechat.jpg?v=20270101l" loading="lazy" decoding="async" alt="微信收款码" width="420" height="420" />
       </div>
-      <p id="tip-qr-hint" class="qr-modal-fallback">微信内长按识别或扫一扫 · 金额随意，心意最重要</p>
+      <p id="tip-qr-hint" class="qr-modal-fallback">微信内长按识别<br />非微信环境请截图保存，在微信「扫一扫 → 相册」识别</p>
     </div>
   </div>
 
@@ -897,7 +904,7 @@
         <button class="tip-tab" type="button" role="tab" aria-selected="false" data-social-channel="douyin">抖音</button>
       </div>
       <div class="qr-frame social-qr-frame">
-        <img id="social-qr-img" src="./assets/social-xhs-qr.jpg?v=20270101k" loading="lazy" decoding="async" alt="小红书主页二维码" width="600" height="819" />
+        <img id="social-qr-img" src="./assets/social-xhs-qr.jpg?v=20270101l" loading="lazy" decoding="async" alt="小红书主页二维码" width="600" height="819" />
       </div>
       <p id="social-qr-hint" class="qr-modal-fallback">小红书号：2651734028 · 截图保存后打开小红书扫一扫</p>
       <button id="social-copy-btn" class="qr-copy-btn" type="button" data-copy-handle="Zev带你看比赛" data-platform="小红书">复制账号名：Zev带你看比赛</button>
@@ -975,6 +982,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=20270101k"></script>
+  <script type="module" src="./app.js?v=20270101l"></script>
 </body>
 </html>
