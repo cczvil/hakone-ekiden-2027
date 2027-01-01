@@ -21,6 +21,12 @@
       "teamId": "toyota",
       "name": "丰田汽车",
       "gap": "+1:22"
+    },
+    {
+      "rank": 3,
+      "teamId": "sg_holdings",
+      "name": "SG控股",
+      "gap": "+1:47"
     }
   ],
   "standings": [
@@ -37,6 +43,76 @@
       "name": "丰田汽车",
       "gap": "+1:22",
       "time": "3:28:18"
+    },
+    {
+      "rank": 3,
+      "teamId": "sg_holdings",
+      "name": "SG控股",
+      "gap": "+1:47",
+      "time": "3:28:43"
+    },
+    {
+      "rank": 4,
+      "teamId": "sumitomo",
+      "name": "住友电工",
+      "gap": "+1:47",
+      "time": "3:28:43"
+    },
+    {
+      "rank": 5,
+      "teamId": "logisteed",
+      "name": "Logisteed",
+      "gap": "+1:50",
+      "time": "3:28:46"
+    },
+    {
+      "rank": 6,
+      "teamId": "honda",
+      "name": "Honda",
+      "gap": "+1:50",
+      "time": "3:28:46"
+    },
+    {
+      "rank": 7,
+      "teamId": "team_5",
+      "name": "Sanbelx",
+      "gap": "+1:51",
+      "time": "3:28:47"
+    },
+    {
+      "rank": 8,
+      "teamId": "team_14",
+      "name": "丰田纺织",
+      "gap": "+1:52",
+      "time": "3:28:48"
+    },
+    {
+      "rank": 9,
+      "teamId": "team_18",
+      "name": "爱知制钢",
+      "gap": "+2:00",
+      "time": "3:28:56"
+    },
+    {
+      "rank": 10,
+      "teamId": "asahi",
+      "name": "旭化成",
+      "gap": "+3:20",
+      "time": "3:30:16"
+    },
+    {
+      "rank": 11,
+      "teamId": "fujitsu",
+      "name": "富士通",
+      "gap": "+3:21",
+      "time": "3:30:17"
+    },
+    {
+      "rank": 12,
+      "teamId": "team_19",
+      "name": "养乐多",
+      "gap": "+3:23",
+      "time": "3:30:19"
     }
   ],
   "note": "JAIC 官方第 5 中继所通过速报：GMO互联网集团（3:26:56）领跑，第 2 名 丰田汽车 +1:22。"
