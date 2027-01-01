@@ -1,33 +1,20 @@
 {
   "edition": 71,
-  "mode": "live",
+  "mode": "finished",
   "leg": 7,
-  "checkpoint": "7区 11.3km 计时点（TBS直播校准 · 距终点6.4km）",
-  "km": 93.6,
-  "paceMinPerKm": 2.86,
-  "timestamp": "2027-01-01T12:42:25+08:00",
-  "timeCst": "12:42",
-  "source": "manual_override",
-  "sourceLabel": "TBS 7区11.3km实时校准",
+  "checkpoint": "群马县厅（完赛）",
+  "km": 100.0,
+  "paceMinPerKm": 2.87,
+  "timestamp": "2027-01-01T13:02:00+08:00",
+  "timeCst": "13:02",
+  "source": "jaic_official",
+  "sourceLabel": "JAIC 官方完赛速报",
   "topTeams": [
     {
       "rank": 1,
       "teamId": "gmo",
       "name": "GMO互联网集团",
-      "gap": "领跑",
-      "time": "4:27:25"
-    },
-    {
-      "rank": 2,
-      "teamId": "honda",
-      "name": "Honda",
-      "gap": "+3:02"
-    },
-    {
-      "rank": 3,
-      "teamId": "team_5",
-      "name": "Sanbelx",
-      "gap": "+3:02"
+      "gap": "完赛夺冠"
     }
   ],
   "standings": [
@@ -35,225 +22,9 @@
       "rank": 1,
       "teamId": "gmo",
       "name": "GMO互联网集团",
-      "gap": "领跑",
-      "time": "4:27:25"
-    },
-    {
-      "rank": 2,
-      "teamId": "honda",
-      "name": "Honda",
-      "gap": "+3:02"
-    },
-    {
-      "rank": 3,
-      "teamId": "team_5",
-      "name": "Sanbelx",
-      "gap": "+3:02"
-    },
-    {
-      "rank": 4,
-      "teamId": "toyota",
-      "name": "丰田汽车",
-      "gap": "+3:10"
-    },
-    {
-      "rank": 5,
-      "teamId": "sumitomo",
-      "name": "住友电工",
-      "gap": "+3:36"
-    },
-    {
-      "rank": 6,
-      "teamId": "logisteed",
-      "name": "Logisteed",
-      "gap": "+3:36"
-    },
-    {
-      "rank": 7,
-      "teamId": "sg_holdings",
-      "name": "SG控股",
-      "gap": "+3:38"
-    },
-    {
-      "rank": 8,
-      "teamId": "team_14",
-      "name": "丰田纺织",
-      "gap": "+3:49"
-    },
-    {
-      "rank": 9,
-      "teamId": "team_18",
-      "name": "爱知制钢",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 10,
-      "teamId": "asahi",
-      "name": "旭化成",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 11,
-      "teamId": "fujitsu",
-      "name": "富士通",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 12,
-      "teamId": "team_19",
-      "name": "养乐多",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 13,
-      "teamId": "team_6",
-      "name": "中国电力",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 14,
-      "teamId": "team_35",
-      "name": "M&A BP",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 15,
-      "teamId": "team_7",
-      "name": "黑崎播磨",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 16,
-      "teamId": "jr_east",
-      "name": "JR东日本",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 17,
-      "teamId": "subaru",
-      "name": "SUBARU",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 18,
-      "teamId": "team_26",
-      "name": "柯尼卡美能达",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 19,
-      "teamId": "team_28",
-      "name": "Kraftia",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 20,
-      "teamId": "team_21",
-      "name": "Press工业",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 21,
-      "teamId": "team_23",
-      "name": "平松医院",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 22,
-      "teamId": "team_11",
-      "name": "三菱重工",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 23,
-      "teamId": "team_20",
-      "name": "马自达",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 24,
-      "teamId": "team_16",
-      "name": "大冢制药",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 25,
-      "teamId": "team_30",
-      "name": "大阪府警",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 26,
-      "teamId": "team_25",
-      "name": "大阪燃气",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 27,
-      "teamId": "team_31",
-      "name": "中电工",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 28,
-      "teamId": "team_29",
-      "name": "NTN",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 29,
-      "teamId": "team_33",
-      "name": "YKK",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 30,
-      "teamId": "team_12",
-      "name": "安川电机",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 31,
-      "teamId": "team_17",
-      "name": "西铁",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 32,
-      "teamId": "team_36",
-      "name": "NTT ExC",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 33,
-      "teamId": "team_27",
-      "name": "丰田九州",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 34,
-      "teamId": "team_37",
-      "name": "Comodi-iida",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 35,
-      "teamId": "team_32",
-      "name": "Toenec",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 36,
-      "teamId": "team_24",
-      "name": "爱三工业",
-      "gap": "待终点冲线"
-    },
-    {
-      "rank": 37,
-      "teamId": "team_34",
-      "name": "户上电机",
-      "gap": "待终点冲线"
+      "gap": "完赛夺冠",
+      "time": "4:47:24"
     }
   ],
-  "note": "TBS 7区 11.3km 官方计时点（4:27:25 / 12:42 CST，距群马县厅终点仅 6.4 km）：GMO 互联网集团领先 3 分 02 秒稳步冲刺连霸！Honda、Sanbelx（+3:02）并列第 2/3，丰田汽车第 4（+3:10），住友电工/Logisteed（+3:36），SG 控股（+3:38），丰田纺织（+3:49）。最终全 37 队成绩待约 13:00 冲线后自动同步。"
+  "note": "JAIC 官方完赛速报：GMO互联网集团以 4:47:24 夺冠。"
 }
