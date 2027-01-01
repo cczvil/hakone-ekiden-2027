@@ -32,9 +32,50 @@ import sync_live  # noqa: E402
 ROOT = SCRIPT_DIR.parent
 DATA_DIR = ROOT / "data"
 ENTRIES_PATH = DATA_DIR / "entries.json"
+ATHLETES_PATH = DATA_DIR / "athletes.json"
 CST = timezone(timedelta(hours=8))
 
 CSV_HEADERS = ["team", "leg", "runner", "grade", "pb", "is_change", "note"]
+
+
+def build_athlete_name_index(athletes_path: Path = ATHLETES_PATH) -> dict[str, dict[str, str]]:
+    """构建各校选手名索引（中文名 / 日文原名 / 空格分隔日文名 -> 规范中文名）。"""
+    index: dict[str, dict[str, str]] = {}
+    if not athletes_path.exists():
+        return index
+    try:
+        data = sync_live.load_json(athletes_path)
+    except (OSError, json.JSONDecodeError):
+        return index
+    for tid, athletes in (data.get("teams") or {}).items():
+        if not isinstance(athletes, list):
+            continue
+        team_map: dict[str, str] = {}
+        for ath in athletes:
+            if not isinstance(ath, dict):
+                continue
+            canonical = str(ath.get("name") or "").strip()
+            if not canonical:
+                continue
+            for key in ("name", "jpName", "jpNameSpaced"):
+                raw_val = ath.get(key)
+                if raw_val:
+                    norm_key = sync_live.norm_text(str(raw_val))
+                    if norm_key:
+                        team_map[norm_key] = canonical
+        index[tid] = team_map
+    return index
+
+
+def canonicalize_runner_name(
+    team_id: str,
+    raw_runner: str,
+    athlete_index: dict[str, dict[str, str]],
+) -> str:
+    cleaned = raw_runner.strip()
+    if not cleaned:
+        return cleaned
+    return athlete_index.get(team_id, {}).get(sync_live.norm_text(cleaned), cleaned)
 
 
 def parse_bool(val: Any) -> bool:
@@ -77,6 +118,7 @@ def import_from_csv(
     teams_data: dict[str, Any],
 ) -> tuple[dict[str, Any], int]:
     alias_index = sync_live.build_alias_index(teams_data)
+    athlete_index = build_athlete_name_index()
     count = 0
     with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
@@ -92,7 +134,7 @@ def import_from_csv(
                 raise ValueError(f"第 {row_num} 行无法识别学校名: {raw_team}")
 
             raw_leg = (row.get("leg") or "").strip()
-            runner = (row.get("runner") or "").strip()
+            runner = canonicalize_runner_name(team["id"], (row.get("runner") or "").strip(), athlete_index)
             if not runner:
                 raise ValueError(f"第 {row_num} 行选手姓名为空")
 
@@ -137,6 +179,7 @@ def import_from_json(
     teams_data: dict[str, Any],
 ) -> tuple[dict[str, Any], int]:
     alias_index = sync_live.build_alias_index(teams_data)
+    athlete_index = build_athlete_name_index()
     incoming = sync_live.load_json(json_path)
     has_teams_wrapper = isinstance(incoming, dict) and isinstance(incoming.get("teams"), dict)
     src_teams = incoming["teams"] if has_teams_wrapper else incoming
@@ -156,10 +199,16 @@ def import_from_json(
             if val is None:
                 continue
             if isinstance(val, str):
-                entry = {"runner": val.strip(), "grade": "", "pb": "", "isChange": False, "note": ""}
+                entry = {
+                    "runner": canonicalize_runner_name(team["id"], val.strip(), athlete_index),
+                    "grade": "",
+                    "pb": "",
+                    "isChange": False,
+                    "note": "",
+                }
             elif isinstance(val, dict) and val.get("runner"):
                 entry = {
-                    "runner": str(val["runner"]).strip(),
+                    "runner": canonicalize_runner_name(team["id"], str(val["runner"]).strip(), athlete_index),
                     "grade": str(val.get("grade") or "").strip(),
                     "pb": str(val.get("pb") or "").strip(),
                     "isChange": parse_bool(val.get("isChange") or val.get("is_change")),

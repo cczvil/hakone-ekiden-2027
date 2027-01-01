@@ -472,22 +472,22 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="newyear-header-btn"', html)
         self.assertNotIn('id="toggle-poster-btn"', html)
         nav_match = html.split('<nav class="mobile-bottom-nav', 1)[1].split("</nav>", 1)[0]
-        self.assertEqual(nav_match.count('class="mb-tab'), 5)
+        self.assertEqual(nav_match.count('class="mb-tab'), 6)
         self.assertIn('class="creator-strip', html)
         self.assertIn('data-copy-handle="Zev带你看比赛"', html)
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20270101k", html)
-        self.assertIn("app.js?v=20270101k", html)
+        self.assertRegex(html, r"styles\.css\?v=2027\d+[a-z]+")
+        self.assertRegex(html, r"app\.js\?v=2027\d+[a-z]+")
         self.assertIn('id="athlete-modal"', html)
         self.assertIn('id="athlete-modal-backdrop"', html)
         app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./data/athletes.json?v=20270101k", app_js)
-        self.assertIn("./data/route-geojson.json?v=20270101k", app_js)
-        self.assertIn("./data/replay-2026.json?v=20270101k", app_js)
+        self.assertRegex(app_js, r"\./data/athletes\.json\?v=2027\d+[a-z]+")
+        self.assertRegex(app_js, r"\./data/route-geojson\.json\?v=2027\d+[a-z]+")
+        self.assertRegex(app_js, r"\./data/replay-2026\.json\?v=2027\d+[a-z]+")
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
-        self.assertIn("newyear-route-geojson.json?v=20270101k", ny_js)
+        self.assertRegex(ny_js, r"newyear-route-geojson\.json\?v=2027\d+[a-z]+")
         self.assertIn("ny-sun-mark", html)
 
     def test_3d_terrain_suite_integrity(self) -> None:
@@ -805,8 +805,8 @@ class TestSyncLive(unittest.TestCase):
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
 
         self.assertIn('id="live-leaderboard"', html)
-        self.assertIn("styles.css?v=20270101k", html)
-        self.assertIn("app.js?v=20270101k", html)
+        self.assertRegex(html, r"styles\.css\?v=2027\d+[a-z]+")
+        self.assertRegex(html, r"app\.js\?v=2027\d+[a-z]+")
         self.assertIn(".ml-runner-pill", css)
         self.assertIn(".chip-btn.chip-btn-live.active", css)
         self.assertIn("HAKONE_SPOTLIGHT_POOL", app_js)
@@ -817,7 +817,7 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn("data-ny-live-lb", ny_js)
         self.assertIn("buildNyMapRunners", ny_js)
         self.assertIn("renderNyLiveLeaderboard", ny_js)
-        self.assertIn("?v=20270101k", ny_js)
+        self.assertRegex(ny_js, r"\?v=2027\d+[a-z]+")
 
     def test_tip_modal_live_first_rankings_and_clean_map_footer(self) -> None:
         wx_qr = sync_live.ROOT / "assets" / "tip-wechat.jpg"
@@ -830,7 +830,8 @@ class TestSyncLive(unittest.TestCase):
         html = (sync_live.ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="open-tip-modal-btn"', html)
         self.assertIn('id="tip-modal"', html)
-        self.assertIn("整理不易，觉得有用可以自愿请喝个热咖啡", html)
+        self.assertIn('href="https://afdian.com/a/zevCC"', html)
+        self.assertIn("请站长喝杯热咖啡", html)
         self.assertIn('<button class="rank-ed-tab active" data-edition="103"', html)
         self.assertNotIn('class="sim-footnote"', html)
         self.assertIn("查看去年（第 102 回）前 10 名往复路对比", html)
@@ -849,7 +850,7 @@ class TestSyncLive(unittest.TestCase):
         html = (sync_live.ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700", html)
         nav_block = html.split('<nav class="mobile-bottom-nav', 1)[1].split("</nav>", 1)[0]
-        self.assertEqual(nav_block.count("<svg"), 5)
+        self.assertEqual(nav_block.count("<svg"), 6)
         self.assertIn("扫码进交流群", html)
         self.assertNotIn("扫码进伴看群", html)
         self.assertIn('id="social-qr-modal"', html)
@@ -1038,6 +1039,46 @@ class TestSyncLive(unittest.TestCase):
             self.assertIn(token, app_js, f"app.js 缺少 {token}")
         self.assertIn("isFinished", map3d_js)
         self.assertIn("finishTitle", map3d_js)
+
+    def test_import_entries_jpname_auto_mapping(self) -> None:
+        entries = sync_live.load_json(import_entries.ENTRIES_PATH)
+        athletes = sync_live.load_json(sync_live.DATA_DIR / "athletes.json")
+        orig_aoyama_5 = entries["teams"]["aoyama"]["5"]["runner"]
+        orig_komazawa_1 = entries["teams"]["komazawa"]["1"]["runner"]
+        with tempfile.TemporaryDirectory() as tmp:
+            patch_path = Path(tmp) / "changes_jp.json"
+            out_path = Path(tmp) / "entries.json"
+            out_path.write_text(json.dumps(entries, ensure_ascii=False), encoding="utf-8")
+            patch_path.write_text(
+                json.dumps(
+                    {
+                        "青学大": {"5": {"runner": "黒田 然", "isChange": True, "note": "当日变更"}},
+                        "駒沢大": {"1": {"runner": "桑田 駿介", "isChange": True, "note": "当日变更"}},
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            code = import_entries.main([
+                "--json", str(patch_path),
+                "--merge",
+                "--status", "changed",
+                "--output", str(out_path),
+            ])
+            self.assertEqual(code, 0)
+            merged = json.loads(out_path.read_text(encoding="utf-8"))
+            self.assertEqual(merged["teams"]["aoyama"]["5"]["runner"], "黑田然")
+            self.assertTrue(merged["teams"]["aoyama"]["5"]["grade"])
+            self.assertTrue(merged["teams"]["aoyama"]["5"]["pb"])
+            self.assertIn(orig_aoyama_5, {r["runner"] for r in merged["reserves"]["aoyama"]})
+            self.assertEqual(merged["teams"]["komazawa"]["1"]["runner"], "桑田骏介")
+            self.assertTrue(merged["teams"]["komazawa"]["1"]["grade"])
+            self.assertTrue(merged["teams"]["komazawa"]["1"]["pb"])
+            self.assertIn(orig_komazawa_1, {r["runner"] for r in merged["reserves"]["komazawa"]})
+            for tid, leg_map in merged["teams"].items():
+                expected = {a["name"] for a in athletes["teams"][tid]}
+                actual = {leg_map[str(i)]["runner"] for i in range(1, 11)} | {r["runner"] for r in merged["reserves"][tid]}
+                self.assertEqual(actual, expected, f"{tid} 日文原名换人合并后与 athletes.json 集合不一致")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@ import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from
 import { Hakone3DMap } from "./js/map3d.js?v=20270101l";
 import { initNewYearTab } from "./js/newyear.js?v=20270101l";
 import { setSplitFlap } from "./js/flipclock.js?v=20270101l";
-import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102d";
+import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102e";
 
 const HAKONE_SPOTLIGHT_POOL = ["aoyama", "komazawa", "waseda", "kokugakuin", "chuo"];
 
@@ -1510,11 +1510,13 @@ function openTeamDrawer(id) {
     : `<p style="font-size:13px;color:var(--ink-soft)">重点选手待 12 月 29 日区间名单公布后补充。</p>`;
   const eGrid = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => {
     const it = te[String(n)];
-    if (!it) return `<div class="drawer-entry-cell"><strong>${n}区</strong><span style="color:var(--ink-soft)">12/29待公布</span></div>`;
+    if (!it) return `<div class="drawer-entry-cell"><div class="drawer-entry-top"><strong>${n}区</strong><span style="color:var(--ink-soft)">12/29待公布</span></div></div>`;
     const ath = findAthlete(t.id, it.runner);
+    const shoeChip = renderShoeInlineChip(it.runner);
+    const shoeRow = shoeChip ? `<div class="drawer-entry-shoe-row">${shoeChip}</div>` : "";
     return ath
-      ? `<div class="drawer-entry-cell"><div style="display:flex;align-items:center;gap:4px;min-width:0;"><button class="athlete-entry-btn" style="flex:1;min-width:0;" data-open-athlete-team="${escapeHtml(t.id)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button"><span class="athlete-entry-left"><strong>${n}区</strong><span class="athlete-entry-name">${escapeHtml(it.runner)}</span>${it.isChange ? `<span class="change-tag">变更</span>` : ""}</span><span class="athlete-link-caret" aria-hidden="true">›</span></button>${renderShoeInlineChip(it.runner)}</div></div>`
-      : `<div class="drawer-entry-cell"><strong>${n}区</strong>${escapeHtml(it.runner)}${renderShoeInlineChip(it.runner)}${it.isChange ? `<span class="change-tag">变更</span>` : ""}</div>`;
+      ? `<div class="drawer-entry-cell"><button class="athlete-entry-btn" data-open-athlete-team="${escapeHtml(t.id)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button"><span class="athlete-entry-left"><strong>${n}区</strong><span class="athlete-entry-name">${escapeHtml(it.runner)}</span>${it.isChange ? `<span class="change-tag">变更</span>` : ""}</span><span class="athlete-link-caret" aria-hidden="true">›</span></button>${shoeRow}</div>`
+      : `<div class="drawer-entry-cell"><div class="drawer-entry-top"><strong>${n}区</strong><span class="athlete-entry-name">${escapeHtml(it.runner)}</span>${it.isChange ? `<span class="change-tag">变更</span>` : ""}</div>${shoeRow}</div>`;
   }).join("");
   const reserves = state.entries?.reserves?.[t.id] || [];
   const reservesHtml = reserves.length

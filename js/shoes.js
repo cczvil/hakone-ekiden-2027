@@ -4,7 +4,7 @@
  * - 自带独立样式注入（#shoes-styles），不干扰主站原有未提交 CSS 改动。
  */
 
-const CATALOG_URL = "./data/shoes-catalog.json?v=20270102d";
+const CATALOG_URL = "./data/shoes-catalog.json?v=20270102e";
 const STYLE_ID = "shoes-styles";
 
 let _catalog = null;
@@ -419,10 +419,22 @@ function ensureStyles() {
   margin-left: 6px; padding: 1.5px 7px; border-radius: 999px;
   border: 1px solid #EBD07C; background: #FFFDF5; color: #7C2D12;
   font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis;
   vertical-align: middle; transition: background .15s ease, transform .12s ease;
 }
 .shoe-inline-chip:hover { background: #FEF3C7; transform: translateY(-1px); }
 .shoe-inline-chip.is-block { margin-left: 0; margin-top: 7px; padding: 3px 9px; font-size: 11.5px; }
+
+@media (max-width: 480px) {
+  .shoe-buy-actions.is-3col { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .shoe-buy-actions.is-3col > :first-child { grid-column: 1 / -1; font-size: 13px; padding: 10px 8px; }
+  .shoe-buy-actions .shoe-buy-btn { min-width: 0; padding: 9px 6px; font-size: 12px; white-space: normal; text-align: center; line-height: 1.25; }
+  .ath-shoe-card { flex-wrap: wrap; gap: 10px; }
+  .ath-shoe-thumb { width: 76px; height: 52px; }
+  .ath-shoe-cta { width: 100%; text-align: center; }
+  .team-gear-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .team-gear-btn { justify-content: center; text-align: center; font-size: 11.5px; padding: 7px 6px; }
+}
 
 .ath-shoe-card {
   display: flex; align-items: center; gap: 12px;
