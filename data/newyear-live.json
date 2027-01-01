@@ -2,34 +2,25 @@
   "edition": 71,
   "mode": "live",
   "leg": 5,
-  "checkpoint": "5区 14.1km（直播校准：黑田朝日领跑冲刺）",
-  "km": 71.2,
+  "checkpoint": "桐生市役所（第5中继所通过）",
+  "km": 73.0,
   "paceMinPerKm": 2.83,
-  "timestamp": "2027-01-01T11:36:23+08:00",
-  "timeCst": "11:36",
-  "source": "manual_override",
-  "sourceLabel": "TBS 5区直播校准",
+  "timestamp": "2027-01-01T11:41:00+08:00",
+  "timeCst": "11:41",
+  "source": "jaic_official",
+  "sourceLabel": "JAIC 官方实时速报",
   "topTeams": [
     {
       "rank": 1,
       "teamId": "gmo",
       "name": "GMO互联网集团",
-      "gap": "领跑",
-      "runner": "黑田朝日"
+      "gap": "领跑"
     },
     {
       "rank": 2,
       "teamId": "toyota",
       "name": "丰田汽车",
-      "gap": "待5区中继",
-      "runner": "山川拓马"
-    },
-    {
-      "rank": 3,
-      "teamId": "sg_holdings",
-      "name": "SG控股",
-      "gap": "待5区中继",
-      "runner": "山口智规"
+      "gap": "+1:22"
     }
   ],
   "standings": [
@@ -38,226 +29,15 @@
       "teamId": "gmo",
       "name": "GMO互联网集团",
       "gap": "领跑",
-      "runner": "黑田朝日"
+      "time": "3:26:56"
     },
     {
       "rank": 2,
       "teamId": "toyota",
       "name": "丰田汽车",
-      "gap": "待5区中继",
-      "runner": "山川拓马"
-    },
-    {
-      "rank": 3,
-      "teamId": "sg_holdings",
-      "name": "SG控股",
-      "gap": "待5区中继",
-      "runner": "山口智规"
-    },
-    {
-      "rank": 4,
-      "teamId": "logisteed",
-      "name": "Logisteed",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 5,
-      "teamId": "team_5",
-      "name": "Sanbelx",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 6,
-      "teamId": "team_18",
-      "name": "爱知制钢",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 7,
-      "teamId": "honda",
-      "name": "Honda",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 8,
-      "teamId": "team_14",
-      "name": "丰田纺织",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 9,
-      "teamId": "sumitomo",
-      "name": "住友电工",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 10,
-      "teamId": "fujitsu",
-      "name": "富士通",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 11,
-      "teamId": "team_19",
-      "name": "养乐多",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 12,
-      "teamId": "asahi",
-      "name": "旭化成",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 13,
-      "teamId": "team_35",
-      "name": "M&A BP",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 14,
-      "teamId": "team_6",
-      "name": "中国电力",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 15,
-      "teamId": "team_7",
-      "name": "黑崎播磨",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 16,
-      "teamId": "team_21",
-      "name": "Press工业",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 17,
-      "teamId": "jr_east",
-      "name": "JR东日本",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 18,
-      "teamId": "team_26",
-      "name": "柯尼卡美能达",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 19,
-      "teamId": "subaru",
-      "name": "SUBARU",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 20,
-      "teamId": "team_29",
-      "name": "NTN",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 21,
-      "teamId": "team_23",
-      "name": "平松医院",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 22,
-      "teamId": "team_11",
-      "name": "三菱重工",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 23,
-      "teamId": "team_20",
-      "name": "马自达",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 24,
-      "teamId": "team_28",
-      "name": "Kraftia",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 25,
-      "teamId": "team_31",
-      "name": "中电工",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 26,
-      "teamId": "team_30",
-      "name": "大阪府警",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 27,
-      "teamId": "team_25",
-      "name": "大阪燃气",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 28,
-      "teamId": "team_16",
-      "name": "大冢制药",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 29,
-      "teamId": "team_27",
-      "name": "丰田九州",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 30,
-      "teamId": "team_33",
-      "name": "YKK",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 31,
-      "teamId": "team_36",
-      "name": "NTT ExC",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 32,
-      "teamId": "team_12",
-      "name": "安川电机",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 33,
-      "teamId": "team_17",
-      "name": "西铁",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 34,
-      "teamId": "team_32",
-      "name": "Toenec",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 35,
-      "teamId": "team_37",
-      "name": "Comodi-iida",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 36,
-      "teamId": "team_24",
-      "name": "爱三工业",
-      "gap": "待5区中继"
-    },
-    {
-      "rank": 37,
-      "teamId": "team_34",
-      "name": "户上电机",
-      "gap": "待5区中继"
+      "gap": "+1:22",
+      "time": "3:28:18"
     }
   ],
-  "note": "TBS 直播 5 区 14.08km 校准（3:21:23 / 11:36 CST）：GMO 黑田朝日稳居第 1 冲向桐生市役所，丰田山川拓马第 2、SG 控股山口智规第 3，Logisteed 追至第 4，富士通第 10，旭化成第 12。精确秒差待第 5 中继所官方更新。"
+  "note": "JAIC 官方第 5 中继所通过速报：GMO互联网集团（3:26:56）领跑，第 2 名 丰田汽车 +1:22。"
 }
