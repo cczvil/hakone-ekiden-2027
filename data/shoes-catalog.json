@@ -522,42 +522,49 @@
     "工藤慎作": {
       "shoeId": "asics-metaspeed-tokyo",
       "event": "早稻田 · 箱根 5 区",
-      "note": "2026 出云实穿 METASPEED SKY TOKYO · 明日复核",
+      "note": "「山之名侦探」· 2026 出云实穿 METASPEED SKY TOKYO",
       "avatar": "./assets/athletes/waseda/kudo-shinsaku.jpg",
       "race": "hakone"
     },
     "铃木琉胤": {
       "shoeId": "adidas-adios-pro-evo-3",
       "event": "早稻田 · 箱根 2 区",
-      "note": "2026 本季实穿 EVO 3 · 明日复核",
+      "note": "2026 本季实穿 EVO 3 · 开赛复核",
       "avatar": "./assets/athletes/waseda/suzuki-rui.jpg",
+      "race": "hakone"
+    },
+    "高石树": {
+      "shoeId": "adidas-adios-pro-evo-3",
+      "event": "国学院 · 箱根 5 区",
+      "note": "「山之硬汉」· 国学院阿迪合作队配系 · 开赛复核",
+      "avatar": "./assets/athletes/kokugakuin/takaishi-itsuki.jpg",
       "race": "hakone"
     },
     "榅山一飒": {
       "shoeId": "adidas-adios-pro-evo-3",
       "event": "青山学院 · 箱根 1 区",
-      "note": "青学阿迪合作队配系 · 明日复核",
+      "note": "青学阿迪合作队配系 · 开赛复核",
       "avatar": "./assets/athletes/aoyama/sugiyama-ibuki.jpg",
       "race": "hakone"
     },
     "饭田翔大": {
       "shoeId": "adidas-adios-pro-evo-3",
       "event": "青山学院 · 箱根 2 区",
-      "note": "青学阿迪合作队配系 · 明日复核",
+      "note": "青学阿迪合作队配系 · 开赛复核",
       "avatar": "./assets/athletes/aoyama/iida-kaito.jpg",
       "race": "hakone"
     },
     "小河原阳琉": {
       "shoeId": "adidas-adios-pro-evo-3",
       "event": "青山学院 · 箱根 3 区",
-      "note": "青学阿迪合作队配系 · 明日复核",
+      "note": "青学阿迪合作队配系 · 开赛复核",
       "avatar": "./assets/athletes/aoyama/ogawara-hikaru.jpg",
       "race": "hakone"
     },
     "辻原辉": {
       "shoeId": "adidas-adios-pro-evo-3",
       "event": "国学院 · 箱根 3 区",
-      "note": "国学院阿迪合作队配系 · 明日复核",
+      "note": "国学院阿迪合作队配系 · 开赛复核",
       "avatar": "./assets/athletes/kokugakuin/tsujihara-hikaru.jpg",
       "race": "hakone"
     }

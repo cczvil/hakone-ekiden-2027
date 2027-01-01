@@ -4,7 +4,7 @@
  * - 自带独立样式注入（#shoes-styles），不干扰主站原有未提交 CSS 改动。
  */
 
-const CATALOG_URL = "./data/shoes-catalog.json?v=20270102e";
+const CATALOG_URL = "./data/shoes-catalog.json?v=20270102f";
 const STYLE_ID = "shoes-styles";
 
 let _catalog = null;
@@ -342,7 +342,7 @@ function ensureStyles() {
 .team-gear-btn.is-primary { background: #E1251B; border-color: #E1251B; color: #FFFFFF; }
 
 .home-shoes-preview {
-  margin: 14px 0 8px; padding: 16px 16px 14px; border-radius: 18px;
+  margin: 28px 0 8px; padding: 16px 16px 14px; border-radius: 18px;
   background: linear-gradient(148deg, #2A0A0F 0%, #171316 58%, #141418 100%);
   border: 1px solid rgba(235, 208, 124, 0.45);
   box-shadow: 0 10px 26px rgba(24, 8, 12, 0.18);
@@ -364,7 +364,7 @@ function ensureStyles() {
 }
 .hsp-more-btn:hover { background: rgba(245, 210, 120, 0.26); transform: translateY(-1px); }
 .hsp-track {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px;
 }
 @media (max-width: 1080px) {
   .hsp-track {
@@ -386,9 +386,9 @@ function ensureStyles() {
 }
 .hsp-stage img { max-width: 92%; max-height: 86px; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0,0,0,0.68)); }
 .hsp-tag {
-  position: absolute; top: 8px; left: 8px; padding: 2px 7px; border-radius: 6px;
-  font-size: 10px; font-weight: 800; background: rgba(0,0,0,0.52); color: #FDE68A;
-  border: 1px solid rgba(245,210,120,0.38);
+  position: absolute; top: 8px; left: 8px; z-index: 2; padding: 2px 7px; border-radius: 6px;
+  font-size: 10px; font-weight: 800; background: rgba(0,0,0,0.68); color: #FDE68A;
+  border: 1px solid rgba(245,210,120,0.42);
 }
 .hsp-body { padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
 .hsp-runner-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -992,11 +992,12 @@ export async function mountHomeShoesPreview(containerEl) {
   const cat = await ensureShoesCatalog();
   if (!cat) return;
   const featured = [
-    { shoeId: "adidas-adios-pro-evo-3", runner: "黑田朝日", tag: "5区赏" },
-    { shoeId: "asics-metaspeed-tokyo", runner: "小野知大", tag: "3/4/7区赏" },
-    { shoeId: "mizuno-hyperwarp-pure-2", runner: "岛津雄大", tag: "6区赏" },
-    { shoeId: "on-cloudboom-strike-2-ls", runner: "今江勇人", tag: "实拍复核" },
-    { shoeId: "nike-vaporfly-5", runner: "森凪也", tag: "1区赏" },
+    { shoeId: "asics-metaspeed-tokyo", runner: "工藤慎作", tag: "箱根5区 · 名侦探" },
+    { shoeId: "adidas-adios-pro-evo-3", runner: "黑田朝日", tag: "新年5区赏" },
+    { shoeId: "asics-metaspeed-tokyo", runner: "小野知大", tag: "新年7区赏" },
+    { shoeId: "adidas-adios-pro-evo-3", runner: "铃木琉胤", tag: "箱根2区 · 早稻田" },
+    { shoeId: "adidas-adios-pro-evo-3", runner: "榅山一飒", tag: "箱根1区 · 青学大" },
+    { shoeId: "adidas-adios-pro-evo-3", runner: "高石树", tag: "箱根5区 · 国学院" },
   ];
   const cardsHtml = featured.map((f) => {
     const s = cat._shoeById.get(f.shoeId);
@@ -1022,8 +1023,8 @@ export async function mountHomeShoesPreview(containerEl) {
   containerEl.innerHTML = `
     <div class="hsp-head">
       <div>
-        <div class="hsp-kicker">🎽 2027 新年×箱根 · 选手同款装备库</div>
-        <h3 class="hsp-title">战靴 · 服饰 · 跑表 · 耳机 · 三平台比价</h3>
+        <div class="hsp-kicker">🏔️ 箱根×新年 · 明星同款装备</div>
+        <h3 class="hsp-title">战靴 · 服饰 · 跑表 · 三平台比价</h3>
       </div>
       <button type="button" class="hsp-more-btn" data-go-tab="shoes">进入装备库 →</button>
     </div>

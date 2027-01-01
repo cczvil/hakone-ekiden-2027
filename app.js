@@ -2,7 +2,7 @@ import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from
 import { Hakone3DMap } from "./js/map3d.js?v=20270101l";
 import { initNewYearTab } from "./js/newyear.js?v=20270101l";
 import { setSplitFlap } from "./js/flipclock.js?v=20270101l";
-import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102e";
+import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102f";
 
 const HAKONE_SPOTLIGHT_POOL = ["aoyama", "komazawa", "waseda", "kokugakuin", "chuo"];
 
@@ -1903,7 +1903,12 @@ const updateAdminPreview = () => { $("admin-json-preview").textContent = JSON.st
 
 /* ========== 事件绑定 ========== */
 function bindEvents() {
-  document.querySelectorAll("[data-tab],[data-go-tab]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); switchTab(b.dataset.tab || b.dataset.goTab); }));
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-tab],[data-go-tab]");
+    if (!btn) return;
+    e.preventDefault();
+    switchTab(btn.dataset.tab || btn.dataset.goTab);
+  });
   $("my-team-header-btn").addEventListener("click", () => { if (state.myTeamId) openTeamDrawer(state.myTeamId); else { switchTab("overview"); setTimeout(() => $("quiz-section").scrollIntoView({ behavior: "smooth" }), 120); } });
   document.querySelectorAll(".pickup-row[data-open-team]").forEach((r) => r.addEventListener("click", () => openTeamDrawer(r.dataset.openTeam)));
   $("ntv-prev-btn").addEventListener("click", () => { $("ntv-tasuki-track").scrollLeft -= 320; });
