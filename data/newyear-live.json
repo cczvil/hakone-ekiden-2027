@@ -239,6 +239,34 @@
       "name": "JR东日本",
       "gap": "+12:45",
       "time": "5:00:09"
+    },
+    {
+      "rank": 31,
+      "teamId": "team_17",
+      "name": "西铁",
+      "gap": "+13:10",
+      "time": "5:00:34"
+    },
+    {
+      "rank": 32,
+      "teamId": "team_27",
+      "name": "丰田九州",
+      "gap": "+14:00",
+      "time": "5:01:24"
+    },
+    {
+      "rank": 33,
+      "teamId": "team_32",
+      "name": "Toenec",
+      "gap": "+14:11",
+      "time": "5:01:35"
+    },
+    {
+      "rank": 34,
+      "teamId": "team_36",
+      "name": "NTT ExC",
+      "gap": "+14:15",
+      "time": "5:01:39"
     }
   ],
   "note": "JAIC 官方完赛速报：GMO互联网集团以 4:47:24 率先冲线（第 2 名 Sanbelx +3:34）。"
