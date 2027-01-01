@@ -106,7 +106,7 @@ class TestSyncLive(unittest.TestCase):
 
     def test_entries_json_published_structure(self) -> None:
         entries = sync_live.load_json(import_entries.ENTRIES_PATH)
-        self.assertEqual(entries["status"], "published")
+        self.assertIn(entries["status"], {"published", "changed"})
         self.assertEqual(len(entries["teams"]), 21)
         self.assertEqual(len(entries["reserves"]), 21)
         total_reg = 0
@@ -225,8 +225,36 @@ class TestSyncLive(unittest.TestCase):
             self.assertEqual(by_id["waseda"]["ranks"], [3, 1])
             self.assertEqual(by_id["aoyama"]["ranks"], [4, 2])
 
+            code_r6 = sync_live.main([
+                "--update-rankings",
+                "--relay", "6",
+                "--order", "aoyama,waseda,kokugakuin,chuo",
+                "--headline", "青山复路率先下山",
+                "--rankings-output", str(rank_out),
+            ])
+            self.assertEqual(code_r6, 0)
+            data6 = json.loads(rank_out.read_text(encoding="utf-8"))
+            self.assertEqual(len(data6["edition103"]["nodes"]), 10)
+            self.assertEqual(data6["edition103"]["label"], "第103回（2027）往复路实时排名推移")
+
+            code_r10 = sync_live.main([
+                "--update-rankings",
+                "--relay", "10",
+                "--order", "waseda,aoyama,kokugakuin,chuo",
+                "--rankings-output", str(rank_out),
+            ])
+            self.assertEqual(code_r10, 0)
+            data10 = json.loads(rank_out.read_text(encoding="utf-8"))
+            by_id10 = {s["teamId"]: s for s in data10["edition103"]["series"]}
+            self.assertEqual(len(by_id10["waseda"]["ranks"]), 10)
+            self.assertEqual(by_id10["waseda"]["ranks"][9], 1)
+
             self.assertEqual(
-                sync_live.main(["--update-rankings", "--relay", "6", "--order", "waseda", "--rankings-output", str(rank_out)]),
+                sync_live.main(["--update-rankings", "--relay", "0", "--order", "waseda", "--rankings-output", str(rank_out)]),
+                2,
+            )
+            self.assertEqual(
+                sync_live.main(["--update-rankings", "--relay", "11", "--order", "waseda", "--rankings-output", str(rank_out)]),
                 2,
             )
 
@@ -450,16 +478,16 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20270101j", html)
-        self.assertIn("app.js?v=20270101j", html)
+        self.assertIn("styles.css?v=20270101k", html)
+        self.assertIn("app.js?v=20270101k", html)
         self.assertIn('id="athlete-modal"', html)
         self.assertIn('id="athlete-modal-backdrop"', html)
         app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./data/athletes.json?v=20270101j", app_js)
-        self.assertIn("./data/route-geojson.json?v=20270101j", app_js)
-        self.assertIn("./data/replay-2026.json?v=20270101j", app_js)
+        self.assertIn("./data/athletes.json?v=20270101k", app_js)
+        self.assertIn("./data/route-geojson.json?v=20270101k", app_js)
+        self.assertIn("./data/replay-2026.json?v=20270101k", app_js)
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
-        self.assertIn("newyear-route-geojson.json?v=20270101j", ny_js)
+        self.assertIn("newyear-route-geojson.json?v=20270101k", ny_js)
         self.assertIn("ny-sun-mark", html)
 
     def test_3d_terrain_suite_integrity(self) -> None:
@@ -777,8 +805,8 @@ class TestSyncLive(unittest.TestCase):
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
 
         self.assertIn('id="live-leaderboard"', html)
-        self.assertIn("styles.css?v=20270101j", html)
-        self.assertIn("app.js?v=20270101j", html)
+        self.assertIn("styles.css?v=20270101k", html)
+        self.assertIn("app.js?v=20270101k", html)
         self.assertIn(".ml-runner-pill", css)
         self.assertIn(".chip-btn.chip-btn-live.active", css)
         self.assertIn("HAKONE_SPOTLIGHT_POOL", app_js)
@@ -789,7 +817,7 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn("data-ny-live-lb", ny_js)
         self.assertIn("buildNyMapRunners", ny_js)
         self.assertIn("renderNyLiveLeaderboard", ny_js)
-        self.assertIn("?v=20270101j", ny_js)
+        self.assertIn("?v=20270101k", ny_js)
 
     def test_tip_modal_live_first_rankings_and_clean_map_footer(self) -> None:
         wx_qr = sync_live.ROOT / "assets" / "tip-wechat.jpg"
@@ -880,6 +908,136 @@ class TestSyncLive(unittest.TestCase):
         self.assertNotEqual(by_rank[5]["teamId"], "toyota")
         self.assertEqual(by_rank[6]["name"], "Comodi-iida")
         self.assertEqual(by_rank[7]["name"], "NTT ExC")
+
+    def test_p0_p1_hakone_variants_no_collision(self) -> None:
+        cases = [
+            ("駒沢大", "komazawa"),
+            ("駒沢大学", "komazawa"),
+            ("駒沢", "komazawa"),
+            ("東京農業大", "nodai"),
+            ("学連", "kanto-gakusei"),
+            ("関東学連", "kanto-gakusei"),
+            ("中央学大", "chuogakuin"),
+            ("中央大", "chuo"),
+            ("山梨学大", "yamanashi"),
+            ("山学大", "yamanashi"),
+            ("日本体育大", "nittai"),
+            ("日本大", "nihon"),
+            ("國学院大", "kokugakuin"),
+            ("大東文大", "daito"),
+        ]
+        for raw, expected_id in cases:
+            resolved = sync_live.resolve_team(raw, self.alias_index)
+            self.assertIsNotNone(resolved, f"无法匹配别名: {raw}")
+            self.assertEqual(resolved["id"], expected_id, f"{raw} 误配为 {resolved['id']}")
+
+    def test_p0_parse_live_html_rejects_static_and_stale(self) -> None:
+        # 赛前静态出赛名单（含学校名与区间，但无显式 1位/2位 和实时时间）
+        static_entries = "<div>第103回箱根駅伝 往路 1区 大手町 早稲田大学 青山学院大学 駒沢大学</div>"
+        self.assertIsNone(sync_live.parse_live_html(static_entries, self.teams, self.course))
+
+        # 预选赛页面（含 1位/2位 和时间，但不含往路/復路）
+        qual_page = "<div>箱根駅伝 予選会 1区 10:00現在 1位 東洋大学 2位 中央学院大学 +0:10</div>"
+        self.assertIsNone(sync_live.parse_live_html(qual_page, self.teams, self.course))
+
+        # 第 102 回旧闻页面
+        stale_page = "<div>第102回箱根駅伝 往路 2区 権太坂 09:41現在 1位 城西大学 2位 早稲田大学 +0:12</div>"
+        self.assertIsNone(sync_live.parse_live_html(stale_page, self.teams, self.course))
+
+        # 有 1位 2位 但缺明确实时时间戳
+        no_time = "<div>第103回箱根駅伝 往路 2区 権太坂 1位 早稲田大学 2位 國學院大學 +0:16</div>"
+        self.assertIsNone(sync_live.parse_live_html(no_time, self.teams, self.course))
+
+        # 只有 2位 没有 1位
+        no_rank1 = "<div>第103回箱根駅伝 往路 2区 権太坂 09:41現在 2位 早稲田大学 3位 青山学院大</div>"
+        self.assertIsNone(sync_live.parse_live_html(no_rank1, self.teams, self.course))
+
+    def test_p0_backward_guard_and_workflow_safety(self) -> None:
+        self.assertTrue(
+            sync_live.should_skip_backward_update(
+                {"day": "outbound", "mode": "live", "km": 40.0},
+                {"day": "outbound", "mode": "live", "km": 21.3},
+            )[0]
+        )
+        self.assertTrue(
+            sync_live.should_skip_backward_update(
+                {"day": "outbound", "mode": "finished", "km": 107.5},
+                {"day": "outbound", "mode": "live", "km": 95.0},
+            )[0]
+        )
+        self.assertTrue(
+            sync_live.should_skip_backward_update(
+                {"day": "inbound", "mode": "live", "km": 12.0},
+                {"day": "outbound", "mode": "live", "km": 107.5},
+            )[0]
+        )
+        self.assertFalse(
+            sync_live.should_skip_backward_update(
+                {"day": "outbound", "mode": "live", "km": 21.3},
+                {"day": "outbound", "mode": "live", "km": 35.5},
+            )[0]
+        )
+        self.assertEqual(sync_live.DEFAULT_SOURCE_URLS, [])
+
+        wf = (sync_live.ROOT / ".github" / "workflows" / "sync-live.yml").read_text(encoding="utf-8")
+        self.assertNotIn("\n  schedule:\n", wf)
+        self.assertIn("git pull --rebase --autostash origin main", wf)
+
+    def test_p1_import_entries_merge_swaps_reserves_cleanly(self) -> None:
+        entries = sync_live.load_json(import_entries.ENTRIES_PATH)
+        athletes = sync_live.load_json(sync_live.DATA_DIR / "athletes.json")
+        orig_aoyama_5 = entries["teams"]["aoyama"]["5"]["runner"]
+        orig_aoyama_1 = entries["teams"]["aoyama"]["1"]["runner"]
+        with tempfile.TemporaryDirectory() as tmp:
+            patch_path = Path(tmp) / "changes.json"
+            out_path = Path(tmp) / "entries.json"
+            out_path.write_text(json.dumps(entries, ensure_ascii=False), encoding="utf-8")
+            patch_path.write_text(
+                json.dumps(
+                    {
+                        "青学大": {"5": {"runner": "黑田然", "isChange": True, "note": "当日变更"}},
+                        "駒沢大": {"1": {"runner": "桑田骏介", "isChange": True, "note": "当日变更"}},
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            code = import_entries.main([
+                "--json", str(patch_path),
+                "--merge",
+                "--status", "changed",
+                "--output", str(out_path),
+            ])
+            self.assertEqual(code, 0)
+            merged = json.loads(out_path.read_text(encoding="utf-8"))
+            self.assertEqual(merged["teams"]["aoyama"]["5"]["runner"], "黑田然")
+            self.assertTrue(merged["teams"]["aoyama"]["5"]["isChange"])
+            self.assertTrue(merged["teams"]["aoyama"]["5"]["grade"])
+            self.assertEqual(merged["teams"]["aoyama"]["1"]["runner"], orig_aoyama_1)
+            aoyama_res_names = {r["runner"] for r in merged["reserves"]["aoyama"]}
+            self.assertIn(orig_aoyama_5, aoyama_res_names)
+            self.assertNotIn("黑田然", aoyama_res_names)
+            # 确认全 21 校 16 人集合与 athletes.json 严格一致
+            for tid, leg_map in merged["teams"].items():
+                expected = {a["name"] for a in athletes["teams"][tid]}
+                actual = {leg_map[str(i)]["runner"] for i in range(1, 11)} | {r["runner"] for r in merged["reserves"][tid]}
+                self.assertEqual(actual, expected, f"{tid} 换人合并后与 athletes.json 集合不一致")
+
+    def test_p0_p1_frontend_cache_finished_and_banner_guards(self) -> None:
+        app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
+        map3d_js = (sync_live.ROOT / "js" / "map3d.js").read_text(encoding="utf-8")
+        for token in [
+            "rankings.json?t=${bust}",
+            "entries.json?t=${bust}",
+            "isFinished",
+            "往路冠军",
+            "总冠军",
+            "2027-01-02T06:00:00+08:00",
+            "非实时 GPS",
+        ]:
+            self.assertIn(token, app_js, f"app.js 缺少 {token}")
+        self.assertIn("isFinished", map3d_js)
+        self.assertIn("finishTitle", map3d_js)
 
 
 if __name__ == "__main__":

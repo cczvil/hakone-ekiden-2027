@@ -18,8 +18,10 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import re
 import sys
+import unicodedata
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -34,10 +36,26 @@ LIVE_PATH = DATA_DIR / "live-status.json"
 RANKINGS_PATH = DATA_DIR / "rankings.json"
 
 CST = timezone(timedelta(hours=8))
-DEFAULT_SOURCE_URLS = [
-    "https://sports.yahoo.co.jp/contents/hakone/",
-    "https://www.ntv.co.jp/hakone/",
+# 旧 sports.yahoo.co.jp/contents/hakone/ 返回 404，ntv.co.jp/hakone/ 为 SPA 空壳；
+# 默认置空以防盲抓脏数据，待明早确认 2027 真实结构化速报源后通过 --url 显式传入。
+DEFAULT_SOURCE_URLS: list[str] = []
+
+RANKING_NODE_LABELS = [
+    "1区·鹤见",
+    "2区·户冢",
+    "3区·平冢",
+    "4区·小田原",
+    "5区·芦之湖",
+    "6区·小田原",
+    "7区·平冢",
+    "8区·户冢",
+    "9区·鹤见",
+    "10区·大手町",
 ]
+
+
+def norm_text(value: str) -> str:
+    return re.sub(r"\s+", "", unicodedata.normalize("NFKC", value or "")).casefold()
 
 # 日本地标关键词 → (day, leg, km, 中文地标名)
 CHECKPOINT_KEYWORDS: list[tuple[str, str, int, float, str]] = [
@@ -102,7 +120,7 @@ def save_json_atomic(path: Path, payload: dict[str, Any]) -> None:
 
 
 def build_alias_index(teams_data: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
-    """按别名长度降序排列，防止「中央」抢匹配「中央学院」。"""
+    """按别名长度降序排列（NFKC 标准化），防止「中央」抢匹配「中央学院」。"""
     pairs: list[tuple[str, dict[str, Any]]] = []
     for team in teams_data.get("teams", []):
         candidates = set(team.get("aliases", []))
@@ -111,15 +129,15 @@ def build_alias_index(teams_data: dict[str, Any]) -> list[tuple[str, dict[str, A
         candidates.add(team["jpName"])
         candidates.add(team["shortName"])
         for alias in candidates:
-            alias = alias.strip()
-            if alias:
-                pairs.append((alias, team))
+            n = norm_text(alias)
+            if n:
+                pairs.append((n, team))
     pairs.sort(key=lambda x: len(x[0]), reverse=True)
     return pairs
 
 
 def resolve_team(raw_name: str, alias_index: list[tuple[str, dict[str, Any]]]) -> dict[str, Any] | None:
-    cleaned = raw_name.strip()
+    cleaned = norm_text(raw_name)
     if not cleaned:
         return None
     for alias, team in alias_index:
@@ -151,11 +169,15 @@ def strip_html(raw_html: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def extract_standings(text: str, alias_index: list[tuple[str, dict[str, Any]]]) -> list[dict[str, Any]]:
+def extract_standings(
+    text: str,
+    alias_index: list[tuple[str, dict[str, Any]]],
+    allow_fallback: bool = False,
+) -> list[dict[str, Any]]:
     """提取最多 21 所不重复高校的实时排名，并尝试捕获附近时间差。"""
     found: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
-    # 先尝试按 1位..21位 显式模式提取
+    # 显式 1位..21位 模式提取
     explicit_pattern = re.compile(r"(\d{1,2})\s*[位\.．]\s*([^\s、,，。/／|]{2,12})")
     for m in explicit_pattern.finditer(text):
         rank = int(m.group(1))
@@ -170,11 +192,12 @@ def extract_standings(text: str, alias_index: list[tuple[str, dict[str, Any]]]) 
             found.append({"rank": rank, "teamId": team["id"], "name": team["name"], "gap": gap})
     if len(found) >= 1:
         found.sort(key=lambda x: x["rank"])
-        for i, item in enumerate(found[:21], start=1):
-            item["rank"] = i
         return found[:21]
 
-    # 退化兜底：扫描文本中最早出现的最多 21 所不同学校
+    if not allow_fallback:
+        return []
+
+    # 退化兜底：仅在显式允许时扫描文本中最早出现的最多 21 所不同学校
     hits: list[tuple[int, dict[str, Any]]] = []
     for alias, team in alias_index:
         if len(alias) < 2:
@@ -195,7 +218,7 @@ def extract_standings(text: str, alias_index: list[tuple[str, dict[str, Any]]]) 
 
 def extract_top_teams(text: str, alias_index: list[tuple[str, dict[str, Any]]]) -> list[dict[str, Any]]:
     """保持旧接口兼容：返回前 3 名。"""
-    return extract_standings(text, alias_index)[:3]
+    return extract_standings(text, alias_index, allow_fallback=True)[:3]
 
 
 def parse_live_html(
@@ -205,11 +228,17 @@ def parse_live_html(
     source_url: str = "auto",
 ) -> dict[str, Any] | None:
     """
-    容错解析日文速报 HTML 片段。
-    如果页面是赛前占位或不含明确赛况（区间 + 学校/时间），返回 None，避免误覆盖有效数据。
+    严格解析日文速报 HTML 片段。
+    如果页面是赛前占位、预选赛、旧届回顾或不含明确实时赛况（区间 + 显式顺位 + 实时时间），返回 None，避免误覆盖有效数据。
     """
     text = strip_html(raw_html)
     if not text:
+        return None
+
+    # 过滤预选赛页与第 102 回旧闻页
+    if "予選会" in text and "往路" not in text and "復路" not in text:
+        return None
+    if "第102回" in text and "第103回" not in text:
         return None
 
     alias_index = build_alias_index(teams_data)
@@ -260,27 +289,36 @@ def parse_live_html(
         km = leg_obj["startKm"]
         checkpoint_name = checkpoint_name or f"{leg_obj['name']} 路段"
 
-    # 解析领先与全榜高校（没有识别出至少 1 支队伍说明页面无有效实时榜）
-    standings = extract_standings(text, alias_index)
-    if not standings:
+    # 严格提取显式顺位：至少 2 支队伍且包含原始第 1 位
+    raw_standings = extract_standings(text, alias_index, allow_fallback=False)
+    if len(raw_standings) < 2 or not any(item["rank"] == 1 for item in raw_standings):
         return None
+    standings: list[dict[str, Any]] = []
+    for i, item in enumerate(raw_standings[:21], start=1):
+        standings.append({
+            "rank": i,
+            "teamId": item["teamId"],
+            "name": item["name"],
+            "gap": item["gap"] or ("领跑" if i == 1 else ""),
+        })
     top_teams = standings[:3]
 
-    # 提取日本时间并转北京时间
+    # 必须匹配到明确的实时时间戳（或完赛时间戳），不再默默退回起点时间
+    is_finish_page = "フィニッシュ" in text and leg_num in (5, 10)
     time_match = re.search(r"(?:午前|午後)?\s*(\d{1,2}:\d{2})\s*(?:時点|現在|通過|速報)", text)
-    if not time_match:
+    if not time_match and is_finish_page:
         time_match = re.search(r"\b(0[7-9]|1[0-4]):([0-5]\d)\b", text)
-    if time_match:
-        raw_t = time_match.group(1) if time_match.lastindex == 1 else f"{time_match.group(1)}:{time_match.group(2)}"
-        try:
-            time_cst = jst_to_cst(raw_t)
-        except ValueError:
-            time_cst = leg_obj["startTimeCst"]
-    else:
-        time_cst = leg_obj["startTimeCst"]
+    if not time_match:
+        return None
+
+    raw_t = time_match.group(1) if time_match.lastindex == 1 else f"{time_match.group(1)}:{time_match.group(2)}"
+    try:
+        time_cst = jst_to_cst(raw_t)
+    except ValueError:
+        return None
 
     date_str = course_data["dates"][day]["date"]
-    mode = "finished" if ("フィニッシュ" in text and leg_num in (5, 10)) else "live"
+    mode = "finished" if is_finish_page else "live"
     pace = 3.4 if leg_num == 5 else (2.75 if leg_num == 6 else 2.95)
     lead_name = top_teams[0]["name"]
 
@@ -303,7 +341,19 @@ def parse_live_html(
     }
 
 
-def fetch_url(url: str, timeout: int = 12) -> str:
+def fetch_url(url: str, timeout: int = 12, proxy: str = "") -> str:
+    handlers: list[Any] = []
+    proxy_url = (
+        proxy.strip()
+        or os.environ.get("HTTPS_PROXY")
+        or os.environ.get("https_proxy")
+        or os.environ.get("HTTP_PROXY")
+        or os.environ.get("http_proxy")
+        or ""
+    )
+    if proxy_url:
+        handlers.append(urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url}))
+    opener = urllib.request.build_opener(*handlers)
     req = urllib.request.Request(
         url,
         headers={
@@ -311,10 +361,34 @@ def fetch_url(url: str, timeout: int = 12) -> str:
             "Accept-Language": "ja,zh-CN;q=0.8",
         },
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with opener.open(req, timeout=timeout) as resp:
         raw = resp.read()
         charset = resp.headers.get_content_charset() or "utf-8"
         return raw.decode(charset, errors="replace")
+
+
+def should_skip_backward_update(current_disk: dict[str, Any] | None, incoming: dict[str, Any]) -> tuple[bool, str]:
+    """前向里程与状态保护：防止自动抓取将手动校准里程或已完赛/复路状态回滚。"""
+    if not isinstance(current_disk, dict) or not current_disk:
+        return False, ""
+    cur_day = current_disk.get("day")
+    cur_mode = current_disk.get("mode")
+    in_day = incoming.get("day")
+    in_mode = incoming.get("mode")
+
+    if cur_day == "inbound" and cur_mode in ("live", "finished") and in_day == "outbound":
+        return True, "当前已进入复路，忽略往路旧数据"
+    if cur_day == in_day and cur_mode == "finished" and in_mode != "finished":
+        return True, "当前已完赛，拒绝回退为 live"
+    if cur_day == in_day and cur_mode == "live" and in_mode == "live":
+        try:
+            cur_km = float(current_disk.get("km", 0) or 0)
+            in_km = float(incoming.get("km", 0) or 0)
+            if in_km < cur_km:
+                return True, f"当前本地已校准至 {cur_km} km（高于自动抓取 {in_km} km），跳过回滚"
+        except (TypeError, ValueError):
+            pass
+    return False, ""
 
 
 def build_manual_payload(args: argparse.Namespace, teams_data: dict[str, Any], course_data: dict[str, Any]) -> dict[str, Any]:
@@ -384,8 +458,8 @@ def update_rankings_103(
     headline: str = "",
     comment: str = "",
 ) -> dict[str, Any]:
-    if not (1 <= relay <= 5):
-        raise ValueError(f"无效中继所序号: {relay}（应为 1–5，对应往路 1–5 区）")
+    if not (1 <= relay <= 10):
+        raise ValueError(f"无效中继所序号: {relay}（应为 1–10，1–5 对应往路，6–10 对应复路）")
     alias_index = build_alias_index(teams_data)
     raw_items = [s.strip() for s in order_str.split(",") if s.strip()]
     if not raw_items:
@@ -404,10 +478,12 @@ def update_rankings_103(
 
     ed103 = rankings_data.setdefault("edition103", {})
     nodes = ed103.setdefault("nodes", [])
-    if len(nodes) < 5:
-        default_labels = ["1区·鹤见", "2区·户冢", "3区·平冢", "4区·小田原", "5区·芦之湖"]
-        for i in range(len(nodes), 5):
-            nodes.append({"leg": i + 1, "label": default_labels[i], "headline": "待开赛", "comment": ""})
+    target_node_count = 10 if relay >= 6 else 5
+    if len(nodes) < target_node_count:
+        for i in range(len(nodes), target_node_count):
+            nodes.append({"leg": i + 1, "label": RANKING_NODE_LABELS[i], "headline": "待开赛", "comment": ""})
+    if len(nodes) >= 10:
+        ed103["label"] = "第103回（2027）往复路实时排名推移"
 
     idx = relay - 1
     nodes[idx]["headline"] = headline.strip() or f"{resolved_teams[0]['shortName']} 暂居第 1"
@@ -466,13 +542,15 @@ def main(argv: list[str] | None = None) -> int:
     mode_group.add_argument("--update-rankings", action="store_true", help="更新第103回往路中继所实时走势")
 
     parser.add_argument("--url", action="append", help="指定抓取 URL（可多次传入覆盖默认源）")
+    parser.add_argument("--proxy", type=str, default="", help="HTTP/HTTPS 代理地址（如 http://127.0.0.1:30809）")
+    parser.add_argument("--force", action="store_true", help="忽略自动抓取的前向里程保护")
     parser.add_argument("--keep-last", action="store_true", help="抓取失败或暂无有效赛况时保持旧文件并返回 0")
     parser.add_argument("--dry-run", action="store_true", help="只打印生成的 JSON，不写入磁盘")
     parser.add_argument("--output", type=Path, default=LIVE_PATH, help="输出 JSON 路径")
     parser.add_argument("--rankings-output", type=Path, default=RANKINGS_PATH, help="走势 JSON 路径")
 
     # 第103回走势更新参数
-    parser.add_argument("--relay", type=int, default=1, help="中继所序号 (1-5)")
+    parser.add_argument("--relay", type=int, default=1, help="中继所序号 (1-10，1-5往路 / 6-10复路)")
     parser.add_argument("--order", type=str, default="", help="前8校名或ID，逗号分隔")
     parser.add_argument("--headline", type=str, default="", help="本中继所一句标题")
     parser.add_argument("--comment", type=str, default="", help="本中继所简要战评")
@@ -539,15 +617,27 @@ def main(argv: list[str] | None = None) -> int:
 
     # 自动抓取分支
     urls = args.url if args.url else DEFAULT_SOURCE_URLS
+    if not urls:
+        print("未配置已核实的 2027 自动抓取源，请通过 --url 传入实测速报地址。", file=sys.stderr)
+        return 0 if args.keep_last else 1
     errors: list[str] = []
     for url in urls:
         try:
-            raw_html = fetch_url(url)
+            raw_html = fetch_url(url, proxy=args.proxy)
             parsed = parse_live_html(raw_html, teams_data, course_data, source_url=url)
             if parsed:
                 if args.dry_run:
                     print(json.dumps(parsed, ensure_ascii=False, indent=2))
                     return 0
+                if not args.force and args.output.exists():
+                    try:
+                        current_disk = load_json(args.output)
+                    except (OSError, json.JSONDecodeError):
+                        current_disk = None
+                    skip, reason = should_skip_backward_update(current_disk, parsed)
+                    if skip:
+                        print(f"{reason}（来源：{url}）")
+                        return 0
                 save_json_atomic(args.output, parsed)
                 print(f"自动抓取成功 ({url}) -> {args.output}")
                 return 0

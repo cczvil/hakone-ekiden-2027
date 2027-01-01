@@ -874,6 +874,8 @@ export class Hakone3DMap {
 
     const isLive = Boolean(runOpts.isLive);
     const isAutoGun = Boolean(runOpts.isAutoGun);
+    const isFinished = Boolean(runOpts.isFinished);
+    const finishTitle = runOpts.finishTitle || "冠军";
     const offsets = [0, -0.35, -0.75];
     const safePace = Math.max(2.2, Number(paceMinPerKm) || 2.95);
     const list = Array.isArray(mapRunners) ? mapRunners : [];
@@ -918,7 +920,9 @@ export class Hakone3DMap {
       const color = isAutoGun ? "#D70016" : (tInfo?.color || team?.tasuki?.primary || "#D70016");
       const teamLabel = tInfo?.shortName || team?.shortName || tInfo?.name || "集团";
       const displayRank = Number(tInfo?.rank) || (idx + 1);
-      const tipText = `第${displayRank}名 · ${teamLabel}${tInfo?.runnerName ? ` · ${tInfo.runnerName}` : ""}${tInfo?.gap ? ` · ${tInfo.gap}` : ""}`;
+      const tipText = isFinished && displayRank === 1
+        ? `${finishTitle} · ${teamLabel}${tInfo?.time ? ` · ${tInfo.time}` : ""}${tInfo?.runnerName ? ` · ${tInfo.runnerName}` : ""}`
+        : `第${displayRank}名 · ${teamLabel}${tInfo?.runnerName ? ` · ${tInfo.runnerName}` : ""}${tInfo?.gap ? ` · ${tInfo.gap}` : ""}`;
       if (m.lastTip !== tipText) {
         m.lastTip = tipText;
         const tipEl = m.el.querySelector(".ml-runner-tip");
@@ -926,11 +930,13 @@ export class Hakone3DMap {
         m.el.setAttribute("title", tipText);
       }
       if (idx === 0) {
-        const nextLabel = isAutoGun
-          ? `领先集团 · ${runOpts.legName || "1区"} ${km.toFixed(1)}km`
-          : (tInfo?.runnerName
-              ? `领跑：${teamLabel} · ${tInfo.runnerName}`
-              : `领跑：${teamLabel}`);
+        const nextLabel = isFinished
+          ? `${finishTitle}：${teamLabel}${tInfo?.time ? ` · ${tInfo.time}` : ""}`
+          : (isAutoGun
+              ? `领先集团 · ${runOpts.legName || "1区"} ${km.toFixed(1)}km`
+              : (tInfo?.runnerName
+                  ? `领跑：${teamLabel} · ${tInfo.runnerName}`
+                  : `领跑：${teamLabel}`));
         if (this.lastLeadTeamId !== color) {
           this.lastLeadTeamId = color;
           const core = m.el.querySelector(".ml-runner-core");

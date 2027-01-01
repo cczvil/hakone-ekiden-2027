@@ -1,10 +1,10 @@
 name: 同步箱根驿传实时赛况
 
 on:
-  # 比赛日自动定时抓取（2027-01-02 与 2027-01-03 的 UTC 23:00–05:30 = 北京时间 07:00–13:30）
-  schedule:
-    - cron: "*/3 23 1,2 1 *"
-    - cron: "*/3 0-5 2,3 1 *"
+  # 暂停盲抓定时任务，待明早确认 2027 真实结构化速报源后再开启：
+  # schedule:
+  #   - cron: "*/3 23 1,2 1 *"
+  #   - cron: "*/3 0-5 2,3 1 *"
 
   # 手机打开 GitHub App 也能一键手动兜底校准
   workflow_dispatch:
@@ -18,7 +18,11 @@ on:
           - update_rankings
           - set_pre_race
           - set_finished
-        default: auto
+        default: manual
+      url:
+        description: "自动抓取：指定速报 URL，可选"
+        type: string
+        default: ""
       day:
         description: "手动校准：往路(outbound)或复路(inbound)"
         type: choice
@@ -55,7 +59,7 @@ on:
         type: string
         default: ""
       relay:
-        description: "走势更新：中继所序号 (1=鹤见,2=户冢,3=平冢,4=小田原,5=芦之湖)"
+        description: "走势更新：中继所序号 1-10（1-5往路，6-10复路）"
         type: string
         default: "1"
       ranking_order:
@@ -88,7 +92,8 @@ jobs:
 
       - name: 执行同步或手动校准
         env:
-          ACTION: ${{ github.event.inputs.action || 'auto' }}
+          ACTION: ${{ github.event.inputs.action || 'manual' }}
+          URL: ${{ github.event.inputs.url }}
           DAY: ${{ github.event.inputs.day }}
           LEG: ${{ github.event.inputs.leg }}
           CHECKPOINT: ${{ github.event.inputs.checkpoint }}
@@ -116,7 +121,11 @@ jobs:
           elif [ "$ACTION" = "set_finished" ]; then
             python3 scripts/sync_live.py --set-mode finished
           else
-            python3 scripts/sync_live.py --auto --keep-last
+            if [ -n "$URL" ]; then
+              python3 scripts/sync_live.py --auto --url "$URL" --keep-last
+            else
+              python3 scripts/sync_live.py --auto --keep-last
+            fi
           fi
 
       - name: 有变更时提交数据文件
@@ -129,4 +138,5 @@ jobs:
           git config user.email "bot@zwtravel.lol"
           git add data/live-status.json data/rankings.json
           git commit -m "chore: update hakone live data"
+          git pull --rebase --autostash origin main
           git push

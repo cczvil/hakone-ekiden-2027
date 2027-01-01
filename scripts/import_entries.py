@@ -138,9 +138,12 @@ def import_from_json(
 ) -> tuple[dict[str, Any], int]:
     alias_index = sync_live.build_alias_index(teams_data)
     incoming = sync_live.load_json(json_path)
-    src_teams = incoming.get("teams", incoming)
+    has_teams_wrapper = isinstance(incoming, dict) and isinstance(incoming.get("teams"), dict)
+    src_teams = incoming["teams"] if has_teams_wrapper else incoming
     count = 0
     for raw_team, legs_map in src_teams.items():
+        if not has_teams_wrapper and str(raw_team) == "reserves":
+            continue
         if not isinstance(legs_map, dict):
             continue
         team = sync_live.resolve_team(str(raw_team), alias_index)
@@ -164,7 +167,24 @@ def import_from_json(
                 }
             else:
                 raise ValueError(f"JSON 中 {raw_team} {leg_key}区条目格式错误: {val}")
-            base_data["teams"][team["id"]][str(int(leg_key))] = entry
+            leg_str = str(int(leg_key))
+            old_entry = base_data["teams"][team["id"]].get(leg_str)
+            if isinstance(old_entry, dict) and old_entry.get("runner") and entry["runner"] != old_entry["runner"]:
+                res_list = base_data.get("reserves", {}).get(team["id"], [])
+                res_idx = next((i for i, x in enumerate(res_list) if x.get("runner") == entry["runner"]), None)
+                if res_idx is not None:
+                    res_match = res_list[res_idx]
+                    if not entry["grade"] and res_match.get("grade"):
+                        entry["grade"] = str(res_match["grade"]).strip()
+                    if not entry["pb"] and res_match.get("pb"):
+                        entry["pb"] = str(res_match["pb"]).strip()
+                    res_list[res_idx] = {
+                        "runner": old_entry["runner"],
+                        "grade": str(old_entry.get("grade") or "").strip(),
+                        "pb": str(old_entry.get("pb") or "").strip(),
+                        "note": "原正选（当日变更替下）",
+                    }
+            base_data["teams"][team["id"]][leg_str] = entry
             count += 1
 
     incoming_reserves = incoming.get("reserves") if isinstance(incoming, dict) else None
