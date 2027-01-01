@@ -141,6 +141,104 @@
       "name": "养乐多",
       "gap": "+1:59",
       "time": "2:21:10"
+    },
+    {
+      "rank": 17,
+      "teamId": "team_26",
+      "name": "柯尼卡美能达",
+      "gap": "+2:26",
+      "time": "2:21:37"
+    },
+    {
+      "rank": 18,
+      "teamId": "team_29",
+      "name": "NTN",
+      "gap": "+2:34",
+      "time": "2:21:45"
+    },
+    {
+      "rank": 19,
+      "teamId": "team_11",
+      "name": "三菱重工",
+      "gap": "+2:35",
+      "time": "2:21:46"
+    },
+    {
+      "rank": 20,
+      "teamId": "team_23",
+      "name": "平松医院",
+      "gap": "+2:39",
+      "time": "2:21:50"
+    },
+    {
+      "rank": 21,
+      "teamId": "subaru",
+      "name": "SUBARU",
+      "gap": "+2:42",
+      "time": "2:21:53"
+    },
+    {
+      "rank": 22,
+      "teamId": "jr_east",
+      "name": "JR东日本",
+      "gap": "+2:43",
+      "time": "2:21:54"
+    },
+    {
+      "rank": 23,
+      "teamId": "team_30",
+      "name": "大阪府警",
+      "gap": "+2:47",
+      "time": "2:21:58"
+    },
+    {
+      "rank": 24,
+      "teamId": "team_25",
+      "name": "大阪燃气",
+      "gap": "+3:03",
+      "time": "2:22:14"
+    },
+    {
+      "rank": 25,
+      "teamId": "team_31",
+      "name": "中电工",
+      "gap": "+3:05",
+      "time": "2:22:16"
+    },
+    {
+      "rank": 26,
+      "teamId": "team_20",
+      "name": "马自达",
+      "gap": "+3:18",
+      "time": "2:22:29"
+    },
+    {
+      "rank": 27,
+      "teamId": "team_28",
+      "name": "Kraftia",
+      "gap": "+3:18",
+      "time": "2:22:29"
+    },
+    {
+      "rank": 28,
+      "teamId": "team_16",
+      "name": "大冢制药",
+      "gap": "+3:24",
+      "time": "2:22:35"
+    },
+    {
+      "rank": 29,
+      "teamId": "team_33",
+      "name": "YKK",
+      "gap": "+3:38",
+      "time": "2:22:49"
+    },
+    {
+      "rank": 30,
+      "teamId": "team_27",
+      "name": "丰田九州",
+      "gap": "+4:15",
+      "time": "2:23:26"
     }
   ],
   "note": "JAIC 官方第 3 中继所通过速报：GMO互联网集团（2:19:11）领跑，第 2 名 住友电工 +0:24。"
