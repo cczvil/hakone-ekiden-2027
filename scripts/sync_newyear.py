@@ -589,6 +589,25 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(payload, ensure_ascii=False, indent=2))
                 return 0
 
+            if args.output.exists():
+                try:
+                    current_disk = load_json(args.output)
+                    if (
+                        current_disk.get("mode") == "live"
+                        and payload.get("mode") == "live"
+                        and float(payload.get("km", 0) or 0) < float(current_disk.get("km", 0) or 0)
+                    ):
+                        print(
+                            f"[{now_str}] 当前本地已手动校准至 {current_disk.get('km')} km"
+                            f"（高于 JAIC 最新 {payload.get('km')} km），保留当前状态等待下一中继所。"
+                        )
+                        if not args.watch:
+                            return 0
+                        time.sleep(interval)
+                        continue
+                except (OSError, json.JSONDecodeError, TypeError, ValueError):
+                    pass
+
             sig = payload_signature(payload)
             if sig != last_sig:
                 save_json_atomic(args.output, payload)

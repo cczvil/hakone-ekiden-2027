@@ -1,32 +1,35 @@
 {
   "edition": 71,
   "mode": "live",
-  "leg": 1,
-  "checkpoint": "高崎市役所（第1中继所通过）",
-  "km": 12.3,
+  "leg": 2,
+  "checkpoint": "2区 9.4km（直播校准：3人领跑 · GMO升至13位）",
+  "km": 21.7,
   "paceMinPerKm": 2.8,
-  "timestamp": "2027-01-01T08:49:00+08:00",
-  "timeCst": "08:49",
-  "source": "jaic_official",
-  "sourceLabel": "JAIC 官方实时速报",
+  "timestamp": "2027-01-01T09:15:00+08:00",
+  "timeCst": "09:15",
+  "source": "manual_override",
+  "sourceLabel": "TBS 直播中段校准",
   "topTeams": [
     {
       "rank": 1,
       "teamId": "honda",
       "name": "Honda",
-      "gap": "领跑"
+      "gap": "领跑",
+      "runner": "久保田彻"
     },
     {
       "rank": 2,
-      "teamId": "logisteed",
-      "name": "Logisteed",
-      "gap": "+0:01"
+      "teamId": "team_6",
+      "name": "中国电力",
+      "gap": "+0:00",
+      "runner": "菊地骏弥"
     },
     {
       "rank": 3,
-      "teamId": "subaru",
-      "name": "SUBARU",
-      "gap": "+0:01"
+      "teamId": "team_14",
+      "name": "丰田纺织",
+      "gap": "+0:00",
+      "runner": "西泽侑真"
     }
   ],
   "standings": [
@@ -35,260 +38,227 @@
       "teamId": "honda",
       "name": "Honda",
       "gap": "领跑",
-      "time": "34:29"
+      "runner": "久保田彻"
     },
     {
       "rank": 2,
-      "teamId": "logisteed",
-      "name": "Logisteed",
-      "gap": "+0:01",
-      "time": "34:30"
+      "teamId": "team_6",
+      "name": "中国电力",
+      "gap": "+0:00",
+      "runner": "菊地骏弥"
     },
     {
       "rank": 3,
-      "teamId": "subaru",
-      "name": "SUBARU",
-      "gap": "+0:01",
-      "time": "34:30"
+      "teamId": "team_14",
+      "name": "丰田纺织",
+      "gap": "+0:00",
+      "runner": "西泽侑真"
     },
     {
       "rank": 4,
-      "teamId": "team_19",
-      "name": "养乐多",
-      "gap": "+0:03",
-      "time": "34:32"
+      "teamId": "logisteed",
+      "name": "Logisteed",
+      "gap": "待2区中继"
     },
     {
       "rank": 5,
-      "teamId": "team_6",
-      "name": "中国电力",
-      "gap": "+0:03",
-      "time": "34:32"
+      "teamId": "subaru",
+      "name": "SUBARU",
+      "gap": "待2区中继"
     },
     {
       "rank": 6,
-      "teamId": "team_35",
-      "name": "M&A BP",
-      "gap": "+0:04",
-      "time": "34:33"
+      "teamId": "team_19",
+      "name": "养乐多",
+      "gap": "待2区中继"
     },
     {
       "rank": 7,
-      "teamId": "team_31",
-      "name": "中电工",
-      "gap": "+0:04",
-      "time": "34:33"
+      "teamId": "team_35",
+      "name": "M&A BP",
+      "gap": "待2区中继"
     },
     {
       "rank": 8,
-      "teamId": "team_21",
-      "name": "Press工业",
-      "gap": "+0:05",
-      "time": "34:34"
+      "teamId": "team_31",
+      "name": "中电工",
+      "gap": "待2区中继"
     },
     {
       "rank": 9,
-      "teamId": "team_28",
-      "name": "Kraftia",
-      "gap": "+0:06",
-      "time": "34:35"
+      "teamId": "team_21",
+      "name": "Press工业",
+      "gap": "待2区中继"
     },
     {
       "rank": 10,
-      "teamId": "fujitsu",
-      "name": "富士通",
-      "gap": "+0:07",
-      "time": "34:36"
+      "teamId": "team_28",
+      "name": "Kraftia",
+      "gap": "待2区中继"
     },
     {
       "rank": 11,
-      "teamId": "team_14",
-      "name": "丰田纺织",
-      "gap": "+0:08",
-      "time": "34:37"
+      "teamId": "fujitsu",
+      "name": "富士通",
+      "gap": "待2区中继"
     },
     {
       "rank": 12,
       "teamId": "team_5",
       "name": "Sanbelx",
-      "gap": "+0:09",
-      "time": "34:38"
+      "gap": "待2区中继"
     },
     {
       "rank": 13,
-      "teamId": "asahi",
-      "name": "旭化成",
-      "gap": "+0:10",
-      "time": "34:39"
+      "teamId": "gmo",
+      "name": "GMO互联网集团",
+      "gap": "+0:20",
+      "runner": "今江勇人"
     },
     {
       "rank": 14,
-      "teamId": "team_29",
-      "name": "NTN",
-      "gap": "+0:10",
-      "time": "34:39"
+      "teamId": "asahi",
+      "name": "旭化成",
+      "gap": "待2区中继"
     },
     {
       "rank": 15,
-      "teamId": "team_18",
-      "name": "爱知制钢",
-      "gap": "+0:13",
-      "time": "34:42"
+      "teamId": "team_29",
+      "name": "NTN",
+      "gap": "待2区中继"
     },
     {
       "rank": 16,
-      "teamId": "team_7",
-      "name": "黑崎播磨",
-      "gap": "+0:13",
-      "time": "34:42"
+      "teamId": "team_18",
+      "name": "爱知制钢",
+      "gap": "待2区中继"
     },
     {
       "rank": 17,
-      "teamId": "jr_east",
-      "name": "JR东日本",
-      "gap": "+0:15",
-      "time": "34:44"
+      "teamId": "team_7",
+      "name": "黑崎播磨",
+      "gap": "待2区中继"
     },
     {
       "rank": 18,
-      "teamId": "team_34",
-      "name": "户上电机",
-      "gap": "+0:18",
-      "time": "34:47"
+      "teamId": "jr_east",
+      "name": "JR东日本",
+      "gap": "待2区中继"
     },
     {
       "rank": 19,
-      "teamId": "team_11",
-      "name": "三菱重工",
-      "gap": "+0:18",
-      "time": "34:47"
+      "teamId": "team_34",
+      "name": "户上电机",
+      "gap": "待2区中继"
     },
     {
       "rank": 20,
-      "teamId": "team_30",
-      "name": "大阪府警",
-      "gap": "+0:20",
-      "time": "34:49"
+      "teamId": "team_11",
+      "name": "三菱重工",
+      "gap": "待2区中继"
     },
     {
       "rank": 21,
-      "teamId": "team_37",
-      "name": "Comodi-iida",
-      "gap": "+0:22",
-      "time": "34:51"
+      "teamId": "team_30",
+      "name": "大阪府警",
+      "gap": "待2区中继"
     },
     {
       "rank": 22,
-      "teamId": "team_25",
-      "name": "大阪燃气",
-      "gap": "+0:23",
-      "time": "34:52"
+      "teamId": "team_37",
+      "name": "Comodi-iida",
+      "gap": "待2区中继"
     },
     {
       "rank": 23,
-      "teamId": "gmo",
-      "name": "GMO互联网集团",
-      "gap": "+0:23",
-      "time": "34:52"
+      "teamId": "team_25",
+      "name": "大阪燃气",
+      "gap": "待2区中继"
     },
     {
       "rank": 24,
       "teamId": "sumitomo",
       "name": "住友电工",
-      "gap": "+0:24",
-      "time": "34:53"
+      "gap": "待2区中继"
     },
     {
       "rank": 25,
       "teamId": "team_36",
       "name": "NTT ExC",
-      "gap": "+0:25",
-      "time": "34:54"
+      "gap": "待2区中继"
     },
     {
       "rank": 26,
       "teamId": "team_32",
       "name": "Toenec",
-      "gap": "+0:28",
-      "time": "34:57"
+      "gap": "待2区中继"
     },
     {
       "rank": 27,
       "teamId": "toyota",
       "name": "丰田汽车",
-      "gap": "+0:28",
-      "time": "34:57"
+      "gap": "待2区中继"
     },
     {
       "rank": 28,
       "teamId": "team_33",
       "name": "YKK",
-      "gap": "+0:31",
-      "time": "35:00"
+      "gap": "待2区中继"
     },
     {
       "rank": 29,
       "teamId": "sg_holdings",
       "name": "SG控股",
-      "gap": "+0:39",
-      "time": "35:08"
+      "gap": "待2区中继"
     },
     {
       "rank": 30,
       "teamId": "team_20",
       "name": "马自达",
-      "gap": "+0:44",
-      "time": "35:13"
+      "gap": "待2区中继"
     },
     {
       "rank": 31,
       "teamId": "team_24",
       "name": "爱三工业",
-      "gap": "+0:52",
-      "time": "35:21"
+      "gap": "待2区中继"
     },
     {
       "rank": 32,
       "teamId": "team_12",
       "name": "安川电机",
-      "gap": "+0:55",
-      "time": "35:24"
+      "gap": "待2区中继"
     },
     {
       "rank": 33,
       "teamId": "team_27",
       "name": "丰田九州",
-      "gap": "+1:09",
-      "time": "35:38"
+      "gap": "待2区中继"
     },
     {
       "rank": 34,
       "teamId": "team_23",
       "name": "平松医院",
-      "gap": "+1:09",
-      "time": "35:38"
+      "gap": "待2区中继"
     },
     {
       "rank": 35,
       "teamId": "team_26",
       "name": "柯尼卡美能达",
-      "gap": "+1:14",
-      "time": "35:43"
+      "gap": "待2区中继"
     },
     {
       "rank": 36,
       "teamId": "team_17",
       "name": "西铁",
-      "gap": "+1:34",
-      "time": "36:03"
+      "gap": "待2区中继"
     },
     {
       "rank": 37,
       "teamId": "team_16",
       "name": "大冢制药",
-      "gap": "+1:45",
-      "time": "36:14"
+      "gap": "待2区中继"
     }
   ],
-  "note": "JAIC 官方第 1 中继所通过速报：Honda（34:29）领跑，第 2 名 Logisteed +0:01。"
+  "note": "TBS 直播 2 区 9.35km 校准（09:15 CST）：Honda 久保田彻、中国电力菊地骏弥、丰田纺织西泽侑真 3 人组成领先集团；GMO 今江勇人强势超车已升至第 13 位（落后领跑约 110m / +0:20）。其余队顺位待 09:50 第 2 中继所官方计时更新。"
 }
