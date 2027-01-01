@@ -3,20 +3,14 @@
   "mode": "live",
   "day": "outbound",
   "leg": 1,
-  "checkpoint": "大森海岸附近（10.84km 官方GPS校准）",
-  "km": 10.84,
-  "paceMinPerKm": 3.06,
-  "timestamp": "2027-01-02T07:33:35+08:00",
-  "timeCst": "07:33",
+  "checkpoint": "蒲田附近（12.94km）",
+  "km": 12.94,
+  "paceMinPerKm": 3.09,
+  "timestamp": "2027-01-02T07:39:57+08:00",
+  "timeCst": "07:39",
   "source": "ntv_live_gps",
-  "sourceLabel": "日テレ官方实时GPS校准",
+  "sourceLabel": "日テレ官方实时GPS",
   "packOnly": true,
-  "snapshot": {
-    "image": "./assets/live-snap-20270102-leg1.jpg?v=20270102j",
-    "title": "07:25 直播实拍参考 · 1区 8.06 km",
-    "caption": "前 1km 慢开（4:12），8–10km 已提速至 2:50 / 2:54；当前位置已按官方实时 GPS 校准至 10.84 km 并继续前推。",
-    "alt": "第103回箱根驿传1区8.06km直播实拍画面"
-  },
   "topTeams": [
     {
       "rank": 1,
@@ -37,5 +31,11 @@
       "gap": "集团"
     }
   ],
-  "note": "07:33 CST 日テレ官方 GPS 校准：1 区领先集团行至 10.84 km（瞬时 19.6 km/h，约 3:04/km）；前 10km 分段 4:12 / 3:16 / 2:59 / 3:07 / 2:54 / 2:56 / 2:59 / 2:57 / 2:50 / 2:54，过鹤见中继所后同步官方排名。"
+  "note": "07:39 CST 日テレ官方实时 GPS：第 1 区领先集团行至 12.94 km（瞬时 19.4 km/h，约 3:05/km），待官方放开全队分列 GPS / 通过中继所后自动显示实时排名。",
+  "snapshot": {
+    "image": "./assets/live-snap-20270102-leg1.jpg?v=20270102j",
+    "title": "07:25 直播实拍参考 · 1区 8.06 km",
+    "caption": "前 1km 慢开（4:12），8–10km 已提速至 2:50 / 2:54；当前位置每 2 分钟自动按日テレ官方实时 GPS 校准并前推。",
+    "alt": "第103回箱根驿传1区8.06km直播实拍画面"
+  }
 }
