@@ -2,33 +2,34 @@
   "edition": 71,
   "mode": "live",
   "leg": 2,
-  "checkpoint": "2区 9.4km（直播校准：3人领跑 · GMO升至13位）",
-  "km": 21.7,
-  "paceMinPerKm": 2.8,
-  "timestamp": "2027-01-01T09:15:00+08:00",
-  "timeCst": "09:15",
+  "checkpoint": "2区 10km 计时点（TBS直播校准）",
+  "km": 22.3,
+  "paceMinPerKm": 2.81,
+  "timestamp": "2027-01-01T09:17:36+08:00",
+  "timeCst": "09:17",
   "source": "manual_override",
-  "sourceLabel": "TBS 直播中段校准",
+  "sourceLabel": "TBS 2区10km实时校准",
   "topTeams": [
     {
       "rank": 1,
       "teamId": "honda",
       "name": "Honda",
       "gap": "领跑",
+      "time": "1:02:36",
       "runner": "久保田彻"
     },
     {
       "rank": 2,
       "teamId": "team_6",
       "name": "中国电力",
-      "gap": "+0:00",
+      "gap": "+0:01",
       "runner": "菊地骏弥"
     },
     {
       "rank": 3,
       "teamId": "team_14",
       "name": "丰田纺织",
-      "gap": "+0:00",
+      "gap": "+0:01",
       "runner": "西泽侑真"
     }
   ],
@@ -38,177 +39,178 @@
       "teamId": "honda",
       "name": "Honda",
       "gap": "领跑",
+      "time": "1:02:36",
       "runner": "久保田彻"
     },
     {
       "rank": 2,
       "teamId": "team_6",
       "name": "中国电力",
-      "gap": "+0:00",
+      "gap": "+0:01",
       "runner": "菊地骏弥"
     },
     {
       "rank": 3,
       "teamId": "team_14",
       "name": "丰田纺织",
-      "gap": "+0:00",
+      "gap": "+0:01",
       "runner": "西泽侑真"
     },
     {
       "rank": 4,
-      "teamId": "logisteed",
-      "name": "Logisteed",
-      "gap": "待2区中继"
+      "teamId": "fujitsu",
+      "name": "富士通",
+      "gap": "+0:13"
     },
     {
       "rank": 5,
-      "teamId": "subaru",
-      "name": "SUBARU",
-      "gap": "待2区中继"
+      "teamId": "asahi",
+      "name": "旭化成",
+      "gap": "+0:13"
     },
     {
       "rank": 6,
-      "teamId": "team_19",
-      "name": "养乐多",
-      "gap": "待2区中继"
+      "teamId": "team_35",
+      "name": "M&A BP",
+      "gap": "+0:13"
     },
     {
       "rank": 7,
-      "teamId": "team_35",
-      "name": "M&A BP",
-      "gap": "待2区中继"
+      "teamId": "logisteed",
+      "name": "Logisteed",
+      "gap": "+0:13"
     },
     {
       "rank": 8,
-      "teamId": "team_31",
-      "name": "中电工",
-      "gap": "待2区中继"
+      "teamId": "team_30",
+      "name": "大阪府警",
+      "gap": "+0:13"
     },
     {
       "rank": 9,
-      "teamId": "team_21",
-      "name": "Press工业",
-      "gap": "待2区中继"
+      "teamId": "team_7",
+      "name": "黑崎播磨",
+      "gap": "+0:13"
     },
     {
       "rank": 10,
       "teamId": "team_28",
       "name": "Kraftia",
-      "gap": "待2区中继"
+      "gap": "+0:13"
     },
     {
       "rank": 11,
-      "teamId": "fujitsu",
-      "name": "富士通",
+      "teamId": "subaru",
+      "name": "SUBARU",
       "gap": "待2区中继"
     },
     {
       "rank": 12,
-      "teamId": "team_5",
-      "name": "Sanbelx",
+      "teamId": "team_31",
+      "name": "中电工",
       "gap": "待2区中继"
     },
     {
       "rank": 13,
       "teamId": "gmo",
       "name": "GMO互联网集团",
-      "gap": "+0:20",
+      "gap": "+0:17",
       "runner": "今江勇人"
     },
     {
       "rank": 14,
-      "teamId": "asahi",
-      "name": "旭化成",
-      "gap": "待2区中继"
+      "teamId": "team_21",
+      "name": "Press工业",
+      "gap": "+0:18"
     },
     {
       "rank": 15,
+      "teamId": "toyota",
+      "name": "丰田汽车",
+      "gap": "+0:23"
+    },
+    {
+      "rank": 16,
+      "teamId": "sumitomo",
+      "name": "住友电工",
+      "gap": "+0:23"
+    },
+    {
+      "rank": 17,
+      "teamId": "team_18",
+      "name": "爱知制钢",
+      "gap": "+0:26"
+    },
+    {
+      "rank": 18,
+      "teamId": "team_5",
+      "name": "Sanbelx",
+      "gap": "+0:26"
+    },
+    {
+      "rank": 19,
+      "teamId": "sg_holdings",
+      "name": "SG控股",
+      "gap": "+0:31"
+    },
+    {
+      "rank": 20,
+      "teamId": "team_19",
+      "name": "养乐多",
+      "gap": "+0:31"
+    },
+    {
+      "rank": 21,
+      "teamId": "jr_east",
+      "name": "JR东日本",
+      "gap": "+0:42"
+    },
+    {
+      "rank": 22,
+      "teamId": "team_25",
+      "name": "大阪燃气",
+      "gap": "+0:42"
+    },
+    {
+      "rank": 23,
       "teamId": "team_29",
       "name": "NTN",
       "gap": "待2区中继"
     },
     {
-      "rank": 16,
-      "teamId": "team_18",
-      "name": "爱知制钢",
-      "gap": "待2区中继"
-    },
-    {
-      "rank": 17,
-      "teamId": "team_7",
-      "name": "黑崎播磨",
-      "gap": "待2区中继"
-    },
-    {
-      "rank": 18,
-      "teamId": "jr_east",
-      "name": "JR东日本",
-      "gap": "待2区中继"
-    },
-    {
-      "rank": 19,
+      "rank": 24,
       "teamId": "team_34",
       "name": "户上电机",
       "gap": "待2区中继"
     },
     {
-      "rank": 20,
+      "rank": 25,
       "teamId": "team_11",
       "name": "三菱重工",
       "gap": "待2区中继"
     },
     {
-      "rank": 21,
-      "teamId": "team_30",
-      "name": "大阪府警",
-      "gap": "待2区中继"
-    },
-    {
-      "rank": 22,
+      "rank": 26,
       "teamId": "team_37",
       "name": "Comodi-iida",
       "gap": "待2区中继"
     },
     {
-      "rank": 23,
-      "teamId": "team_25",
-      "name": "大阪燃气",
-      "gap": "待2区中继"
-    },
-    {
-      "rank": 24,
-      "teamId": "sumitomo",
-      "name": "住友电工",
-      "gap": "待2区中继"
-    },
-    {
-      "rank": 25,
+      "rank": 27,
       "teamId": "team_36",
       "name": "NTT ExC",
       "gap": "待2区中继"
     },
     {
-      "rank": 26,
+      "rank": 28,
       "teamId": "team_32",
       "name": "Toenec",
       "gap": "待2区中继"
     },
     {
-      "rank": 27,
-      "teamId": "toyota",
-      "name": "丰田汽车",
-      "gap": "待2区中继"
-    },
-    {
-      "rank": 28,
+      "rank": 29,
       "teamId": "team_33",
       "name": "YKK",
-      "gap": "待2区中继"
-    },
-    {
-      "rank": 29,
-      "teamId": "sg_holdings",
-      "name": "SG控股",
       "gap": "待2区中继"
     },
     {
@@ -260,5 +262,5 @@
       "gap": "待2区中继"
     }
   ],
-  "note": "TBS 直播 2 区 9.35km 校准（09:15 CST）：Honda 久保田彻、中国电力菊地骏弥、丰田纺织西泽侑真 3 人组成领先集团；GMO 今江勇人强势超车已升至第 13 位（落后领跑约 110m / +0:20）。其余队顺位待 09:50 第 2 中继所官方计时更新。"
+  "note": "TBS 2区 10km 官方计时点（1:02:36 / 09:17 CST）：Honda、中国电力、丰田纺织 3 队领跑，富士通/旭化成/M&A BP/Logisteed 等 7 队 +0:13 紧追；GMO 今江勇人暂居 13 位，丰田汽车汤浅仁狂追 12 位升至 15 位（+0:23），住友电工 16 位（+0:23）。11–12 与 23–37 位待第 2 中继所更新。"
 }
