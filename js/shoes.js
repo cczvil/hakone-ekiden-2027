@@ -4,7 +4,7 @@
  * - 自带独立样式注入（#shoes-styles），不干扰主站原有未提交 CSS 改动。
  */
 
-const CATALOG_URL = "./data/shoes-catalog.json?v=20270102f";
+const CATALOG_URL = "./data/shoes-catalog.json?v=20270102g";
 const STYLE_ID = "shoes-styles";
 
 let _catalog = null;
@@ -342,7 +342,7 @@ function ensureStyles() {
 .team-gear-btn.is-primary { background: #E1251B; border-color: #E1251B; color: #FFFFFF; }
 
 .home-shoes-preview {
-  margin: 28px 0 8px; padding: 16px 16px 14px; border-radius: 18px;
+  margin: 14px 0 8px; padding: 16px 16px 14px; border-radius: 18px;
   background: linear-gradient(148deg, #2A0A0F 0%, #171316 58%, #141418 100%);
   border: 1px solid rgba(235, 208, 124, 0.45);
   box-shadow: 0 10px 26px rgba(24, 8, 12, 0.18);
@@ -913,8 +913,14 @@ export async function mountShoesShowcase(containerEl, { compact = false } = {}) 
   const showServices = !compact && (_activeCategory === "观赛服务" || _activeCategory === "全部") && services.length > 0;
 
   if (showShoes) {
+    const hasAnyLiveLink = (item) => {
+      const b = item?.buy || {};
+      return Boolean((b.jdUrl && b.jdUrl.trim()) || (b.tbUrl && b.tbUrl.trim()) || (b.tbTkl && b.tbTkl.trim()) || (b.pddUrl && b.pddUrl.trim()));
+    };
     const brands = ["全部", ...new Set(shoes.map((s) => s.brand))];
-    const filteredShoes = _activeBrand === "全部" ? shoes : shoes.filter((s) => s.brand === _activeBrand);
+    const filteredShoes = (_activeBrand === "全部" ? shoes : shoes.filter((s) => s.brand === _activeBrand))
+      .slice()
+      .sort((a, b) => Number(hasAnyLiveLink(b)) - Number(hasAnyLiveLink(a)));
     const raceZoneBar = compact
       ? ""
       : `<div class="race-zone-bar" role="tablist" aria-label="赛事明星分区">
@@ -938,7 +944,13 @@ export async function mountShoesShowcase(containerEl, { compact = false } = {}) 
   }
 
   if (showGear) {
-    const filteredGear = _activeCategory === "全部" ? gear : gear.filter((g) => g.category === _activeCategory);
+    const hasAnyLiveLink = (item) => {
+      const b = item?.buy || {};
+      return Boolean((b.jdUrl && b.jdUrl.trim()) || (b.tbUrl && b.tbUrl.trim()) || (b.tbTkl && b.tbTkl.trim()) || (b.pddUrl && b.pddUrl.trim()));
+    };
+    const filteredGear = (_activeCategory === "全部" ? gear : gear.filter((g) => g.category === _activeCategory))
+      .slice()
+      .sort((a, b) => Number(hasAnyLiveLink(b)) - Number(hasAnyLiveLink(a)));
     const gHeading = _activeCategory === "全部"
       ? `<div class="shoes-head" style="margin-bottom:14px;"><div><div class="shoes-kicker"><span class="dot"></span>Apparel &amp; Running Gear</div><h3 class="shoes-title" style="font-size:clamp(19px,2.4vw,24px);">👕 服饰 · 跑表 · 耳机 · 康复 · 补给 · 书刊</h3></div></div>`
       : "";

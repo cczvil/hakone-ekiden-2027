@@ -42,38 +42,6 @@
       ]
     },
     {
-      "shoeId": "asics-metaspeed-ekiden-green",
-      "brand": "ASICS",
-      "brandColor": "#16A34A",
-      "name": "METASPEED EDGE TOKYO（驿传绿）",
-      "shortName": "METASPEED 驿传绿",
-      "colorway": "Green Gecko / Black（EKIDEN Pack）",
-      "sku": "1013A163-300",
-      "image": "./assets/shoes/asics_metaspeed_ekiden_green.png",
-      "retailStatus": "available",
-      "statusBadge": "暂缺 · 搜同款",
-      "highlight": "2026–27 驿传主题荧光绿配色 · 富田峻平 1 区第 2（34:30）同款",
-      "buy": {
-        "retailModel": "ASICS METASPEED 驿传绿（原京东链接全码无货，可点下方搜现货）",
-        "jdUrl": "",
-        "jdLabel": "京东搜现货 ↗",
-        "tbUrl": "",
-        "tbTkl": "",
-        "jdSearchKeyword": "ASICS METASPEED EDGE TOKYO 1013A163 绿",
-        "tbSearchKeyword": "亚瑟士 METASPEED 驿传绿 EKIDEN",
-        "priceRef": "原京东链接暂时无货 · 点击全网搜同款",
-        "pddUrl": "",
-        "pddSearchKeyword": "亚瑟士 METASPEED EDGE TOKYO 1013A163 绿",
-        "jdPrice": null,
-        "jdStore": "",
-        "tbPrice": null,
-        "tbStore": ""
-      },
-      "runners": [
-        "富田峻平"
-      ]
-    },
-    {
       "shoeId": "adidas-adios-pro-evo-3",
       "brand": "adidas",
       "brandColor": "#111827",
@@ -317,6 +285,38 @@
       },
       "runners": [
         "关口绚太"
+      ]
+    },
+    {
+      "shoeId": "asics-metaspeed-ekiden-green",
+      "brand": "ASICS",
+      "brandColor": "#16A34A",
+      "name": "METASPEED EDGE TOKYO（驿传绿）",
+      "shortName": "METASPEED 驿传绿",
+      "colorway": "Green Gecko / Black（EKIDEN Pack）",
+      "sku": "1013A163-300",
+      "image": "./assets/shoes/asics_metaspeed_ekiden_green.png",
+      "retailStatus": "available",
+      "statusBadge": "暂缺 · 搜同款",
+      "highlight": "2026–27 驿传主题荧光绿配色 · 富田峻平 1 区第 2（34:30）同款",
+      "buy": {
+        "retailModel": "ASICS METASPEED 驿传绿（原京东链接全码无货，可点下方搜现货）",
+        "jdUrl": "",
+        "jdLabel": "京东搜现货 ↗",
+        "tbUrl": "",
+        "tbTkl": "",
+        "jdSearchKeyword": "ASICS METASPEED EDGE TOKYO 1013A163 绿",
+        "tbSearchKeyword": "亚瑟士 METASPEED 驿传绿 EKIDEN",
+        "priceRef": "原京东链接暂时无货 · 点击全网搜同款",
+        "pddUrl": "",
+        "pddSearchKeyword": "亚瑟士 METASPEED EDGE TOKYO 1013A163 绿",
+        "jdPrice": null,
+        "jdStore": "",
+        "tbPrice": null,
+        "tbStore": ""
+      },
+      "runners": [
+        "富田峻平"
       ]
     }
   ],
@@ -573,11 +573,11 @@
     {
       "gearId": "gear-adidas-ekiden",
       "category": "服饰",
-      "badge": "青学/国学院同系",
+      "badge": "男款同版型",
       "brand": "adidas",
       "brandColor": "#111827",
-      "name": "ADIZERO 竞速跑步背心（驿传同系）",
-      "subtitle": "青山学院 × 国学院同系轻量速干女款背心（LC8197 / JZ8034）",
+      "name": "ADIZERO 男款竞速跑步背心（市售同版型）",
+      "subtitle": "注：青学/国学院印校名正赛服为校队非卖品；国内官方市售同版型为男款 ADIZERO SING M（LC8187 / JV9307）",
       "teams": [
         "aoyama",
         "kokugakuin"
@@ -585,21 +585,19 @@
       "emoji": "🎽",
       "image": "./assets/shoes/gear/adidas_adizero_sing.jpg",
       "buy": {
-        "priceRef": "拼多多 ¥149 · 京东 TOPSPORTS ¥199",
-        "jdUrl": "https://u.jd.com/tSijB56",
-        "jdPrice": 199,
-        "jdStore": "TOPSPORTS官方旗舰店",
-        "pddUrl": "https://p.pinduoduo.com/DCjkUIQF?sc=EFAC",
-        "pddPrice": 149,
-        "pddStore": "实洋户外休闲专营店",
+        "priceRef": "暂无男款直链 · 点击搜京东/天猫官方旗舰店",
+        "jdUrl": "",
+        "jdPrice": null,
+        "jdStore": "",
+        "pddUrl": "",
+        "pddPrice": null,
+        "pddStore": "",
         "tbUrl": "",
         "tbTkl": "",
         "tbPrice": null,
-        "jdSearchKeyword": "阿迪达斯 ADIZERO 跑步背心 LC8197",
-        "tbSearchKeyword": "adidas官方旗舰店 ADIZERO 驿传 背心",
-        "pddSearchKeyword": "阿迪达斯 ADIZERO 跑步背心 正品",
-        "jdTag": "女款",
-        "pddTag": "女款"
+        "jdSearchKeyword": "adidas ADIZERO SING M 男款 跑步背心 LC8187",
+        "tbSearchKeyword": "adidas官方旗舰店 ADIZERO 男款 竞速跑步背心",
+        "pddSearchKeyword": "阿迪达斯 ADIZERO 男款 竞速跑步背心"
       }
     },
     {
