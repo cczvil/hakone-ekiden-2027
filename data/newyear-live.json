@@ -218,6 +218,69 @@
       "name": "Kraftia",
       "gap": "+2:40",
       "time": "1:38:41"
+    },
+    {
+      "rank": 28,
+      "teamId": "team_20",
+      "name": "马自达",
+      "gap": "+2:45",
+      "time": "1:38:46"
+    },
+    {
+      "rank": 29,
+      "teamId": "team_37",
+      "name": "Comodi-iida",
+      "gap": "+2:46",
+      "time": "1:38:47"
+    },
+    {
+      "rank": 30,
+      "teamId": "team_29",
+      "name": "NTN",
+      "gap": "+3:00",
+      "time": "1:39:01"
+    },
+    {
+      "rank": 31,
+      "teamId": "team_17",
+      "name": "西铁",
+      "gap": "+3:47",
+      "time": "1:39:48"
+    },
+    {
+      "rank": 32,
+      "teamId": "team_36",
+      "name": "NTT ExC",
+      "gap": "+3:50",
+      "time": "1:39:51"
+    },
+    {
+      "rank": 33,
+      "teamId": "team_27",
+      "name": "丰田九州",
+      "gap": "+4:00",
+      "time": "1:40:01"
+    },
+    {
+      "rank": 34,
+      "teamId": "team_32",
+      "name": "Toenec",
+      "gap": "+4:22",
+      "time": "1:40:23"
+    },
+    {
+      "rank": 35,
+      "teamId": "team_34",
+      "name": "户上电机",
+      "gap": "+4:24",
+      "time": "1:40:25"
+    },
+    {
+      "rank": 36,
+      "teamId": "team_12",
+      "name": "安川电机",
+      "gap": "+4:28",
+      "time": "1:40:29"
     }
   ],
   "note": "JAIC 官方第 2 中继所通过速报：丰田纺织（1:36:01）领跑，第 2 名 Honda +0:15。"
