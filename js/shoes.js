@@ -4,7 +4,7 @@
  * - 自带独立样式注入（#shoes-styles），不干扰主站原有未提交 CSS 改动。
  */
 
-const CATALOG_URL = "./data/shoes-catalog.json?v=20270102a";
+const CATALOG_URL = "./data/shoes-catalog.json?v=20270102c";
 const STYLE_ID = "shoes-styles";
 
 let _catalog = null;
@@ -617,7 +617,8 @@ function renderBuyButtons(shoe, { isGear = false } = {}) {
     render(badgeHtml, isLowest) {
       const cls = `shoe-buy-btn is-jd ${isLowest ? "is-lowest" : ""}`;
       if (hasJdUrl) {
-        const lbl = jdPrice ? `京东 ¥${Math.round(jdPrice)}` : (b.jdLabel || "京东查看 ↗");
+        const tag = b.jdTag ? `·${b.jdTag}` : "";
+        const lbl = jdPrice ? `京东${tag} ¥${Math.round(jdPrice)}` : (b.jdLabel || "京东查看 ↗");
         return `<a class="${cls}" href="${esc(b.jdUrl)}" target="_blank" rel="noopener noreferrer sponsored" title="${esc(b.jdStore || "京东")}">${badgeHtml}${esc(lbl)}</a>`;
       }
       return `<button type="button" class="${cls}" data-shoe-buy="jd" ${itemIdAttr}>${badgeHtml}京东搜同款</button>`;
@@ -633,15 +634,16 @@ function renderBuyButtons(shoe, { isGear = false } = {}) {
     store: b.tbStore || "",
     render(badgeHtml, isLowest) {
       const cls = `shoe-buy-btn is-tb ${isLowest ? "is-lowest" : ""}`;
+      const tag = b.tbTag ? `·${b.tbTag}` : "";
       const pTxt = tbPrice ? ` ¥${Math.round(tbPrice)}` : "";
       if (hasTbUrl && isDesktopNonWeChat()) {
-        return `<a class="${cls}" href="${esc(b.tbUrl)}" target="_blank" rel="noopener noreferrer sponsored" title="${esc(b.tbStore || "淘宝/天猫")}">${badgeHtml}淘宝${esc(pTxt || "查看 ↗")}</a>`;
+        return `<a class="${cls}" href="${esc(b.tbUrl)}" target="_blank" rel="noopener noreferrer sponsored" title="${esc(b.tbStore || "淘宝/天猫")}">${badgeHtml}淘宝${esc(tag)}${esc(pTxt || "查看 ↗")}</a>`;
       }
       if (hasTbTkl) {
-        return `<button type="button" class="${cls}" data-shoe-buy="tb" ${itemIdAttr}>${badgeHtml}淘口令${esc(pTxt)}</button>`;
+        return `<button type="button" class="${cls}" data-shoe-buy="tb" ${itemIdAttr}>${badgeHtml}口令${esc(tag)}${esc(pTxt)}</button>`;
       }
       if (hasTbUrl && !isWeChat()) {
-        return `<a class="${cls}" href="${esc(b.tbUrl)}" target="_blank" rel="noopener noreferrer sponsored">${badgeHtml}淘宝${esc(pTxt || "查看 ↗")}</a>`;
+        return `<a class="${cls}" href="${esc(b.tbUrl)}" target="_blank" rel="noopener noreferrer sponsored">${badgeHtml}淘宝${esc(tag)}${esc(pTxt || "查看 ↗")}</a>`;
       }
       return `<button type="button" class="${cls}" data-shoe-buy="tb" ${itemIdAttr}>${badgeHtml}淘宝搜同款</button>`;
     },
@@ -656,7 +658,8 @@ function renderBuyButtons(shoe, { isGear = false } = {}) {
       store: b.pddStore || "",
       render(badgeHtml, isLowest) {
         const cls = `shoe-buy-btn is-pdd ${isLowest ? "is-lowest" : ""}`;
-        const lbl = pddPrice ? `拼多多 ¥${Math.round(pddPrice)}` : (b.pddLabel || "拼多多 ↗");
+        const tag = b.pddTag ? `·${b.pddTag}` : "";
+        const lbl = pddPrice ? `拼多多${tag} ¥${Math.round(pddPrice)}` : (b.pddLabel || "拼多多 ↗");
         return `<a class="${cls}" href="${esc(b.pddUrl)}" target="_blank" rel="noopener noreferrer sponsored" title="${esc(b.pddStore || "拼多多")}">${badgeHtml}${esc(lbl)}</a>`;
       },
     });

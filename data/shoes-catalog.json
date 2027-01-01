@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T00:22:00+08:00",
+  "updatedAt": "2027-01-02T00:42:00+08:00",
   "disclaimer": "部分按钮含京东/淘宝/拼多多联盟推广返佣链接，不会增加您的购买价格；按钮按收录券后参考价从低到高排序，实时价格以跳转页面为准。",
   "shoes": [
     {
@@ -51,21 +51,21 @@
       "sku": "1013A163-300",
       "image": "./assets/shoes/asics_metaspeed_ekiden_green.png",
       "retailStatus": "available",
-      "statusBadge": "市售现货",
+      "statusBadge": "暂缺 · 搜同款",
       "highlight": "2026–27 驿传主题荧光绿配色 · 富田峻平 1 区第 2（34:30）同款",
       "buy": {
-        "retailModel": "ASICS METASPEED SKY TOKYO 绿（1013A162-300 · 滔搏）",
-        "jdUrl": "https://u.jd.com/tYije5m",
-        "jdLabel": "京东旗舰查看 ↗",
+        "retailModel": "ASICS METASPEED 驿传绿（原京东链接全码无货，可点下方搜现货）",
+        "jdUrl": "",
+        "jdLabel": "京东搜现货 ↗",
         "tbUrl": "",
         "tbTkl": "",
         "jdSearchKeyword": "ASICS METASPEED EDGE TOKYO 1013A163 绿",
         "tbSearchKeyword": "亚瑟士 METASPEED 驿传绿 EKIDEN",
-        "priceRef": "滔搏京东 ¥1,425（部分大码在售）",
+        "priceRef": "原京东链接暂时无货 · 点击全网搜同款",
         "pddUrl": "",
         "pddSearchKeyword": "亚瑟士 METASPEED EDGE TOKYO 1013A163 绿",
-        "jdPrice": 1425,
-        "jdStore": "滔搏运动官方旗舰",
+        "jdPrice": null,
+        "jdStore": "",
         "tbPrice": null,
         "tbStore": ""
       },
@@ -98,6 +98,7 @@
         "pddSearchKeyword": "阿迪达斯 ADIZERO ADIOS PRO 4 碳柱跑鞋",
         "jdPrice": 979,
         "jdStore": "yysports官方旗舰",
+        "jdTag": "部分缺货",
         "tbPrice": 709,
         "tbStore": "adidas官方奥莱",
         "pddPrice": 999,
@@ -136,7 +137,8 @@
         "jdPrice": 2090,
         "jdStore": "汇跑体育服务专营",
         "tbPrice": 2297,
-        "tbStore": "天猫国际探物日本"
+        "tbStore": "天猫国际探物日本",
+        "jdTag": "标准款·少量码"
       },
       "runners": [
         "今江勇人",
@@ -169,7 +171,9 @@
         "jdPrice": 2090,
         "jdStore": "汇跑体育服务专营",
         "tbPrice": 2547,
-        "tbStore": "天猫国际全球探物"
+        "tbStore": "天猫国际全球探物",
+        "jdTag": "标准款·少量码",
+        "tbTag": "标准款"
       },
       "runners": [
         "三浦龙司"
@@ -237,7 +241,10 @@
         "tbPrice": 1121,
         "tbStore": "天猫国际全球探物",
         "pddPrice": 769,
-        "pddStore": "实洋户外休闲专营店"
+        "pddStore": "实洋户外休闲专营店",
+        "jdTag": "男款",
+        "tbTag": "男款",
+        "pddTag": "女款"
       },
       "runners": [
         "森凪也",
@@ -272,7 +279,10 @@
         "tbPrice": 829,
         "tbStore": "大猩猩正品折扣店",
         "pddPrice": 593,
-        "pddStore": "理想跑社运动装备专营店"
+        "pddStore": "理想跑社运动装备专营店",
+        "jdTag": "男款",
+        "tbTag": "女款",
+        "pddTag": "男款"
       },
       "runners": [
         "西泽侑真"
@@ -561,7 +571,7 @@
       "brand": "adidas",
       "brandColor": "#111827",
       "name": "ADIZERO 竞速跑步背心（驿传同系）",
-      "subtitle": "青山学院 × 国学院合作系列同系轻量速干背心（LC8197 / JZ8034）",
+      "subtitle": "青山学院 × 国学院同系轻量速干女款背心（LC8197 / JZ8034）",
       "teams": [
         "aoyama",
         "kokugakuin"
@@ -581,7 +591,9 @@
         "tbPrice": null,
         "jdSearchKeyword": "阿迪达斯 ADIZERO 跑步背心 LC8197",
         "tbSearchKeyword": "adidas官方旗舰店 ADIZERO 驿传 背心",
-        "pddSearchKeyword": "阿迪达斯 ADIZERO 跑步背心 正品"
+        "pddSearchKeyword": "阿迪达斯 ADIZERO 跑步背心 正品",
+        "jdTag": "女款",
+        "pddTag": "女款"
       }
     },
     {
@@ -637,7 +649,9 @@
         "pddPrice": null,
         "jdSearchKeyword": "高驰 COROS PACE 4 大迫杰",
         "tbSearchKeyword": "COROS高驰旗舰店 PACE 4",
-        "pddSearchKeyword": "高驰 COROS PACE 4"
+        "pddSearchKeyword": "高驰 COROS PACE 4",
+        "jdTag": "大迫杰款",
+        "tbTag": "标准版"
       },
       "stageDark": true
     },
@@ -692,7 +706,9 @@
         "pddStore": "韶音",
         "jdSearchKeyword": "韶音 OpenRun Pro 2 骨传导耳机",
         "tbSearchKeyword": "SHOKZ韶音旗舰店 OpenRun Pro 2",
-        "pddSearchKeyword": "韶音 OpenRun Pro 2"
+        "pddSearchKeyword": "韶音 OpenRun Pro 2",
+        "tbTag": "骨传导2s",
+        "pddTag": "耳夹款"
       }
     },
     {
@@ -776,7 +792,7 @@
       "brand": "奥尼捷",
       "brandColor": "#991B1B",
       "name": "奥尼捷 专业马拉松跑步五指袜（防滑中筒）",
-      "subtitle": "奥尼捷官方旗舰店 · 分趾防磨泡，长距离拉练 & 比赛刚需（图示为 Tabio 同类参考）",
+      "subtitle": "奥尼捷官方旗舰店 · CoolMax 分趾防磨泡，长距离拉练 & 比赛刚需",
       "teams": [],
       "emoji": "🧦",
       "image": "./assets/shoes/gear/tabio_socks.jpg",
