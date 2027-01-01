@@ -1,19 +1,34 @@
 {
   "edition": 103,
-  "mode": "pre_race",
+  "mode": "live",
   "day": "outbound",
   "leg": 1,
-  "checkpoint": "大手町起点",
+  "checkpoint": "大手町起点（已鸣枪）",
   "km": 0.0,
   "paceMinPerKm": 2.9,
-  "timestamp": "2026-12-28T12:15:00+08:00",
+  "timestamp": "2027-01-02T07:00:00+08:00",
   "timeCst": "07:00",
-  "source": "pre_race_default",
-  "sourceLabel": "赛前默认状态",
+  "source": "gun_auto_start",
+  "sourceLabel": "已鸣枪 · 自动推演",
   "topTeams": [
-    { "rank": 1, "teamId": "waseda", "name": "早稻田大学", "gap": "热门夺冠候选" },
-    { "rank": 2, "teamId": "kokugakuin", "name": "国学院大学", "gap": "连续三亚冲冠" },
-    { "rank": 3, "teamId": "aoyama", "name": "青山学院大学", "gap": "冲击二度四连霸" }
+    {
+      "rank": 1,
+      "teamId": "waseda",
+      "name": "早稻田大学",
+      "gap": "领跑"
+    },
+    {
+      "rank": 2,
+      "teamId": "kokugakuin",
+      "name": "国学院大学",
+      "gap": ""
+    },
+    {
+      "rank": 3,
+      "teamId": "aoyama",
+      "name": "青山学院大学",
+      "gap": ""
+    }
   ],
-  "note": "尚未开赛。往路将于 2027 年 1 月 2 日北京时间 07:00（日本时间 08:00）起跑；现在可拖动下方时间滑块体验领跑轨迹演练。"
+  "note": "第 103 回箱根驿传往路已于北京时间 07:00（日本时间 08:00）大手町鸣枪起跑！区间内按配速实时推演，通过各中继所后同步官方排名与秒差。"
 }
