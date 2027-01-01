@@ -120,6 +120,97 @@
       "name": "中国电力",
       "gap": "+4:26",
       "time": "3:58:42"
+    },
+    {
+      "rank": 14,
+      "teamId": "team_35",
+      "name": "M&A BP",
+      "gap": "+5:12",
+      "time": "3:59:28"
+    },
+    {
+      "rank": 15,
+      "teamId": "team_7",
+      "name": "黑崎播磨",
+      "gap": "+5:22",
+      "time": "3:59:38"
+    },
+    {
+      "rank": 16,
+      "teamId": "jr_east",
+      "name": "JR东日本",
+      "gap": "+5:33",
+      "time": "3:59:49"
+    },
+    {
+      "rank": 17,
+      "teamId": "subaru",
+      "name": "SUBARU",
+      "gap": "+5:40",
+      "time": "3:59:56"
+    },
+    {
+      "rank": 18,
+      "teamId": "team_26",
+      "name": "柯尼卡美能达",
+      "gap": "+5:56",
+      "time": "4:00:12"
+    },
+    {
+      "rank": 19,
+      "teamId": "team_28",
+      "name": "Kraftia",
+      "gap": "+6:01",
+      "time": "4:00:17"
+    },
+    {
+      "rank": 20,
+      "teamId": "team_21",
+      "name": "Press工业",
+      "gap": "+6:01",
+      "time": "4:00:17"
+    },
+    {
+      "rank": 21,
+      "teamId": "team_23",
+      "name": "平松医院",
+      "gap": "+6:07",
+      "time": "4:00:23"
+    },
+    {
+      "rank": 22,
+      "teamId": "team_11",
+      "name": "三菱重工",
+      "gap": "+6:29",
+      "time": "4:00:45"
+    },
+    {
+      "rank": 23,
+      "teamId": "team_20",
+      "name": "马自达",
+      "gap": "+6:32",
+      "time": "4:00:48"
+    },
+    {
+      "rank": 24,
+      "teamId": "team_16",
+      "name": "大冢制药",
+      "gap": "+6:46",
+      "time": "4:01:02"
+    },
+    {
+      "rank": 25,
+      "teamId": "team_30",
+      "name": "大阪府警",
+      "gap": "+6:48",
+      "time": "4:01:04"
+    },
+    {
+      "rank": 26,
+      "teamId": "team_25",
+      "name": "大阪燃气",
+      "gap": "+7:18",
+      "time": "4:01:34"
     }
   ],
   "note": "JAIC 官方第 6 中继所通过速报：GMO互联网集团（3:54:16）领跑，第 2 名 丰田汽车 +1:48。"
