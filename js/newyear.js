@@ -4,7 +4,7 @@
  * 真实群马经纬度双引擎地图（MapLibre 3D 地形 + GeoJSON 真实投影矢量图）与毕业明星画廊。
  */
 
-import { setSplitFlap } from "./flipclock.js?v=20270101g";
+import { setSplitFlap } from "./flipclock.js?v=20270101h";
 
 const NY_SPOTLIGHT_POOL = ["gmo", "toyota", "asahi", "honda", "fujitsu", "sg_holdings", "logisteed"];
 const NY_LEG_STARS = {
@@ -20,9 +20,9 @@ const NY_LEG_STARS = {
 const SVG_NS = "http://www.w3.org/2000/svg";
 const STYLE_ID = "ny-styles";
 const POLL_INTERVAL_MS = 60_000;
-const COURSE_URL = "./data/newyear-course.json?v=20270101g";
+const COURSE_URL = "./data/newyear-course.json?v=20270101h";
 const LIVE_URL = "./data/newyear-live.json";
-const GEO_URL = "./data/newyear-route-geojson.json?v=20270101g";
+const GEO_URL = "./data/newyear-route-geojson.json?v=20270101h";
 
 const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
 const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
@@ -1992,6 +1992,7 @@ export async function initNewYearTab(containerEl) {
     live,
     previewLive: null,
     activeLeg: Number(live?.leg || legs[0]?.leg || 1),
+    userBrowsedLeg: false,
     viewMode: "live",
     liveLbExpanded: false,
     userOverrodeMode: false,
@@ -2183,7 +2184,7 @@ export async function initNewYearTab(containerEl) {
   root.innerHTML = `
     <!-- 1. 全幅群马日出 Hero -->
     <section class="ny-hero-visual">
-      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101g" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
+      <img class="ny-hero-bg" src="./assets/ny-hero-gunma.jpg?v=20270101h" decoding="async" alt="日本群马县前桥市元旦清晨新年驿传起跑氛围" />
       <div class="ny-hero-scrim" aria-hidden="true"></div>
       <div class="ny-festive-layer" aria-hidden="true">
         <span class="ny-mote" style="left:10%;width:8px;height:8px;--ny-dur:8.5s;--ny-delay:0s;--ny-drift:28px;"></span>
@@ -2443,7 +2444,7 @@ export async function initNewYearTab(containerEl) {
       <!-- D. 箱根毕业明星横幅 + 筛选画廊 -->
       <section id="ny-alumni-section">
         <div class="ny-alumni-banner">
-          <img src="./assets/ny-banner-alumni.jpg?v=20270101g" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
+          <img src="./assets/ny-banner-alumni.jpg?v=20270101h" loading="lazy" decoding="async" alt="群马冬日山岭与驿传接力绶带主题日系插画" />
           <div class="ny-alumni-scrim" aria-hidden="true"></div>
           <div class="ny-alumni-banner-copy">
             <span class="ny-dot-label light"><span class="dot"></span>Hakone → Corporate</span>
@@ -3555,7 +3556,7 @@ export async function initNewYearTab(containerEl) {
       }
     }
 
-    if (state.viewMode === "live" && cur.raceMode === "live" && !cur.isPreview && leg && leg.leg !== state.activeLeg) {
+    if (!state.userBrowsedLeg && state.viewMode === "live" && cur.raceMode === "live" && !cur.isPreview && leg && leg.leg !== state.activeLeg) {
       state.activeLeg = leg.leg;
       update3dActiveLeg();
       renderLegBadges();
@@ -3628,6 +3629,7 @@ export async function initNewYearTab(containerEl) {
     const leg = legs.find((l) => l.leg === legNum);
     if (!leg) return;
     state.activeLeg = legNum;
+    state.userBrowsedLeg = true;
     if (!state.previewLive && state.viewMode === "sim") {
       state.simMin = Number(leg.startTimeMin || 0);
       q("[data-ny-slider]").value = String(state.simMin);
@@ -3854,7 +3856,10 @@ export async function initNewYearTab(containerEl) {
     btn.setAttribute("aria-expanded", String(willOpen));
     btn.textContent = willOpen ? "收起样式 ▴" : "样式设置 ▾";
   });
-  q("[data-ny-live-refresh]")?.addEventListener("click", () => pollLive(true));
+  q("[data-ny-live-refresh]")?.addEventListener("click", () => {
+    state.userBrowsedLeg = false;
+    pollLive(true);
+  });
   root.querySelectorAll("[data-ny-basemap]").forEach((b) => {
     b.addEventListener("click", () => {
       root.querySelectorAll("[data-ny-basemap]").forEach((x) => x.classList.remove("active"));
@@ -3901,6 +3906,7 @@ export async function initNewYearTab(containerEl) {
       const toggleBtn = q("[data-ny-sim-toggle]");
       if (state.viewMode === "live") {
         stopSim();
+        state.userBrowsedLeg = false;
         if (drawer) drawer.hidden = true;
         if (toggleBtn) { toggleBtn.setAttribute("aria-expanded", "false"); toggleBtn.textContent = "模拟演练 ▾"; }
       } else {
@@ -4022,7 +4028,7 @@ export async function initNewYearTab(containerEl) {
         if (state.live.mode === "live" && !state.userOverrodeMode && state.viewMode !== "live") {
           state.viewMode = "live";
         }
-        if (state.live.mode === "live" && state.viewMode === "live") {
+        if (state.live.mode === "live" && state.viewMode === "live" && (force || !state.userBrowsedLeg)) {
           state.activeLeg = Number(state.live.leg || state.activeLeg);
           update3dActiveLeg();
           renderLegBadges();

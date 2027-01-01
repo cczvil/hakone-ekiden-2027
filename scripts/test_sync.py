@@ -450,16 +450,16 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn('id="open-group-qr-btn"', html)
         self.assertIn('id="group-qr-modal"', html)
         self.assertTrue((sync_live.ROOT / "assets" / "group-qr-2027.jpg").is_file())
-        self.assertIn("styles.css?v=20270101g", html)
-        self.assertIn("app.js?v=20270101g", html)
+        self.assertIn("styles.css?v=20270101h", html)
+        self.assertIn("app.js?v=20270101h", html)
         self.assertIn('id="athlete-modal"', html)
         self.assertIn('id="athlete-modal-backdrop"', html)
         app_js = (sync_live.ROOT / "app.js").read_text(encoding="utf-8")
-        self.assertIn("./data/athletes.json?v=20270101g", app_js)
-        self.assertIn("./data/route-geojson.json?v=20270101g", app_js)
-        self.assertIn("./data/replay-2026.json?v=20270101g", app_js)
+        self.assertIn("./data/athletes.json?v=20270101h", app_js)
+        self.assertIn("./data/route-geojson.json?v=20270101h", app_js)
+        self.assertIn("./data/replay-2026.json?v=20270101h", app_js)
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
-        self.assertIn("newyear-route-geojson.json?v=20270101g", ny_js)
+        self.assertIn("newyear-route-geojson.json?v=20270101h", ny_js)
         self.assertIn("ny-sun-mark", html)
 
     def test_3d_terrain_suite_integrity(self) -> None:
@@ -777,8 +777,8 @@ class TestSyncLive(unittest.TestCase):
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
 
         self.assertIn('id="live-leaderboard"', html)
-        self.assertIn("styles.css?v=20270101g", html)
-        self.assertIn("app.js?v=20270101g", html)
+        self.assertIn("styles.css?v=20270101h", html)
+        self.assertIn("app.js?v=20270101h", html)
         self.assertIn(".ml-runner-pill", css)
         self.assertIn(".chip-btn.chip-btn-live.active", css)
         self.assertIn("HAKONE_SPOTLIGHT_POOL", app_js)
@@ -789,7 +789,7 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn("data-ny-live-lb", ny_js)
         self.assertIn("buildNyMapRunners", ny_js)
         self.assertIn("renderNyLiveLeaderboard", ny_js)
-        self.assertIn("?v=20270101g", ny_js)
+        self.assertIn("?v=20270101h", ny_js)
 
     def test_tip_modal_live_first_rankings_and_clean_map_footer(self) -> None:
         wx_qr = sync_live.ROOT / "assets" / "tip-wechat.jpg"
@@ -831,9 +831,11 @@ class TestSyncLive(unittest.TestCase):
         self.assertIn("setupSocialQrModal", app_js)
         self.assertIn("detectHakoneAutoGunWindow", app_js)
         self.assertIn("isAutoGun", app_js)
+        self.assertIn("userBrowsedLeg", app_js)
         self.assertNotIn("分钟前校准", app_js)
         ny_js = (sync_live.ROOT / "js" / "newyear.js").read_text(encoding="utf-8")
         self.assertIn("isAutoGun", ny_js)
+        self.assertIn("userBrowsedLeg", ny_js)
         self.assertNotIn("分钟前校准", ny_js)
 
     def test_jaic_toyota_variants_no_collision(self) -> None:

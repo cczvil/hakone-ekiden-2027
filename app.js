@@ -1,7 +1,7 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101g";
-import { Hakone3DMap } from "./js/map3d.js?v=20270101g";
-import { initNewYearTab } from "./js/newyear.js?v=20270101g";
-import { setSplitFlap } from "./js/flipclock.js?v=20270101g";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101h";
+import { Hakone3DMap } from "./js/map3d.js?v=20270101h";
+import { initNewYearTab } from "./js/newyear.js?v=20270101h";
+import { setSplitFlap } from "./js/flipclock.js?v=20270101h";
 
 const HAKONE_SPOTLIGHT_POOL = ["aoyama", "komazawa", "waseda", "kokugakuin", "chuo"];
 
@@ -53,7 +53,7 @@ const state = {
   map3d: null,
   myTeamId: localStorage.getItem(MY_TEAM_KEY) || "",
   quizAnswers: { vibe: "triple", moment: "mountain", color: "red" },
-  day: "outbound", activeLegNum: 1, focusedNodeKey: null,
+  day: "outbound", activeLegNum: 1, userBrowsedLeg: false, focusedNodeKey: null,
   viewMode: "live", liveLbExpanded: false, simMinutes: 0, simPlaying: false, simTimer: null,
   pollTimer: null, liveTickTimer: null, countdownTimer: null, userOverrodeMode: false,
   rankEdition: "103", rankFocusTeamId: null, rankRevealCount: 5, rankReplayTimer: null,
@@ -997,7 +997,7 @@ function updateRunnersAndTicker(opts = {}) {
   updateLegendElevation(ev);
 
   // 实时模式下如推进公里数跨区，同步更新高亮区间与右侧伴看栏
-  if (state.viewMode === "live" && cur.raceMode === "live" && leg.leg !== state.activeLegNum) {
+  if (!state.userBrowsedLeg && state.viewMode === "live" && cur.raceMode === "live" && leg.leg !== state.activeLegNum) {
     state.activeLegNum = leg.leg;
     if (state.map3d?.ready) state.map3d.updateActiveLegStyle(cur.day, leg.leg);
     renderMapSvgBadges();
@@ -1099,6 +1099,7 @@ function selectLeg(num) {
   if (!leg) return;
   if (leg.day !== state.day) { state.day = leg.day; syncDayTabs(); }
   state.activeLegNum = num;
+  state.userBrowsedLeg = true;
   if (state.viewMode === "sim") { state.simMinutes = leg.startTimeMin; $("sim-slider").value = String(state.simMinutes); }
   else if (state.viewMode === "replay" && state.replay2026) {
     const leaderTeam = state.replay2026.teams[0];
@@ -1120,7 +1121,7 @@ function syncDayTabs() {
 function ensureAthletesLoaded() {
   if (state.athletes) return Promise.resolve(state.athletes);
   if (state.athletesPromise) return state.athletesPromise;
-  state.athletesPromise = fetch("./data/athletes.json?v=20270101g")
+  state.athletesPromise = fetch("./data/athletes.json?v=20270101h")
     .then((r) => {
       if (!r.ok) throw new Error("选手档案加载失败");
       return r.json();
@@ -1146,7 +1147,7 @@ function ensureAthletesLoaded() {
 function ensureReplayLoaded() {
   if (state.replay2026) return Promise.resolve(state.replay2026);
   if (state.replayPromise) return state.replayPromise;
-  state.replayPromise = fetch("./data/replay-2026.json?v=20270101g")
+  state.replayPromise = fetch("./data/replay-2026.json?v=20270101h")
     .then((r) => {
       if (!r.ok) throw new Error("回放数据加载失败");
       return r.json();
@@ -1910,7 +1911,10 @@ function bindEvents() {
     btn.setAttribute("aria-expanded", String(willOpen));
     btn.textContent = willOpen ? "收起样式 ▴" : "样式设置 ▾";
   });
-  $("live-refresh-btn")?.addEventListener("click", () => pollLive(true));
+  $("live-refresh-btn")?.addEventListener("click", () => {
+    state.userBrowsedLeg = false;
+    pollLive(true);
+  });
   $("ny-live-banner-btn")?.addEventListener("click", () => {
     switchTab("newyear");
     setTimeout(() => {
@@ -1937,10 +1941,10 @@ function bindEvents() {
   }));
   document.querySelectorAll(".station-node.clickable").forEach((n) => n.addEventListener("click", () => focusLandmarkNode(n.dataset.nodeKey)));
   document.querySelectorAll(".day-tab").forEach((b) => b.addEventListener("click", () => {
-    state.day = b.dataset.day; state.activeLegNum = state.day === "outbound" ? 1 : 6; state.focusedNodeKey = null; state.simMinutes = 0; state.replayElapsedSec = 0; $("sim-slider").value = "0";
+    state.day = b.dataset.day; state.activeLegNum = state.day === "outbound" ? 1 : 6; state.userBrowsedLeg = true; state.focusedNodeKey = null; state.simMinutes = 0; state.replayElapsedSec = 0; $("sim-slider").value = "0";
     syncDayTabs(); syncReplayBounds(); if (state.map3d?.ready) state.map3d.updateActiveLegStyle(state.day, state.activeLegNum); renderMapSvgBadges(); renderLegPillsAndDetail(); state._lastTickerDomMs = 0; updateRunnersAndTicker({ fast: false });
   }));
-  $("mode-live-btn").addEventListener("click", () => setViewMode("live", true));
+  $("mode-live-btn").addEventListener("click", () => { state.userBrowsedLeg = false; setViewMode("live", true); });
   $("mode-sim-btn").addEventListener("click", () => setViewMode("sim", true));
   $("mode-replay-btn")?.addEventListener("click", () => setViewMode("replay", true));
   $("sim-tools-toggle")?.addEventListener("click", () => {
@@ -2092,7 +2096,7 @@ function setTipChannel(channel) {
   const img = $("tip-qr-img");
   const hint = $("tip-qr-hint");
   if (img) {
-    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101g" : "./assets/tip-wechat.jpg?v=20270101g";
+    img.src = isAlipay ? "./assets/tip-alipay.jpg?v=20270101h" : "./assets/tip-wechat.jpg?v=20270101h";
     img.alt = isAlipay ? "支付宝收款码" : "微信收款码";
     img.width = isAlipay ? 560 : 420;
     img.height = isAlipay ? 560 : 420;
@@ -2135,7 +2139,7 @@ function setSocialChannel(channel) {
   const hint = $("social-qr-hint");
   const copyBtn = $("social-copy-btn");
   if (img) {
-    img.src = isDouyin ? "./assets/social-douyin-qr.jpg?v=20270101g" : "./assets/social-xhs-qr.jpg?v=20270101g";
+    img.src = isDouyin ? "./assets/social-douyin-qr.jpg?v=20270101h" : "./assets/social-xhs-qr.jpg?v=20270101h";
     img.alt = isDouyin ? "抖音主页二维码" : "小红书主页二维码";
     img.width = isDouyin ? 580 : 600;
     img.height = isDouyin ? 866 : 819;
@@ -2370,7 +2374,7 @@ async function init() {
       fetch(`./data/live-status.json?t=${Date.now()}`, { cache: "no-store" }),
       fetch("./data/rankings.json"),
       fetch("./data/entries.json"),
-      fetch("./data/route-geojson.json?v=20270101g"),
+      fetch("./data/route-geojson.json?v=20270101h"),
     ]);
     if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();
