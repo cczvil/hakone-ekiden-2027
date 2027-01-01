@@ -2,7 +2,7 @@ import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from
 import { Hakone3DMap } from "./js/map3d.js?v=20270101l";
 import { initNewYearTab } from "./js/newyear.js?v=20270101l";
 import { setSplitFlap } from "./js/flipclock.js?v=20270101l";
-import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102c";
+import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102d";
 
 const HAKONE_SPOTLIGHT_POOL = ["aoyama", "komazawa", "waseda", "kokugakuin", "chuo"];
 

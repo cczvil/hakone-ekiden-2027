@@ -4,7 +4,7 @@
  * - 自带独立样式注入（#shoes-styles），不干扰主站原有未提交 CSS 改动。
  */
 
-const CATALOG_URL = "./data/shoes-catalog.json?v=20270102c";
+const CATALOG_URL = "./data/shoes-catalog.json?v=20270102d";
 const STYLE_ID = "shoes-styles";
 
 let _catalog = null;

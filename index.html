@@ -18,8 +18,13 @@
   <link rel="stylesheet" href="./styles.css?v=20270101l" />
   <style>
     @media (max-width: 900px) {
-      .mobile-bottom-nav { grid-template-columns: repeat(6, 1fr) !important; }
-      .mobile-bottom-nav .mb-tab { font-size: 10.5px; padding: 4px 2px; gap: 3px; }
+      .mobile-bottom-nav {
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        grid-auto-flow: column !important;
+      }
+      .mobile-bottom-nav .mb-tab {
+        min-width: 0; overflow: hidden; font-size: 10.5px; padding: 4px 1px; gap: 3px;
+      }
     }
     .tip-afdian-btn {
       display: flex; align-items: center; justify-content: center; gap: 6px;
@@ -1013,11 +1018,13 @@
       <div class="footer-links">
         <span>整理与维护：<strong class="nowrap">@Zev带你看比赛</strong>（<span class="nowrap">小红书</span> / <span class="nowrap">抖音</span>）</span>
         <span aria-hidden="true">·</span>
-        <span>hakone.zwtravel.lol</span>
+        <span>主站：<a href="https://hakone.zwtravel.lol" style="color:inherit;text-decoration:underline;text-underline-offset:2px">hakone.zwtravel.lol</a></span>
+        <span aria-hidden="true">·</span>
+        <span>备用线路（部分地区/5G 打不开主站可分享）：<a href="https://live.zwtravel.lol" style="color:inherit;text-decoration:underline;text-underline-offset:2px">live.zwtravel.lol</a></span>
       </div>
     </div>
   </footer>
 
-  <script type="module" src="./app.js?v=20270102c"></script>
+  <script type="module" src="./app.js?v=20270102d"></script>
 </body>
 </html>
