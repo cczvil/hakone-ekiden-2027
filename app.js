@@ -1,6 +1,6 @@
 import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101l";
 import { setSplitFlap } from "./js/flipclock.js?v=20270101l";
-import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102zb";
+import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270103c";
 
 const HAKONE_SPOTLIGHT_POOL = ["waseda", "aoyama", "kokugakuin", "chuo", "komazawa"];
 
@@ -196,7 +196,7 @@ function switchTab(tab, updateHash = true) {
   }
   if (tab === "newyear" && !state.newYearInitialized) {
     state.newYearInitialized = true;
-    import("./js/newyear.js?v=20270102zb")
+    import("./js/newyear.js?v=20270103c")
       .then((mod) => mod.initNewYearTab($("newyear-root")))
       .catch((err) => {
         state.newYearInitialized = false;

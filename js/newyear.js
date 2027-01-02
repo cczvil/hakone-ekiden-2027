@@ -5,7 +5,7 @@
  */
 
 import { setSplitFlap } from "./flipclock.js?v=20270101l";
-import { ensureShoesCatalog, renderShoeInlineChip, mountShoesShowcase } from "./shoes.js?v=20270102zb";
+import { ensureShoesCatalog, renderShoeInlineChip, mountShoesShowcase } from "./shoes.js?v=20270103c";
 
 const NY_SPOTLIGHT_POOL = ["gmo", "toyota", "asahi", "honda", "fujitsu", "sg_holdings", "logisteed"];
 const NY_LEG_STARS = {

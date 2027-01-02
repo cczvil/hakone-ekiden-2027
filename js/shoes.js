@@ -4,7 +4,7 @@
  * - 自带独立样式注入（#shoes-styles），不干扰主站原有未提交 CSS 改动。
  */
 
-const CATALOG_URL = "./data/shoes-catalog.json?v=20270102zb";
+const CATALOG_URL = "./data/shoes-catalog.json?v=20270103c";
 const STYLE_ID = "shoes-styles";
 
 let _catalog = null;
@@ -258,14 +258,18 @@ function ensureStyles() {
 
 /* ========== 一级装备分类栏 & 双赛事明星分区 ========== */
 .equip-cat-bar {
-  display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; margin-bottom: 12px;
-  -webkit-overflow-scrolling: touch; scrollbar-width: thin; border-bottom: 1px solid #E5E7EB;
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 12px; margin-bottom: 12px;
+  border-bottom: 1px solid #E5E7EB; scroll-margin-top: 84px;
 }
 .equip-cat-btn {
   flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
-  padding: 8px 14px; border-radius: 999px; border: 1px solid #D1D5DB;
+  padding: 7px 13px; border-radius: 999px; border: 1px solid #D1D5DB;
   background: #FFFFFF; color: #1F2937; font-size: 13px; font-weight: 800; cursor: pointer;
   white-space: nowrap; transition: all .15s ease;
+}
+@media (max-width: 640px) {
+  .equip-cat-bar { gap: 6px; padding-bottom: 10px; }
+  .equip-cat-btn { padding: 6px 10px; font-size: 12px; gap: 4px; }
 }
 .equip-cat-btn:hover { border-color: #991B1B; color: #991B1B; }
 .equip-cat-btn.active {
@@ -364,14 +368,14 @@ function ensureStyles() {
 }
 .hsp-more-btn:hover { background: rgba(245, 210, 120, 0.26); transform: translateY(-1px); }
 .hsp-track {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px;
 }
 @media (max-width: 1080px) {
   .hsp-track {
     display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px;
-    padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+    padding-bottom: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
   }
-  .hsp-card { flex: 0 0 188px; scroll-snap-align: start; }
+  .hsp-card { flex: 0 0 168px; scroll-snap-align: start; }
 }
 .hsp-card {
   display: flex; flex-direction: column; border-radius: 14px; overflow: hidden;
@@ -381,19 +385,28 @@ function ensureStyles() {
 }
 .hsp-card:hover { transform: translateY(-2px); border-color: rgba(245, 210, 120, 0.65); background: rgba(255, 255, 255, 0.1); }
 .hsp-stage {
-  height: 106px; display: flex; align-items: center; justify-content: center; padding: 10px; position: relative;
+  height: 112px; display: flex; align-items: center; justify-content: center; padding: 10px; position: relative;
   background: radial-gradient(120px 60px at 50% 60%, rgba(243,204,111,0.22), rgba(185,28,28,0.24) 60%, transparent 85%);
 }
-.hsp-stage img { max-width: 92%; max-height: 86px; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0,0,0,0.68)); }
-.hsp-tag {
-  position: absolute; top: 8px; left: 8px; z-index: 2; padding: 2px 7px; border-radius: 6px;
-  font-size: 10px; font-weight: 800; background: rgba(0,0,0,0.68); color: #FDE68A;
-  border: 1px solid rgba(245,210,120,0.42);
+.hsp-stage.is-light {
+  background: radial-gradient(130px 70px at 50% 55%, #FFFFFF 0%, #F1ECE3 100%);
+  padding: 8px;
 }
-.hsp-body { padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.hsp-stage img { max-width: 92%; max-height: 92px; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0,0,0,0.68)); }
+.hsp-stage.is-light img { max-width: 88%; max-height: 94px; border-radius: 6px; filter: none; }
+.hsp-tag {
+  position: absolute; top: 7px; left: 7px; z-index: 2; padding: 2px 7px; border-radius: 6px;
+  font-size: 9.5px; font-weight: 800; background: rgba(0,0,0,0.72); color: #FDE68A;
+  border: 1px solid rgba(245,210,120,0.42); max-width: calc(100% - 14px);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hsp-body { padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .hsp-runner-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.hsp-runner-name { font-size: 12px; font-weight: 800; color: #FFF8E7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hsp-shoe-name { font-size: 13px; font-weight: 900; color: #FFFFFF; line-height: 1.2; }
+.hsp-runner-name { font-size: 11.5px; font-weight: 800; color: #F5D278; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hsp-shoe-name {
+  font-size: 12.5px; font-weight: 900; color: #FFFFFF; line-height: 1.28;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
 .hsp-meta { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: #F5D278; font-weight: 700; }
 
 .shoe-modal-runner {
@@ -1043,31 +1056,63 @@ export async function mountHomeShoesPreview(containerEl) {
   if (!containerEl) return;
   const cat = await ensureShoesCatalog();
   if (!cat) return;
+  const gearById = new Map((cat.gear || []).map((g) => [g.gearId, g]));
   const featured = [
-    { shoeId: "asics-metaspeed-tokyo", runner: "工藤慎作", tag: "箱根5区 · 名侦探" },
-    { shoeId: "adidas-adios-pro-evo-3", runner: "黑田朝日", tag: "新年5区赏" },
-    { shoeId: "asics-metaspeed-tokyo", runner: "小野知大", tag: "新年7区赏" },
-    { shoeId: "adidas-adios-pro-evo-3", runner: "铃木琉胤", tag: "箱根2区 · 早稻田" },
-    { shoeId: "adidas-adios-pro-evo-3", runner: "榅山一飒", tag: "箱根1区 · 青学大" },
-    { shoeId: "adidas-adios-pro-evo-3", runner: "高石树", tag: "箱根5区 · 国学院" },
+    { kind: "shoe", id: "asics-metaspeed-tokyo", runner: "工藤慎作", tag: "箱根5区赏" },
+    { kind: "shoe", id: "adidas-adios-pro-evo-3", runner: "黑田朝日", tag: "新年5区赏" },
+    { kind: "gear", id: "gear-asics-ekiden", subLabel: "早稻田同系背心", tag: "队服同系" },
+    { kind: "gear", id: "gear-kaze-jacket", subLabel: "清濑灰二风格", tag: "强风联名" },
+    { kind: "gear", id: "gear-energy-gel", subLabel: "补给刚需", tag: "康比特官方" },
+    { kind: "gear", id: "gear-decathlon-gloves", subLabel: "触屏防风保暖", tag: "冬跑必入" },
+    { kind: "gear", id: "gear-decathlon-belt", subLabel: "胸腰两用轻便", tag: "迪卡侬" },
+    { kind: "gear", id: "gear-sapporo-beer", subLabel: "103回限定包装", tag: "日本直邮" },
+    { kind: "gear", id: "gear-kaze-book", subLabel: "三浦紫苑原作", tag: "正版小说" },
+    { kind: "gear", id: "gear-our-hakone-book", subLabel: "池井户润长篇", tag: "官方正版" },
   ];
+
+  const getMinPrice = (buy = {}) => {
+    const nums = [buy.jdPrice, buy.tbPrice, buy.pddPrice].map(Number).filter((n) => n > 0);
+    if (!nums.length) return "";
+    const min = Math.min(...nums);
+    return `¥${Number.isInteger(min) ? min : min.toFixed(1).replace(/\.0$/, "")} 起`;
+  };
+
   const cardsHtml = featured.map((f) => {
-    const s = cat._shoeById.get(f.shoeId);
-    if (!s) return "";
-    const shortPrice = (s.buy?.priceRef || "").match(/¥[\d,]+/)?.[0] || "";
+    if (f.kind === "shoe") {
+      const s = cat._shoeById.get(f.id);
+      if (!s) return "";
+      const pTxt = getMinPrice(s.buy) || "查价格";
+      return `
+        <button type="button" class="hsp-card" data-open-shoe="${esc(s.shoeId)}" data-shoe-runner="${esc(f.runner)}">
+          <div class="hsp-stage">
+            <span class="hsp-tag">${esc(f.tag)}</span>
+            <img src="${esc(s.image)}" alt="${esc(s.brand)} ${esc(s.shortName)}" loading="lazy" />
+          </div>
+          <div class="hsp-body">
+            <div class="hsp-runner-row">
+              ${renderRunnerAvatar(f.runner, 20)}
+              <span class="hsp-runner-name">${esc(f.runner)}</span>
+            </div>
+            <div class="hsp-shoe-name">${esc(s.brand)} ${esc(s.shortName)}</div>
+            <div class="hsp-meta"><span>${esc(pTxt)}</span><span>比价 →</span></div>
+          </div>
+        </button>`;
+    }
+    const g = gearById.get(f.id);
+    if (!g) return "";
+    const pTxt = getMinPrice(g.buy) || "去看看";
     return `
-      <button type="button" class="hsp-card" data-open-shoe="${esc(s.shoeId)}" data-shoe-runner="${esc(f.runner)}">
-        <div class="hsp-stage">
+      <button type="button" class="hsp-card" data-open-gear="${esc(g.gearId)}">
+        <div class="hsp-stage is-light">
           <span class="hsp-tag">${esc(f.tag)}</span>
-          <img src="${esc(s.image)}" alt="${esc(s.brand)} ${esc(s.shortName)}" loading="lazy" />
+          <img src="${esc(g.image)}" alt="${esc(g.name)}" loading="lazy" />
         </div>
         <div class="hsp-body">
           <div class="hsp-runner-row">
-            ${renderRunnerAvatar(f.runner, 22)}
-            <span class="hsp-runner-name">${esc(f.runner)}</span>
+            <span class="hsp-runner-name">${esc(f.subLabel || g.category)}</span>
           </div>
-          <div class="hsp-shoe-name">${esc(s.brand)} ${esc(s.shortName)}</div>
-          <div class="hsp-meta"><span>${esc(shortPrice || "查价格")}</span><span>比价/同款 →</span></div>
+          <div class="hsp-shoe-name">${esc(g.name)}</div>
+          <div class="hsp-meta"><span>${esc(pTxt)}</span><span>直达 →</span></div>
         </div>
       </button>`;
   }).join("");
@@ -1075,13 +1120,42 @@ export async function mountHomeShoesPreview(containerEl) {
   containerEl.innerHTML = `
     <div class="hsp-head">
       <div>
-        <div class="hsp-kicker">🏔️ 箱根×新年 · 明星同款装备</div>
-        <h3 class="hsp-title">战靴 · 装备 · 三平台比价</h3>
+        <div class="hsp-kicker">🏔️ 箱根×新年 · 精选同款与人气好物</div>
+        <h3 class="hsp-title">战靴 · 队服 · 冬训好物 · 必读书单</h3>
       </div>
-      <button type="button" class="hsp-more-btn" data-go-tab="shoes">进入装备库 →</button>
+      <button type="button" class="hsp-more-btn" data-go-tab="shoes">全部装备 →</button>
     </div>
     <div class="hsp-track">${cardsHtml}</div>
   `;
+}
+
+export async function openGearModal(gearId) {
+  const cat = await ensureShoesCatalog();
+  if (!cat) return;
+  const g = (cat.gear || []).find((x) => x.gearId === gearId);
+  if (!g) return;
+  const modal = document.getElementById("shoe-modal");
+  const backdrop = document.getElementById("shoe-modal-backdrop");
+  const body = document.getElementById("shoe-modal-body");
+  if (!modal || !backdrop || !body) return;
+  const b = g.buy || {};
+  body.innerHTML = `
+    <div class="shoe-modal-stage" style="background:radial-gradient(240px 120px at 50% 55%, #FFFFFF 0%, #EFEAE0 100%);">
+      <button id="shoe-modal-close-inner" class="shoe-modal-close" type="button" aria-label="关闭装备弹窗">✕</button>
+      <img src="${esc(g.image)}" alt="${esc(g.name)}" loading="lazy" decoding="async" style="border-radius:10px;filter:drop-shadow(0 10px 18px rgba(15,23,42,0.18));" />
+    </div>
+    <div class="shoe-modal-body">
+      <div class="shoe-modal-runner" style="color:#92400E;">${esc(g.brand)} · ${esc(g.badge || g.category)}</div>
+      <h3 class="shoe-modal-title">${esc(g.name)}</h3>
+      <div class="shoe-modal-hl">${esc(g.subtitle || "")}</div>
+      ${b.priceRef ? `<div class="shoe-modal-retail">参考价格：<strong>${esc(b.priceRef)}</strong></div>` : ""}
+      ${renderBuyButtons(g, { isGear: true })}
+      <p class="shoe-modal-note">${esc(cat.disclaimer || "部分链接含推广返佣，不影响您的购买价格。")}</p>
+    </div>
+  `;
+  body.querySelector("#shoe-modal-close-inner")?.addEventListener("click", closeShoeModal);
+  backdrop.hidden = false;
+  modal.hidden = false;
 }
 
 export async function openShoeModal(shoeId, runnerName = "") {
@@ -1141,6 +1215,13 @@ export function bindShoeGlobalEvents() {
       const cat = await ensureShoesCatalog();
       const srv = (cat?.services || []).find((x) => x.serviceId === openSrvBtn.dataset.openService);
       if (srv) openServiceModal(srv);
+      return;
+    }
+    const openGearBtn = e.target.closest("[data-open-gear]");
+    if (openGearBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openGearModal(openGearBtn.dataset.openGear);
       return;
     }
     const openBtn = e.target.closest("[data-open-shoe]");
