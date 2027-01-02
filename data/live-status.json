@@ -3,11 +3,11 @@
   "mode": "live",
   "day": "outbound",
   "leg": 2,
-  "checkpoint": "鹤见中继所附近（21.66km）",
-  "km": 21.66,
-  "paceMinPerKm": 2.93,
-  "timestamp": "2027-01-02T08:05:23+08:00",
-  "timeCst": "08:05",
+  "checkpoint": "鹤见中继所附近（22.41km）",
+  "km": 22.41,
+  "paceMinPerKm": 2.89,
+  "timestamp": "2027-01-02T08:07:34+08:00",
+  "timeCst": "08:07",
   "source": "ntv_live_gps",
   "sourceLabel": "日テレ官方实时GPS",
   "packOnly": true,
@@ -31,7 +31,7 @@
       "gap": "集团"
     }
   ],
-  "note": "08:05 CST 日テレ官方实时 GPS：第 2 区领先集团行至 21.66 km（瞬时 20.4 km/h，约 2:56/km），待官方放开全队分列 GPS / 通过中继所后自动显示实时排名。",
+  "note": "08:07 CST 日テレ官方实时 GPS：第 2 区领先集团行至 22.41 km（瞬时 20.8 km/h，约 2:53/km），待官方放开全队分列 GPS / 通过中继所后自动显示实时排名。",
   "snapshot": {
     "image": "./assets/live-snap-20270102-leg1.jpg?v=20270102j",
     "title": "07:25 直播实拍参考 · 1区 8.06 km",
