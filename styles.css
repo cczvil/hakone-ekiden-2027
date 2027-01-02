@@ -1712,14 +1712,17 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   transform: translateY(-1px);
 }
 
-/* ========== 热咖啡赞赏鸣谢栏 ========== */
+/* ========== 热咖啡赞赏鸣谢栏（磨砂透明玻璃面板） ========== */
 .supporters-wall {
   max-width: 1260px;
   margin: 12px auto 0;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #FFFBEB;
-  border: 1px solid rgba(217, 119, 6, 0.28);
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 250, 240, 0.42) 100%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.94);
   min-width: 0;
 }
 .supporters-head {
@@ -1787,18 +1790,21 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   gap: 8px;
 }
 .sup-rank-row {
-  background: #FFFFFF;
-  border: 1px solid rgba(217, 119, 6, 0.2);
-  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.50);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 12px;
   padding: 8px 10px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 .sup-rank-row.is-top1 {
-  background: linear-gradient(135deg, #FFFDF5 0%, #FEF3C7 100%);
-  border-color: rgba(217, 119, 6, 0.48);
-  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.1);
+  background: linear-gradient(135deg, rgba(255, 253, 240, 0.74) 0%, rgba(254, 243, 199, 0.46) 100%);
+  border-color: rgba(245, 185, 66, 0.62);
+  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.94);
 }
 .sup-rank-top {
   display: flex;
@@ -1914,7 +1920,8 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   gap: 4px;
   padding: 2px;
   border-radius: 999px;
-  background: rgba(120, 53, 15, 0.08);
+  background: rgba(255, 255, 255, 0.46);
+  border: 1px solid rgba(255, 255, 255, 0.72);
 }
 .sup-tab-btn {
   appearance: none;
@@ -1939,7 +1946,7 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   appearance: none;
   flex-shrink: 0;
   border: 1px solid rgba(217, 119, 6, 0.45);
-  background: #FFF7ED;
+  background: rgba(255, 247, 237, 0.76);
   color: #B45309;
   font: inherit;
   font-size: 11px;
@@ -2008,7 +2015,7 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   font-size: 12px;
   font-weight: 700;
   color: #451A03;
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.66);
   border: 1px solid rgba(217, 119, 6, 0.34);
   border-radius: 999px;
   padding: 5px 10px;
@@ -2111,6 +2118,63 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   border-color: #CBD5E1;
   color: #475569;
   cursor: default;
+}
+.sup-cheer-stage {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding-left: 26px;
+  margin-top: -1px;
+  margin-bottom: -3px;
+  min-height: 26px;
+  pointer-events: none;
+}
+.sup-cheer-fans {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  line-height: 0;
+}
+@keyframes cheerFanBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-2.5px) rotate(-3deg); }
+  70% { transform: translateY(-1px) rotate(3deg); }
+}
+.cheer-fan-svg {
+  width: 24px;
+  height: 26px;
+  display: block;
+  overflow: visible;
+  transform-origin: center bottom;
+  animation: cheerFanBounce 1.55s ease-in-out infinite;
+}
+.cheer-fan-svg:nth-child(2) { animation-delay: 0.24s; }
+.cheer-fan-svg:nth-child(3) { animation-delay: 0.48s; }
+@media (prefers-reduced-motion: reduce) {
+  .cheer-fan-svg { animation: none; }
+}
+.sup-cheer-chant {
+  font-size: 10px;
+  font-weight: 700;
+  color: #78350F;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(217, 119, 6, 0.22);
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+.mco-cheer-stage {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding-left: 20px;
+  margin: -1px 0 -2px;
+  pointer-events: none;
+}
+.mco-cheer-stage .cheer-fan-svg {
+  width: 16px;
+  height: 17px;
 }
 .sup-bar-track {
   width: 100%;
@@ -2348,12 +2412,12 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   max-width: calc(100% - 62px);
   padding: 8px 10px;
   border-radius: 12px;
-  background: rgba(17, 20, 27, 0.8);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(253, 230, 138, 0.38);
+  background: rgba(15, 18, 28, 0.56);
+  backdrop-filter: blur(16px) saturate(155%);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   color: #F8FAFC;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   font-size: 11.5px;
 }
 .map-cheer-overlay.is-collapsed {
@@ -2495,7 +2559,7 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
 .supporters-more-btn {
   appearance: none;
   border: 1px dashed rgba(217, 119, 6, 0.45);
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.42);
   color: #92400E;
   font: inherit;
   font-size: 11px;
@@ -4142,7 +4206,11 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
 
 /* ========== 站长署名与伴看群精简条 ========== */
 .creator-strip {
-  background: #FAF7F0;
+  background:
+    radial-gradient(circle at 12% 24%, rgba(215, 0, 22, 0.11) 0%, transparent 40%),
+    radial-gradient(circle at 86% 22%, rgba(15, 118, 110, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 48% 92%, rgba(245, 158, 11, 0.15) 0%, transparent 48%),
+    #F6F1E7;
   border-top: 1px solid #E5DFD2;
   padding: 15px 20px;
 }

@@ -3571,6 +3571,85 @@ async function submitCheer(kind, targetId, label, teamId, opts = {}) {
   }
 }
 
+const CHEER_SQUAD_MEMES = {
+  waseda: { flag: "W", sign: "禁摩", chant: "小摩托开道!" },
+  aoyama: { flag: "青", sign: "王者", chant: "绿衫卫冕!" },
+  chuo: { flag: "C", sign: "真红", chant: "高速冲刺!" },
+  komazawa: { flag: "駒", sign: "逆袭", chant: "藤色反击!" },
+  kokugakuin: { flag: "國", sign: "夺冠", chant: "紫白加速!" },
+  juntendo: { flag: "順", sign: "冲!", chant: "红白向前!" },
+  tokyo_nogyo: { flag: "農", sign: "萝卜", chant: "大根舞起!" },
+  toyo: { flag: "鉄", sign: "1秒", chant: "铁绀坚持!" },
+};
+
+function renderCheerSquad(rankIdx, teamColor, teamId, opts = {}) {
+  const count = rankIdx === 0 ? 3 : (rankIdx === 1 ? 2 : (rankIdx === 2 ? 1 : 0));
+  if (count === 0) return "";
+  const compact = Boolean(opts.compact);
+  const col = escapeHtml(teamColor || "#D70016");
+  const meta = CHEER_SQUAD_MEMES[teamId] || { flag: "冲", sign: "冲!", chant: "全员打Call!" };
+  const flagTxt = escapeHtml(meta.flag);
+  const signTxt = escapeHtml(meta.sign);
+
+  const fanFlag = `<svg class="cheer-fan-svg is-flag" viewBox="0 0 32 34" aria-hidden="true">
+    <line x1="25" y1="26" x2="27.5" y2="3.5" stroke="#78350F" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M27.3 4.2 L16.2 6.8 L17.6 13.8 L26.5 11.9 Z" fill="${col}" stroke="rgba(255,255,255,0.85)" stroke-width="0.9"/>
+    <text x="21.6" y="10.8" text-anchor="middle" font-size="6.1" font-weight="900" fill="#FFFFFF" font-family="sans-serif">${flagTxt}</text>
+    <circle cx="11.5" cy="14" r="5" fill="#FDE6C4" stroke="#78350F" stroke-width="0.8"/>
+    <path d="M6.7 12.6 Q11.5 9.8 16.3 12.6" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="9.8" cy="14.5" r="0.75" fill="#1F2937"/>
+    <circle cx="13.2" cy="14.5" r="0.75" fill="#1F2937"/>
+    <path d="M10.1 16.4 Q11.5 17.6 12.9 16.4" fill="none" stroke="#9A3412" stroke-width="0.8" stroke-linecap="round"/>
+    <rect x="7.8" y="19.2" width="7.4" height="8.6" rx="3" fill="${col}" stroke="rgba(255,255,255,0.8)" stroke-width="0.8"/>
+    <path d="M14.8 21 L25.6 19.6" stroke="#FDE6C4" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M8.2 21.2 L4.8 24.4" stroke="#FDE6C4" stroke-width="2.1" stroke-linecap="round"/>
+    <line x1="9.6" y1="27.8" x2="8.8" y2="32.2" stroke="#334155" stroke-width="2.1" stroke-linecap="round"/>
+    <line x1="13.4" y1="27.8" x2="14.3" y2="32.2" stroke="#334155" stroke-width="2.1" stroke-linecap="round"/>
+  </svg>`;
+
+  const fanPom = `<svg class="cheer-fan-svg is-pom" viewBox="0 0 32 34" aria-hidden="true">
+    <path d="M11 19 L5.6 11.4" stroke="#FDE6C4" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M21 19 L26.4 11.4" stroke="#FDE6C4" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="5.2" cy="9.4" r="4.2" fill="#F59E0B"/>
+    <circle cx="5.2" cy="9.4" r="2.2" fill="#FEF3C7"/>
+    <circle cx="26.8" cy="9.4" r="4.2" fill="${col}"/>
+    <circle cx="26.8" cy="9.4" r="2.2" fill="rgba(255,255,255,0.75)"/>
+    <circle cx="16" cy="13.4" r="5" fill="#FDE6C4" stroke="#78350F" stroke-width="0.8"/>
+    <path d="M11.2 12.1 Q16 9.3 20.8 12.1" fill="none" stroke="${col}" stroke-width="1.9" stroke-linecap="round"/>
+    <path d="M13.6 13.7 L14.8 13.1" stroke="#1F2937" stroke-width="0.9" stroke-linecap="round"/>
+    <path d="M17.2 13.1 L18.4 13.7" stroke="#1F2937" stroke-width="0.9" stroke-linecap="round"/>
+    <path d="M14.5 15.7 Q16 17.3 17.5 15.7" fill="none" stroke="#B91C1C" stroke-width="0.9" stroke-linecap="round"/>
+    <rect x="12.1" y="18.6" width="7.8" height="8.4" rx="3" fill="${col}" stroke="rgba(255,255,255,0.8)" stroke-width="0.8"/>
+    <line x1="14.1" y1="27" x2="12.2" y2="31.5" stroke="#334155" stroke-width="2.1" stroke-linecap="round"/>
+    <line x1="17.9" y1="27" x2="19.8" y2="31.5" stroke="#334155" stroke-width="2.1" stroke-linecap="round"/>
+  </svg>`;
+
+  const fanSign = `<svg class="cheer-fan-svg is-sign" viewBox="0 0 32 34" aria-hidden="true">
+    <circle cx="4.5" cy="4.2" r="1.1" fill="#F59E0B"/>
+    <circle cx="27.5" cy="4.6" r="1.1" fill="#F59E0B"/>
+    <rect x="5" y="1.8" width="22" height="10.4" rx="2.6" fill="#FFFDF5" stroke="#D97706" stroke-width="1.3"/>
+    <text x="16" y="9.1" text-anchor="middle" font-size="6.8" font-weight="900" fill="#1F2937" font-family="sans-serif">${signTxt}</text>
+    <line x1="10.5" y1="12.2" x2="11.2" y2="19.2" stroke="#FDE6C4" stroke-width="2" stroke-linecap="round"/>
+    <line x1="21.5" y1="12.2" x2="20.8" y2="19.2" stroke="#FDE6C4" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="16" cy="17.2" r="4.4" fill="#FDE6C4" stroke="#78350F" stroke-width="0.75"/>
+    <circle cx="14.5" cy="17.6" r="0.65" fill="#1F2937"/>
+    <circle cx="17.5" cy="17.6" r="0.65" fill="#1F2937"/>
+    <path d="M14.9 19.2 Q16 20.1 17.1 19.2" fill="none" stroke="#9A3412" stroke-width="0.75" stroke-linecap="round"/>
+    <rect x="12.4" y="21.4" width="7.2" height="6.8" rx="2.6" fill="${col}" stroke="rgba(255,255,255,0.8)" stroke-width="0.75"/>
+    <line x1="14.2" y1="28.2" x2="13.4" y2="32.2" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+    <line x1="17.8" y1="28.2" x2="18.6" y2="32.2" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+
+  const fans = [fanFlag, fanPom, fanSign].slice(0, count).join("");
+  if (compact) {
+    return `<div class="mco-cheer-stage is-rank-${rankIdx + 1}" aria-hidden="true">${fans}</div>`;
+  }
+  return `<div class="sup-cheer-stage is-rank-${rankIdx + 1}" aria-hidden="true">
+    <div class="sup-cheer-fans">${fans}</div>
+    <span class="sup-cheer-chant">📣 ${escapeHtml(meta.chant)}</span>
+  </div>`;
+}
+
 function renderCheerBoards() {
   const wall = $("supporters-wall");
   const mini = $("live-lb-supporters-mini");
@@ -3600,6 +3679,7 @@ function renderCheerBoards() {
         const rankTxt = it.raceRank < 99 ? `往路第${it.raceRank}` : "";
         const subParts = [it.handleText, [rankTxt, awardTxt].filter(Boolean).join("·")].filter(Boolean);
         const subLabel = subParts[0] || "";
+        const cheerStageHtml = it.totalHeat > 0 ? renderCheerSquad(idx, it.color, it.teamId) : "";
         return `
           <div class="sup-rank-row ${idx === 0 && it.totalHeat > 0 ? "is-top1" : ""}">
             <div class="sup-rank-top">
@@ -3610,6 +3690,7 @@ function renderCheerBoards() {
               <span class="sup-rank-heat ${_cheerPulseKey === `team:${it.teamId}` ? "is-pulsing" : ""}">${it.totalHeat} 热度</span>
               <button type="button" class="sup-cheer-btn ${cheered ? "is-cheered" : ""}" data-cheer-kind="team" data-cheer-id="${escapeHtml(it.teamId)}" data-cheer-team="${escapeHtml(it.teamId)}" data-cheer-label="${escapeHtml(it.teamShort)}" ${cheered ? "disabled" : ""}>${cheered ? "✓ 已顶" : "🔥 +1"}</button>
             </div>
+            ${cheerStageHtml}
             <div class="sup-bar-track" aria-hidden="true">
               <div class="sup-bar-fill" style="width:${pct}%;background:${escapeHtml(it.color)}">${idx === 0 && it.totalHeat > 0 ? `<span class="sup-bar-moto">🏍️</span>` : ""}</div>
             </div>
@@ -3654,6 +3735,7 @@ function renderCheerBoards() {
         const badgeHtml = isNY
           ? `<span class="sup-club-pill" style="background:${escapeHtml(col)}">${escapeHtml(pillText)}</span>`
           : `<span class="supporter-team-pill" style="background:${escapeHtml(col)};color:${escapeHtml(fg)}">${escapeHtml(pillText)}</span>`;
+        const cheerStageHtml = it.votes > 0 ? renderCheerSquad(idx, col, it.teamId) : "";
         return `
           <div class="sup-rank-row ${idx === 0 && it.votes > 0 ? "is-top1" : ""}">
             <div class="sup-rank-top">
@@ -3665,6 +3747,7 @@ function renderCheerBoards() {
               <span class="sup-rank-heat ${_cheerPulseKey === `athlete:${it.targetId}` ? "is-pulsing" : ""}">${it.votes} 热度</span>
               <button type="button" class="sup-cheer-btn ${cheered ? "is-cheered" : ""}" data-cheer-kind="athlete" data-cheer-id="${escapeHtml(it.targetId)}" data-cheer-team="${escapeHtml(it.teamId)}" data-cheer-label="${escapeHtml(it.label)}" ${cheered ? "disabled" : ""}>${cheered ? "✓ 已顶" : "🔥 +1"}</button>
             </div>
+            ${cheerStageHtml}
             <div class="sup-bar-track" aria-hidden="true">
               <div class="sup-bar-fill" style="width:${pct}%;background:${escapeHtml(col)}">${idx === 0 && it.votes > 0 ? `<span class="sup-bar-moto">🏍️</span>` : ""}</div>
             </div>
@@ -3830,6 +3913,7 @@ function renderCheerBoards() {
             const iconHtml = tm ? renderUniformSvg(tm, { size: "xs", showTasuki: false }) : "";
             const pct = it.totalHeat > 0 ? Math.max(14, Math.round((it.totalHeat / maxH) * 100)) : 5;
             const cheered = hasCheeredToday("team", it.teamId);
+            const mcoFans = (it.totalHeat > 0 && idx < 3) ? renderCheerSquad(idx, it.color, it.teamId, { compact: true }) : "";
             return `
               <div class="mco-row">
                 <div class="mco-row-top">
@@ -3840,6 +3924,7 @@ function renderCheerBoards() {
                   <span class="mco-heat ${_cheerPulseKey === `team:${it.teamId}` ? "is-pulsing" : ""}">${it.totalHeat}</span>
                   <button type="button" class="mco-cheer-btn ${cheered ? "is-cheered" : ""}" data-mco-cheer-kind="team" data-mco-cheer-id="${escapeHtml(it.teamId)}" data-mco-cheer-team="${escapeHtml(it.teamId)}" data-mco-cheer-label="${escapeHtml(it.teamShort)}" ${cheered ? "disabled" : ""}>${cheered ? "✓" : "🔥+1"}</button>
                 </div>
+                ${mcoFans}
                 <div class="mco-bar"><div class="mco-bar-fill" style="width:${pct}%;background:${escapeHtml(it.color)}"></div></div>
               </div>
             `;
@@ -3856,6 +3941,7 @@ function renderCheerBoards() {
               : `<span class="mco-ath-avatar-fallback" style="background:${escapeHtml(col)}">${escapeHtml(String(it.label || "").slice(0, 1))}</span>`;
             const pct = it.votes > 0 ? Math.max(14, Math.round((it.votes / maxH) * 100)) : 5;
             const cheered = hasCheeredToday("athlete", it.targetId);
+            const mcoFans = (it.votes > 0 && idx < 3) ? renderCheerSquad(idx, col, it.teamId, { compact: true }) : "";
             return `
               <div class="mco-row">
                 <div class="mco-row-top">
@@ -3866,6 +3952,7 @@ function renderCheerBoards() {
                   <span class="mco-heat ${_cheerPulseKey === `athlete:${it.targetId}` ? "is-pulsing" : ""}">${it.votes}</span>
                   <button type="button" class="mco-cheer-btn ${cheered ? "is-cheered" : ""}" data-mco-cheer-kind="athlete" data-mco-cheer-id="${escapeHtml(it.targetId)}" data-mco-cheer-team="${escapeHtml(it.teamId)}" data-mco-cheer-label="${escapeHtml(it.label)}" ${cheered ? "disabled" : ""}>${cheered ? "✓" : "🔥+1"}</button>
                 </div>
+                ${mcoFans}
                 <div class="mco-bar"><div class="mco-bar-fill" style="width:${pct}%;background:${escapeHtml(col)}"></div></div>
               </div>
             `;
