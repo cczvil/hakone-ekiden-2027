@@ -320,7 +320,9 @@ function updateCountdown() {
     $("hero-cd-label").textContent = "距往路正式起跑还有";
   } else if (now < inbound) {
     diff = inbound - now;
-    $("hero-cd-label").textContent = "距复路正式起跑还有";
+    $("hero-cd-label").textContent = state.liveStatus?.champion?.phase === "outbound"
+      ? "往路已决出 · 距复路正式起跑还有"
+      : "距复路正式起跑还有";
   } else {
     diff = 0;
     $("hero-cd-label").textContent = "第 103 回箱根驿传正在进行 / 已圆满落幕";
@@ -675,10 +677,11 @@ function buildHakoneMapRunners(standings, legNum) {
 }
 
 function renderLiveLbRowHtml(item, spotlightIds) {
-  const isLeader = item.rank === 1;
+  const isRetired = Boolean(item.retired || item.gap === "弃权");
+  const isLeader = !isRetired && item.rank === 1;
   const isMyTeam = Boolean(state.myTeamId && item.teamId === state.myTeamId);
   const isSpot = spotlightIds.has(item.teamId);
-  const cls = ["live-lb-row", isLeader ? "is-leader" : "", isSpot ? "is-spotlight" : "", isMyTeam ? "is-myteam" : ""].filter(Boolean).join(" ");
+  const cls = ["live-lb-row", isLeader ? "is-leader" : "", isSpot ? "is-spotlight" : "", isMyTeam ? "is-myteam" : "", isRetired ? "is-retired" : ""].filter(Boolean).join(" ");
   const hasTeam = state.teamMap.has(item.teamId);
   const teamHtml = hasTeam
     ? `<button class="live-lb-team" data-open-team="${escapeHtml(item.teamId)}" type="button">${escapeHtml(item.shortName)}</button>`
@@ -692,12 +695,17 @@ function renderLiveLbRowHtml(item, spotlightIds) {
         ? `<button class="athlete-link" data-open-athlete-team="${escapeHtml(item.teamId)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button">${escapeHtml(item.runnerName)}</button>`
         : escapeHtml(item.runnerName))
     : "—";
-  const gapText = (item.rank === 1 && item.time && (!item.gap || item.gap === "领跑")) ? item.time : (item.gap || "");
+  const gapText = isRetired
+    ? "弃权"
+    : ((item.rank === 1 && item.time && (!item.gap || item.gap === "领跑")) ? item.time : (item.gap || ""));
   const legSplitHtml = item.lastLegTime
     ? `<span class="live-lb-split tnum ${item.lastLegRank === 1 ? "is-best" : ""}">${item.lastLegNum ? `${item.lastLegNum}区` : "上区"}${item.lastLegRank === 1 ? "赏" : ""} ${escapeHtml(item.lastLegTime)}</span>`
     : "";
+  const rankBg = isRetired ? "#94A3B8" : item.color;
+  const rankColor = isRetired ? "#FFFFFF" : item.textOnColor;
+  const rankLabel = isRetired ? "弃" : item.rank;
   return `<div class="${cls}">
-    <span class="live-lb-rank tnum" style="background:${escapeHtml(item.color)};color:${escapeHtml(item.textOnColor)}">${item.rank}</span>
+    <span class="live-lb-rank tnum" style="background:${escapeHtml(rankBg)};color:${escapeHtml(rankColor)}">${rankLabel}</span>
     ${teamHtml}${tagHtml}
     <span class="live-lb-runner">${runnerHtml}</span>
     <span class="live-lb-right">
@@ -830,7 +838,7 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
     state.liveStatus?.timestamp || "",
     awards.map((a) => `${a.leg}:${a.time}`).join(","),
     Object.entries(legResults).map(([k, v]) => `${k}:${v.length}`).join(","),
-    fullStandings.map((it) => `${it.rank}:${it.teamId}:${it.gap}:${it.lastLegTime || ""}`).join("|"),
+    fullStandings.map((it) => `${it.retired ? "R" : it.rank}:${it.teamId}:${it.gap}:${it.time || ""}:${it.lastLegTime || ""}`).join("|"),
     (mapRunners || []).slice(3).map((e) => `${e.teamId}:${e.rank}`).join(","),
   ].join("~");
   const lbSig = `${lbBaseSig}~sel:${state.selectedResultLeg || 0}`;
@@ -898,17 +906,18 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
       </div>
       <div class="live-leg-panel-list">
         ${rows.map((r) => {
+          const isRetired = Boolean(r.retired || r.gap === "弃权");
           const t = state.teamMap.get(r.teamId);
-          const col = t?.tasuki?.primary || "#64748B";
-          const txtCol = t?.tasuki?.textOnColor || "#FFF";
-          const isBest = r.rank === 1;
+          const col = isRetired ? "#94A3B8" : (t?.tasuki?.primary || "#64748B");
+          const txtCol = isRetired ? "#FFFFFF" : (t?.tasuki?.textOnColor || "#FFF");
+          const isBest = !isRetired && r.rank === 1;
           const isMine = Boolean(state.myTeamId && r.teamId === state.myTeamId);
           const ath = r.runner ? findAthlete(r.teamId, r.runner) : null;
           const runnerNode = ath
             ? `<button class="athlete-link" data-open-athlete-team="${escapeHtml(r.teamId)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button">${escapeHtml(r.runner)}</button>`
             : escapeHtml(r.runner || "—");
-          return `<div class="live-leg-row ${isBest ? "is-best" : ""} ${isMine ? "is-myteam" : ""}">
-            <span class="live-lb-rank tnum" style="background:${escapeHtml(col)};color:${escapeHtml(txtCol)}">${r.rank}</span>
+          return `<div class="live-leg-row ${isBest ? "is-best" : ""} ${isMine ? "is-myteam" : ""} ${isRetired ? "is-retired" : ""}">
+            <span class="live-lb-rank tnum" style="background:${escapeHtml(col)};color:${escapeHtml(txtCol)}">${isRetired ? "弃" : r.rank}</span>
             <span class="live-leg-team">${escapeHtml(r.shortName || r.teamId)}</span>
             <span class="live-leg-runner">${runnerNode}</span>
             <span class="live-leg-time tnum">${escapeHtml(r.time)}</span>
@@ -2214,6 +2223,13 @@ function bindEvents() {
   $("ny-live-banner-map-btn")?.addEventListener("click", () => {
     jumpToNewYearSection("ny-map-section");
   });
+  $("hakone-champ-banner-lb-btn")?.addEventListener("click", () => {
+    switchTab("map");
+    setTimeout(() => $("live-leaderboard")?.scrollIntoView({ behavior: "smooth", block: "start" }), 180);
+  });
+  $("hakone-champ-banner-rank-btn")?.addEventListener("click", () => {
+    switchTab("rankings");
+  });
   document.querySelectorAll("[data-go-ny-section]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
@@ -2708,6 +2724,91 @@ async function checkNewYearLiveBanner() {
   } catch { /* ignore */ }
 }
 
+function renderHakoneChampionUI() {
+  const ch = state.liveStatus?.champion;
+  const banner = $("hakone-champ-banner");
+  const heroWrap = $("hakone-champ-hero");
+  const liveCard = $("live-champ-card");
+  if (!ch || !ch.name) {
+    if (banner) banner.hidden = true;
+    if (heroWrap) { heroWrap.hidden = true; heroWrap.innerHTML = ""; }
+    if (liveCard) { liveCard.hidden = true; liveCard.innerHTML = ""; }
+    return;
+  }
+  const title = ch.title || (ch.phase === "inbound" ? "总冠军" : "往路冠军");
+  const kicker = ch.phase === "inbound" ? "OVERALL CHAMPION · 第103回" : "OUTBOUND CHAMPION · 第103回往路";
+  const confirmed = Number(ch.confirmedCount || 0);
+  const total = Number(ch.totalTeams || 21);
+  const statusText = confirmed >= total ? `全 ${total} 校官方终局确认` : `官方完赛确认中（${confirmed}/${total} 校）`;
+  const subParts = [];
+  if (ch.runner) subParts.push(`${ch.legNum || (ch.phase === "inbound" ? 10 : 5)}区终棒：${ch.runner}${ch.legTime ? `（${ch.legTime}）` : ""}`);
+  if (ch.runnerUpShort) subParts.push(`亚军 ${ch.runnerUpShort}${ch.margin ? ` ${ch.margin}` : ""}`);
+  if (ch.thirdShort) subParts.push(`季军 ${ch.thirdShort}${ch.thirdGap ? ` ${ch.thirdGap}` : ""}`);
+  const retiredText = Array.isArray(ch.retiredTeams) && ch.retiredTeams.length
+    ? `注：${ch.retiredTeams.join("、")} ${ch.legNum || (ch.phase === "inbound" ? 10 : 5)}区中途弃权`
+    : "";
+
+  if (banner) {
+    banner.hidden = false;
+    const tagEl = $("hakone-champ-banner-tag");
+    const textEl = $("hakone-champ-banner-text");
+    if (tagEl) tagEl.textContent = `🏆 ${title}`;
+    if (textEl) {
+      const bParts = [`${ch.name}${ch.time ? `（${ch.time}）` : ""}`];
+      if (ch.runnerUpShort && ch.margin) bParts.push(`领先 ${ch.runnerUpShort} ${ch.margin.replace(/^\+/, "")}`);
+      textEl.textContent = bParts.join(" · ");
+    }
+  }
+
+  const stat1Label = ch.phase === "inbound" ? "总成绩" : "往路成绩";
+  const stat2Label = ch.runnerUpShort ? `领先 ${ch.runnerUpShort}` : "亚军差距";
+  const stat2Val = ch.margin || "—";
+  const stat3Label = `${ch.legNum || (ch.phase === "inbound" ? 10 : 5)}区 ${ch.runner || "终棒"}`;
+  const stat3Val = ch.legTime || "—";
+  const buildCardHtml = (withActions) => `
+    <div class="hakone-champ-main">
+      <div class="hakone-champ-kicker-row">
+        <span class="hakone-champ-kicker">${escapeHtml(kicker)}</span>
+        <span class="hakone-champ-status-pill">${escapeHtml(statusText)}</span>
+      </div>
+      <div class="hakone-champ-title">🏆 ${escapeHtml(title)}：${escapeHtml(ch.name)}</div>
+      <div class="hakone-champ-sub">${escapeHtml(subParts.join(" · "))}</div>
+      ${retiredText ? `<div class="hakone-champ-note">${escapeHtml(retiredText)}</div>` : ""}
+      ${withActions ? `
+        <div class="hakone-champ-actions">
+          <button type="button" class="hakone-champ-btn" data-champ-go-lb>查看完整排名 →</button>
+          <button type="button" class="hakone-champ-btn is-ghost" data-champ-go-rank>看名次走势图</button>
+        </div>` : ""}
+    </div>
+    <div class="hakone-champ-stats">
+      <div class="hakone-champ-stat"><small>${escapeHtml(stat1Label)}</small><strong>${escapeHtml(ch.time || "—")}</strong></div>
+      <div class="hakone-champ-stat"><small>${escapeHtml(stat2Label)}</small><strong>${escapeHtml(stat2Val)}</strong></div>
+      <div class="hakone-champ-stat"><small>${escapeHtml(stat3Label)}</small><strong>${escapeHtml(stat3Val)}</strong></div>
+    </div>
+  `;
+
+  if (heroWrap) {
+    heroWrap.hidden = false;
+    heroWrap.innerHTML = `<div class="hakone-champ-strip">${buildCardHtml(true)}</div>`;
+    heroWrap.querySelector("[data-champ-go-lb]")?.addEventListener("click", () => {
+      switchTab("map");
+      setTimeout(() => $("live-leaderboard")?.scrollIntoView({ behavior: "smooth", block: "start" }), 180);
+    });
+    heroWrap.querySelector("[data-champ-go-rank]")?.addEventListener("click", () => switchTab("rankings"));
+  }
+  if (liveCard) {
+    liveCard.hidden = false;
+    liveCard.innerHTML = buildCardHtml(false);
+  }
+
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const confettiKey = `hakone2027_champ_confetti_${ch.phase}_seen`;
+  if (!reduceMotion && localStorage.getItem(confettiKey) !== "1") {
+    localStorage.setItem(confettiKey, "1");
+    requestAnimationFrame(() => launchNewYearConfetti(2600));
+  }
+}
+
 async function pollLive(force = false) {
   if (!force && document.hidden) return;
   state._lastPollMs = Date.now();
@@ -2725,6 +2826,7 @@ async function pollLive(force = false) {
       const changed = nextSig !== state._lastLivePollSig;
       state._lastLivePollSig = nextSig;
       state.liveStatus = nextLive;
+      renderHakoneChampionUI();
       if (state.liveStatus.mode === "live" && !state.userOverrodeMode && state.viewMode !== "live") {
         state.day = state.liveStatus.day || state.day;
         state.activeLegNum = Number(state.liveStatus.leg || state.activeLegNum);
@@ -2780,6 +2882,7 @@ async function init() {
     $("hero-runner-slot").innerHTML = renderRunningIconSvg();
     syncMyTeamUI();
     updateCountdown();
+    renderHakoneChampionUI();
     renderNtvBand();
     renderStrongWindLinks();
     renderQuizQuestions();

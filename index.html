@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" /></noscript>
-  <link rel="stylesheet" href="./styles.css?v=20270102o" />
+  <link rel="stylesheet" href="./styles.css?v=20270102p" />
   <style>
     @media (max-width: 900px) {
       .mobile-bottom-nav {
@@ -114,6 +114,18 @@
     </div>
   </div>
 
+  <!-- 箱根驿传优胜黑金横幅（往路/综合冠军产生后自动出现） -->
+  <div id="hakone-champ-banner" class="hakone-champ-banner no-poster" hidden role="region" aria-label="箱根驿传优胜速报">
+    <div class="hakone-champ-banner-inner">
+      <span id="hakone-champ-banner-tag" class="hakone-champ-tag">🏆 往路冠军</span>
+      <span id="hakone-champ-banner-text"></span>
+      <div class="hakone-champ-banner-actions">
+        <button id="hakone-champ-banner-lb-btn" class="hakone-champ-btn" type="button">查看成绩 →</button>
+        <button id="hakone-champ-banner-rank-btn" class="hakone-champ-btn is-ghost" type="button">看走势图</button>
+      </div>
+    </div>
+  </div>
+
   <main>
     <!-- ==================== 频道 1：总览与入坑（日本官网级主视觉大片） ==================== -->
     <section id="tab-overview" class="tab-panel active" role="tabpanel" aria-label="总览与入坑">
@@ -143,6 +155,9 @@
           </div>
         </div>
       </div>
+
+      <!-- 箱根驿传优胜战报黑金卡（往路/综合冠军产生后显示） -->
+      <section id="hakone-champ-hero" class="hakone-champ-hero-wrap" hidden aria-label="箱根驿传优胜战报"></section>
 
       <!-- 日テレ NTV 风：深炭黑底 21 校竖排彩色绶带横廊 -->
       <section class="ntv-teams-band" aria-label="第103回21支出场队伍">
@@ -472,6 +487,7 @@
                   </div>
                   <button id="live-lb-expand-btn" class="chip-btn chip-btn-xs chip-btn-quiet" type="button" hidden aria-expanded="false">展开全部 ▾</button>
                 </div>
+                <div id="live-champ-card" class="hakone-champ-strip is-compact" hidden></div>
                 <div id="live-lb-awards" class="live-lb-awards" hidden></div>
                 <div id="live-lb-leg-panel" class="live-lb-leg-panel" hidden></div>
                 <div id="live-lb-body" class="live-lb-body"></div>
@@ -1020,6 +1036,6 @@
     <p id="snap-modal-caption" class="snap-modal-caption"></p>
   </div>
 
-  <script type="module" src="./app.js?v=20270102o"></script>
+  <script type="module" src="./app.js?v=20270102p"></script>
 </body>
 </html>
