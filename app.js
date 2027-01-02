@@ -4,7 +4,7 @@ import { initNewYearTab } from "./js/newyear.js?v=20270101l";
 import { setSplitFlap } from "./js/flipclock.js?v=20270101l";
 import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102h";
 
-const HAKONE_SPOTLIGHT_POOL = ["aoyama", "komazawa", "waseda", "kokugakuin", "chuo"];
+const HAKONE_SPOTLIGHT_POOL = ["waseda", "aoyama", "kokugakuin", "chuo", "komazawa"];
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MY_TEAM_KEY = "hakone2027_my_team";
@@ -632,7 +632,7 @@ function renderLiveLbRowHtml(item, spotlightIds) {
 function renderHakoneLegStars(el, legNum, fullStandings, showRank) {
   if (!el) return;
   const safeLeg = Number(legNum) || 1;
-  const basePool = ["aoyama", "komazawa", "kokugakuin", "waseda", "chuo"];
+  const basePool = [...HAKONE_SPOTLIGHT_POOL];
   const pool = state.myTeamId && !basePool.includes(state.myTeamId)
     ? [state.myTeamId, ...basePool].slice(0, 5)
     : basePool;
