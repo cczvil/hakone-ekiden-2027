@@ -3,11 +3,11 @@
   "mode": "live",
   "day": "outbound",
   "leg": 2,
-  "checkpoint": "权太坂附近（36.73km）（榜单：横滨站前）",
-  "km": 36.73,
-  "paceMinPerKm": 3.21,
-  "timestamp": "2027-01-02T08:48:47+08:00",
-  "timeCst": "08:48",
+  "checkpoint": "权太坂附近（37.48km）（榜单：权太坂）",
+  "km": 37.48,
+  "paceMinPerKm": 3.2,
+  "timestamp": "2027-01-02T08:50:53+08:00",
+  "timeCst": "08:50",
   "source": "yomiuri_official",
   "sourceLabel": "读卖官方速报 + 日テレGPS",
   "packOnly": false,
@@ -16,196 +16,188 @@
       "rank": 1,
       "teamId": "nihon",
       "name": "日本大学",
-      "gap": "1:27:36",
-      "time": "1:27:36",
+      "gap": "1:48:01",
+      "time": "1:48:01",
       "runner": "Ｓ.キップケメイ"
     },
     {
       "rank": 2,
       "teamId": "aoyama",
       "name": "青山学院大学",
-      "gap": "+0:16",
-      "time": "1:27:52",
+      "gap": "+0:34",
+      "time": "1:48:35",
       "runner": "飯田翔大"
     },
     {
       "rank": 3,
       "teamId": "chuo",
       "name": "中央大学",
-      "gap": "+0:16",
-      "time": "1:27:52",
+      "gap": "+0:34",
+      "time": "1:48:35",
       "runner": "藤田大智"
     }
   ],
-  "note": "08:48 CST 日テレ实时 GPS 至 36.73 km（2区，瞬时 18.7 km/h）；官方最新定点【横滨站前】：日本大学 领跑（1:27:36），青山学院大学 +0:16，中央大学 +0:16。",
+  "note": "08:50 CST 日テレ实时 GPS 至 37.48 km（2区，瞬时 18.7 km/h）；官方最新定点【权太坂】：日本大学 领跑（1:48:01），青山学院大学 +0:34，中央大学 +0:34。",
   "standings": [
     {
       "rank": 1,
       "teamId": "nihon",
       "name": "日本大学",
-      "gap": "1:27:36",
-      "time": "1:27:36",
+      "gap": "1:48:01",
+      "time": "1:48:01",
       "runner": "Ｓ.キップケメイ"
     },
     {
       "rank": 2,
       "teamId": "aoyama",
       "name": "青山学院大学",
-      "gap": "+0:16",
-      "time": "1:27:52",
+      "gap": "+0:34",
+      "time": "1:48:35",
       "runner": "飯田翔大"
     },
     {
       "rank": 3,
       "teamId": "chuo",
       "name": "中央大学",
-      "gap": "+0:16",
-      "time": "1:27:52",
+      "gap": "+0:34",
+      "time": "1:48:35",
       "runner": "藤田大智"
     },
     {
       "rank": 4,
       "teamId": "teikyo",
       "name": "帝京大学",
-      "gap": "+0:16",
-      "time": "1:27:52",
+      "gap": "+0:34",
+      "time": "1:48:35",
       "runner": "楠岡由浩"
     },
     {
       "rank": 5,
       "teamId": "yamanashi",
       "name": "山梨学院大学",
-      "gap": "+0:32",
-      "time": "1:28:08",
+      "gap": "+0:34",
+      "time": "1:48:35",
       "runner": "Ｂ.キピエゴ"
     },
     {
       "rank": 6,
-      "teamId": "kokugakuin",
-      "name": "国学院大学",
-      "gap": "+0:33",
-      "time": "1:28:09",
-      "runner": "飯國新太"
-    },
-    {
-      "rank": 7,
       "teamId": "waseda",
       "name": "早稻田大学",
-      "gap": "+0:33",
-      "time": "1:28:09",
+      "gap": "+0:40",
+      "time": "1:48:41",
       "runner": "鈴木琉胤"
     },
     {
-      "rank": 8,
-      "teamId": "komazawa",
-      "name": "驹泽大学",
-      "gap": "+0:33",
-      "time": "1:28:09",
-      "runner": "植阪嶺児"
+      "rank": 7,
+      "teamId": "juntendo",
+      "name": "顺天堂大学",
+      "gap": "+0:41",
+      "time": "1:48:42",
+      "runner": "吉岡大翔"
     },
     {
-      "rank": 9,
+      "rank": 8,
       "teamId": "josai",
       "name": "城西大学",
-      "gap": "+0:33",
-      "time": "1:28:09",
+      "gap": "+0:41",
+      "time": "1:48:42",
       "runner": "柴田侑"
     },
     {
+      "rank": 9,
+      "teamId": "toyo",
+      "name": "东洋大学",
+      "gap": "+0:41",
+      "time": "1:48:42",
+      "runner": "宮崎優"
+    },
+    {
       "rank": 10,
-      "teamId": "soka",
-      "name": "创价大学",
-      "gap": "+0:33",
-      "time": "1:28:09",
-      "runner": "Ｓ.ムチーニ"
+      "teamId": "kokugakuin",
+      "name": "国学院大学",
+      "gap": "+0:42",
+      "time": "1:48:43",
+      "runner": "飯國新太"
     },
     {
       "rank": 11,
-      "teamId": "toyo",
-      "name": "东洋大学",
-      "gap": "+0:33",
-      "time": "1:28:09",
-      "runner": "宮崎優"
+      "teamId": "daito",
+      "name": "大东文化大学",
+      "gap": "+0:42",
+      "time": "1:48:43",
+      "runner": "大濱逞真"
     },
     {
       "rank": 12,
       "teamId": "kanagawa",
       "name": "神奈川大学",
-      "gap": "+0:33",
-      "time": "1:28:09",
+      "gap": "+0:42",
+      "time": "1:48:43",
       "runner": "上田航大"
     },
     {
       "rank": 13,
-      "teamId": "juntendo",
-      "name": "顺天堂大学",
-      "gap": "+0:34",
-      "time": "1:28:10",
-      "runner": "吉岡大翔"
+      "teamId": "soka",
+      "name": "创价大学",
+      "gap": "+0:44",
+      "time": "1:48:45",
+      "runner": "Ｓ.ムチーニ"
     },
     {
       "rank": 14,
-      "teamId": "chuogakuin",
-      "name": "中央学院大学",
-      "gap": "+0:34",
-      "time": "1:28:10",
-      "runner": "市川大世"
-    },
-    {
-      "rank": 15,
       "teamId": "tokai",
       "name": "东海大学",
-      "gap": "+0:34",
-      "time": "1:28:10",
+      "gap": "+0:44",
+      "time": "1:48:45",
       "runner": "永本脩"
     },
     {
+      "rank": 15,
+      "teamId": "komazawa",
+      "name": "驹泽大学",
+      "gap": "+0:52",
+      "time": "1:48:53",
+      "runner": "植阪嶺児"
+    },
+    {
       "rank": 16,
-      "teamId": "daito",
-      "name": "大东文化大学",
-      "gap": "+0:34",
-      "time": "1:28:10",
-      "runner": "大濱逞真"
+      "teamId": "chuogakuin",
+      "name": "中央学院大学",
+      "gap": "+0:54",
+      "time": "1:48:55",
+      "runner": "市川大世"
     },
     {
       "rank": 17,
-      "teamId": "nittai",
-      "name": "日本体育大学",
-      "gap": "+0:38",
-      "time": "1:28:14",
-      "runner": "佐藤大和"
-    },
-    {
-      "rank": 18,
       "teamId": "nodai",
       "name": "东京农业大学",
-      "gap": "+0:52",
-      "time": "1:28:28",
+      "gap": "+1:31",
+      "time": "1:49:32",
       "runner": "前田和摩"
     },
     {
-      "rank": 19,
+      "rank": 18,
       "teamId": "hosei",
       "name": "法政大学",
-      "gap": "+0:52",
-      "time": "1:28:28",
+      "gap": "+1:31",
+      "time": "1:49:32",
       "runner": "野田晶斗"
+    },
+    {
+      "rank": 19,
+      "teamId": "nittai",
+      "name": "日本体育大学",
+      "gap": "+1:41",
+      "time": "1:49:42",
+      "runner": "佐藤大和"
     },
     {
       "rank": 20,
       "teamId": "senshu",
       "name": "专修大学",
-      "gap": "+1:06",
-      "time": "1:28:42",
+      "gap": "+1:53",
+      "time": "1:49:54",
       "runner": "Ｄ.マイナ"
-    },
-    {
-      "rank": 21,
-      "teamId": "kanto-gakusei",
-      "name": "关东学生联队",
-      "gap": "+2:29",
-      "time": "1:30:05",
-      "runner": "佐野颯人"
     }
   ]
 }
