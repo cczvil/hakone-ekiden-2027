@@ -3,11 +3,11 @@
   "mode": "live",
   "day": "outbound",
   "leg": 5,
-  "checkpoint": "芦之湖终点（已完赛 18/21 校）",
+  "checkpoint": "芦之湖终点（已完赛 19/21 校）",
   "km": 107.5,
   "paceMinPerKm": 3.28,
-  "timestamp": "2027-01-02T12:47:10+08:00",
-  "timeCst": "12:47",
+  "timestamp": "2027-01-02T12:49:15+08:00",
+  "timeCst": "12:49",
   "source": "yomiuri_official",
   "sourceLabel": "读卖官方终局速报 + 日テレGPS",
   "packOnly": false,
@@ -46,7 +46,7 @@
       "lastLegRank": 2
     }
   ],
-  "note": "往路冠军已产生：早稻田大学（5:29:30）！当前官方已确认 18/21 校。",
+  "note": "往路冠军已产生：早稻田大学（5:29:30）！当前官方已确认 19/21 校。",
   "standings": [
     {
       "rank": 1,
@@ -239,30 +239,35 @@
       "rank": 18,
       "teamId": "nittai",
       "name": "日本体育大学",
-      "gap": "+16:11",
-      "time": "5:45:41",
+      "gap": "+16:10",
+      "time": "5:45:40",
       "runner": "永見進之介",
       "lastLegNum": 5,
-      "lastLegTime": "1:17:07",
+      "lastLegTime": "1:17:06",
       "lastLegRank": 17
     },
     {
       "rank": 19,
       "teamId": "senshu",
       "name": "专修大学",
-      "gap": "约+1:14"
+      "gap": "+18:41",
+      "time": "5:48:11",
+      "runner": "安斎陸久",
+      "lastLegNum": 5,
+      "lastLegTime": "1:19:38",
+      "lastLegRank": 19
     },
     {
       "rank": 20,
       "teamId": "kanto-gakusei",
       "name": "关东学生联队",
-      "gap": "约+3:22"
+      "gap": "约+1:12"
     },
     {
       "rank": 21,
       "teamId": "toyo",
       "name": "东洋大学",
-      "gap": "约+4:11"
+      "gap": "约+2:50"
     }
   ],
   "legAwards": [
@@ -1117,8 +1122,8 @@
         "teamId": "nittai",
         "shortName": "日体大",
         "runner": "永見進之介",
-        "time": "1:17:07",
-        "gap": "+6:43"
+        "time": "1:17:06",
+        "gap": "+6:42"
       },
       {
         "rank": 18,
@@ -1127,6 +1132,14 @@
         "runner": "岩根正悟",
         "time": "1:17:16",
         "gap": "+6:52"
+      },
+      {
+        "rank": 19,
+        "teamId": "senshu",
+        "shortName": "专修大",
+        "runner": "安斎陸久",
+        "time": "1:19:38",
+        "gap": "+9:14"
       }
     ]
   },
@@ -1141,7 +1154,7 @@
     "runner": "工藤慎作",
     "legNum": 5,
     "legTime": "1:10:24",
-    "confirmedCount": 18,
+    "confirmedCount": 19,
     "totalTeams": 21,
     "retiredTeams": [],
     "runnerUp": "中央大学",
