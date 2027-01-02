@@ -3,161 +3,161 @@
   "mode": "live",
   "day": "outbound",
   "leg": 3,
-  "checkpoint": "3区 9.8km处（21校实时GPS）",
-  "km": 54.24,
-  "paceMinPerKm": 2.91,
-  "timestamp": "2027-01-02T09:40:09+08:00",
-  "timeCst": "09:40",
+  "checkpoint": "3区 10.7km处（21校实时GPS）",
+  "km": 55.12,
+  "paceMinPerKm": 2.92,
+  "timestamp": "2027-01-02T09:42:15+08:00",
+  "timeCst": "09:42",
   "source": "ntv_live_gps",
   "sourceLabel": "日テレ21校实时GPS",
   "packOnly": false,
   "topTeams": [
     {
       "rank": 1,
-      "teamId": "waseda",
-      "name": "早稻田大学",
+      "teamId": "chuo",
+      "name": "中央大学",
       "gap": "领跑"
     },
     {
       "rank": 2,
-      "teamId": "chuo",
-      "name": "中央大学",
+      "teamId": "waseda",
+      "name": "早稻田大学",
       "gap": "+0:00"
     },
     {
       "rank": 3,
       "teamId": "teikyo",
       "name": "帝京大学",
-      "gap": "+0:01"
+      "gap": "+0:02"
     }
   ],
-  "note": "09:40 CST 日テレ 21 校实时 GPS：早稻田大学 领跑（54.24 km，3区，瞬时 19.5 km/h），中央大学 +0:00、帝京大学 +0:01；秒差按当前均速估算，过中继所后同步官方计时。",
+  "note": "09:42 CST 日テレ 21 校实时 GPS：中央大学 领跑（55.12 km，3区，瞬时 19.5 km/h），早稻田大学 +0:00、帝京大学 +0:02；秒差按当前均速估算，过中继所后同步官方计时。",
   "standings": [
     {
       "rank": 1,
-      "teamId": "waseda",
-      "name": "早稻田大学",
+      "teamId": "chuo",
+      "name": "中央大学",
       "gap": "领跑"
     },
     {
       "rank": 2,
-      "teamId": "chuo",
-      "name": "中央大学",
+      "teamId": "waseda",
+      "name": "早稻田大学",
       "gap": "+0:00"
     },
     {
       "rank": 3,
       "teamId": "teikyo",
       "name": "帝京大学",
-      "gap": "+0:01"
+      "gap": "+0:02"
     },
     {
       "rank": 4,
       "teamId": "toyo",
       "name": "东洋大学",
-      "gap": "+0:10"
+      "gap": "+0:34"
     },
     {
       "rank": 5,
       "teamId": "yamanashi",
       "name": "山梨学院大学",
-      "gap": "+0:12"
+      "gap": "+0:39"
     },
     {
       "rank": 6,
       "teamId": "aoyama",
       "name": "青山学院大学",
-      "gap": "+0:30"
+      "gap": "+0:53"
     },
     {
       "rank": 7,
       "teamId": "juntendo",
       "name": "顺天堂大学",
-      "gap": "+0:34"
+      "gap": "+0:58"
     },
     {
       "rank": 8,
       "teamId": "josai",
       "name": "城西大学",
-      "gap": "+1:00"
+      "gap": "+1:33"
     },
     {
       "rank": 9,
       "teamId": "kanagawa",
       "name": "神奈川大学",
-      "gap": "+1:13"
+      "gap": "+1:42"
     },
     {
       "rank": 10,
       "teamId": "kokugakuin",
       "name": "国学院大学",
-      "gap": "+1:19"
+      "gap": "+1:52"
     },
     {
       "rank": 11,
       "teamId": "soka",
       "name": "创价大学",
-      "gap": "+1:23"
+      "gap": "+1:55"
     },
     {
       "rank": 12,
       "teamId": "nihon",
       "name": "日本大学",
-      "gap": "+1:42"
+      "gap": "+2:02"
     },
     {
       "rank": 13,
       "teamId": "komazawa",
       "name": "驹泽大学",
-      "gap": "+2:44"
+      "gap": "+3:17"
     },
     {
       "rank": 14,
       "teamId": "hosei",
       "name": "法政大学",
-      "gap": "+2:49"
+      "gap": "+3:22"
     },
     {
       "rank": 15,
       "teamId": "daito",
       "name": "大东文化大学",
-      "gap": "+2:56"
+      "gap": "+3:31"
     },
     {
       "rank": 16,
       "teamId": "nodai",
       "name": "东京农业大学",
-      "gap": "+3:05"
+      "gap": "+3:42"
     },
     {
       "rank": 17,
       "teamId": "tokai",
       "name": "东海大学",
-      "gap": "+3:09"
+      "gap": "+3:50"
     },
     {
       "rank": 18,
       "teamId": "chuogakuin",
       "name": "中央学院大学",
-      "gap": "+3:15"
+      "gap": "+3:54"
     },
     {
       "rank": 19,
       "teamId": "senshu",
       "name": "专修大学",
-      "gap": "+3:56"
+      "gap": "+4:36"
     },
     {
       "rank": 20,
       "teamId": "nittai",
       "name": "日本体育大学",
-      "gap": "+4:18"
+      "gap": "+4:56"
     },
     {
       "rank": 21,
       "teamId": "kanto-gakusei",
       "name": "关东学生联队",
-      "gap": "+7:37"
+      "gap": "+8:07"
     }
   ]
 }
