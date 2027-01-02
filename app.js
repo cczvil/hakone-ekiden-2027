@@ -3695,13 +3695,13 @@ function renderCheerBoards() {
         </div>
         <button class="tip-inline-btn" type="button" data-open-tip="supporters-wall" aria-haspopup="dialog" aria-controls="tip-modal">☕ 热咖啡助力 →</button>
       </div>
-      <div class="sup-moto-hint">
-        <span>点 +1 召唤箱根山小摩托 🏍️ · 每日每校/每人免费 +1</span>
-        <button type="button" class="sup-fortune-btn" id="sup-fortune-btn">🎲 抽明日复路玄学签</button>
-      </div>
-      ${_cheerFortune ? `<div class="sup-fortune-card"><span class="sup-fortune-badge">${escapeHtml(_cheerFortune.badge)}</span><span class="sup-fortune-text">${escapeHtml(_cheerFortune.text)}</span></div>` : ""}
+      <div class="sup-moto-hint"><span>点 +1 召唤箱根山小摩托 🏍️ · 每日每校/每人免费 +1</span></div>
       <div class="sup-rank-list">${listHtml}</div>
       ${extraBarHtml}
+      <div class="sup-fortune-row">
+        <button type="button" class="sup-fortune-btn" id="sup-fortune-btn">🎲 ${_cheerFortune ? "再抽一签" : "顺手抽一签（明日复路玄学）"}</button>
+        ${_cheerFortune ? `<div class="sup-fortune-card"><span class="sup-fortune-badge">${escapeHtml(_cheerFortune.badge)}</span><span class="sup-fortune-text">${escapeHtml(_cheerFortune.text)}</span></div>` : ""}
+      </div>
       ${_cheerToastText ? `<div class="sup-toast" role="status">${escapeHtml(_cheerToastText)}</div>` : ""}
       ${othersHtml}
       ${_cheerStaticData.hint ? `<div class="supporters-hint">${escapeHtml(_cheerStaticData.hint)}</div>` : ""}
