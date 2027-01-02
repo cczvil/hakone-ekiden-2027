@@ -4,7 +4,7 @@
  * - 自带独立样式注入（#shoes-styles），不干扰主站原有未提交 CSS 改动。
  */
 
-const CATALOG_URL = "./data/shoes-catalog.json?v=20270102h";
+const CATALOG_URL = "./data/shoes-catalog.json?v=20270102zb";
 const STYLE_ID = "shoes-styles";
 
 let _catalog = null;
@@ -799,26 +799,69 @@ function openServiceModal(srv) {
 
 export function renderTeamGearBlock(teamId) {
   if (!_catalog) return "";
-  const gearList = (_catalog.gear || []).filter((g) => (g.teams || []).includes(teamId));
+  const allGear = _catalog.gear || [];
+  const gearList = allGear.filter((g) => (g.teams || []).includes(teamId));
   const shoeId = teamId === "aoyama" || teamId === "kokugakuin"
     ? "adidas-adios-pro-evo-3"
     : (teamId === "waseda" ? "asics-metaspeed-tokyo" : "");
   const shoe = shoeId ? _catalog._shoeById.get(shoeId) : null;
-  if (!gearList.length && !shoe) return "";
-  const g = gearList[0];
-  const title = g ? `${g.brand} ${g.name}` : `${shoe.brand} ${shoe.shortName}`;
+  let g = gearList[0] || null;
+  let isFallbackPick = false;
+  if (!g && !shoe) {
+    const fallbackIds = ["gear-our-hakone-book", "gear-decathlon-gloves", "gear-kaze-book", "gear-energy-gel", "gear-keep-belt", "gear-lining-calf"];
+    const sum = String(teamId || "").split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    for (let i = 0; i < fallbackIds.length; i++) {
+      const hit = allGear.find((item) => item.gearId === fallbackIds[(sum + i) % fallbackIds.length]);
+      if (hit) { g = hit; isFallbackPick = true; break; }
+    }
+  }
+  if (!g && !shoe) return "";
+  const title = g ? (g.name.startsWith(g.brand) ? g.name : `${g.brand} ${g.name}`) : `${shoe.brand} ${shoe.shortName}`;
   const sub = g ? g.subtitle : shoe.highlight;
   const shoeMin = shoe ? Math.min(...[shoe.buy?.jdPrice, shoe.buy?.tbPrice, shoe.buy?.pddPrice].filter((x) => Number(x) > 0)) : null;
-  const gearBestUrl = g?.buy?.pddUrl || g?.buy?.jdUrl || g?.buy?.tbUrl || "";
-  const gearBestPrice = g ? Math.min(...[g.buy?.jdPrice, g.buy?.tbPrice, g.buy?.pddPrice].filter((x) => Number(x) > 0)) : null;
+  const gearOffers = [];
+  if (g?.buy) {
+    const gb = g.buy;
+    if (gb.jdUrl && gb.jdUrl.trim()) {
+      gearOffers.push({ key: "jd", priority: 0, url: gb.jdUrl.trim(), price: Number(gb.jdPrice) > 0 ? Number(gb.jdPrice) : Infinity });
+    }
+    if (gb.pddUrl && gb.pddUrl.trim()) {
+      gearOffers.push({ key: "pdd", priority: 1, url: gb.pddUrl.trim(), price: Number(gb.pddPrice) > 0 ? Number(gb.pddPrice) : Infinity });
+    }
+    if (gb.tbUrl && gb.tbUrl.trim() && !isWeChat()) {
+      gearOffers.push({ key: "tb", priority: 2, url: gb.tbUrl.trim(), price: Number(gb.tbPrice) > 0 ? Number(gb.tbPrice) : Infinity });
+    }
+    gearOffers.sort((a, b) => (a.price !== b.price ? a.price - b.price : a.priority - b.priority));
+  }
+  const bestGearOffer = gearOffers[0] || null;
+  const gearBestUrl = bestGearOffer?.url || "";
+  const gearBestPrice = bestGearOffer && Number.isFinite(bestGearOffer.price)
+    ? bestGearOffer.price
+    : (g ? Math.min(...[g.buy?.jdPrice, g.buy?.tbPrice, g.buy?.pddPrice].filter((x) => Number(x) > 0)) : null);
+  const priceTag = Number.isFinite(gearBestPrice)
+    ? `（¥${Math.round(gearBestPrice * 10) / 10} 起）`
+    : "";
+  const isApparel = g?.category === "服饰";
+  const isBook = g?.category === "书刊杂志";
+  const directLabel = isApparel ? "看同系服饰" : (isBook ? "看本书正版" : "看跑友同款好物");
+  const copyLabel = isApparel ? "复制同系服饰口令" : (isBook ? "复制本书淘口令" : "复制好物淘口令");
+  const kicker = (shoe || isApparel) && !isFallbackPick
+    ? "🎽 本校合作同系战靴 & 服饰"
+    : "🔥 观赛 & 冬训人气好物";
+  const gearHasTklFallback = !gearBestUrl && Boolean(g?.buy?.tbTkl && g.buy.tbTkl.trim());
+  const gearBtnHtml = gearBestUrl
+    ? `<a class="team-gear-btn${shoe ? "" : " is-primary"}" href="${esc(gearBestUrl)}" target="_blank" rel="noopener noreferrer sponsored">${esc(directLabel)}${priceTag || " ↗"}</a>`
+    : (gearHasTklFallback
+      ? `<button type="button" class="team-gear-btn${shoe ? "" : " is-primary"}" data-shoe-buy="tb" data-gear-id="${esc(g.gearId)}">${esc(copyLabel)}${priceTag}</button>`
+      : "");
   return `
     <div class="team-gear-card">
-      <div class="team-gear-k">🎽 本校合作同系战靴 &amp; 服饰</div>
+      <div class="team-gear-k">${esc(kicker)}</div>
       <div class="team-gear-title">${esc(title)}</div>
       <p class="team-gear-sub">${esc(sub)}</p>
       <div class="team-gear-btns">
         ${shoe ? `<button type="button" class="team-gear-btn is-primary" data-open-shoe="${esc(shoe.shoeId)}">看同款战靴${Number.isFinite(shoeMin) ? `（低至 ¥${Math.round(shoeMin)}）` : ""}</button>` : ""}
-        ${gearBestUrl ? `<a class="team-gear-btn" href="${esc(gearBestUrl)}" target="_blank" rel="noopener noreferrer sponsored">看同系服饰${Number.isFinite(gearBestPrice) ? `（¥${Math.round(gearBestPrice)} 起）` : " ↗"}</a>` : ""}
+        ${gearBtnHtml}
       </div>
     </div>`;
 }

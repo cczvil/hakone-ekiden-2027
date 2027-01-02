@@ -1,6 +1,6 @@
 import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101l";
 import { setSplitFlap } from "./js/flipclock.js?v=20270101l";
-import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102q";
+import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102zb";
 
 const HAKONE_SPOTLIGHT_POOL = ["waseda", "aoyama", "kokugakuin", "chuo", "komazawa"];
 
@@ -196,7 +196,7 @@ function switchTab(tab, updateHash = true) {
   }
   if (tab === "newyear" && !state.newYearInitialized) {
     state.newYearInitialized = true;
-    import("./js/newyear.js?v=20270101l")
+    import("./js/newyear.js?v=20270102zb")
       .then((mod) => mod.initNewYearTab($("newyear-root")))
       .catch((err) => {
         state.newYearInitialized = false;
@@ -3227,7 +3227,9 @@ let _mapCheerCollapsed = window.innerWidth <= 640;
 let _mapCheerExpandedList = false;
 let _cheerTab = "team";
 let _mapCheerTab = "team";
+let _cheerTeamPick = "";
 let _cheerAthPickTeam = "waseda";
+let _cheerAthPickName = "";
 let _cheerStaticData = { hint: "", items: [] };
 let _cheerLiveCounts = { teams: {}, athletes: [], ok: false };
 let _cheerToastText = "";
@@ -3619,11 +3621,16 @@ function renderCheerBoards() {
         : "";
       listHtml = rows + moreBtn;
 
-      const teamOpts = [...state.teams].map((t) => `<option value="${escapeHtml(t.id)}" ${t.id === state.myTeamId ? "selected" : ""}>${escapeHtml(t.name)}</option>`).join("");
+      const activeTeamPick = _cheerTeamPick && state.teamMap.has(_cheerTeamPick)
+        ? _cheerTeamPick
+        : (state.myTeamId && state.teamMap.has(state.myTeamId) ? state.myTeamId : (state.teams[0]?.id || "waseda"));
+      _cheerTeamPick = activeTeamPick;
+      const pickTeamCheered = hasCheeredToday("team", activeTeamPick);
+      const teamOpts = [...state.teams].map((t) => `<option value="${escapeHtml(t.id)}" ${t.id === activeTeamPick ? "selected" : ""}>${escapeHtml(t.name)}</option>`).join("");
       extraBarHtml = `
         <div class="sup-add-bar">
           <select id="sup-team-select" aria-label="选择要应援的大学">${teamOpts}</select>
-          <button type="button" id="sup-team-submit" class="sup-add-submit">🔥 顶TA +1</button>
+          <button type="button" id="sup-team-submit" class="sup-add-submit ${pickTeamCheered ? "is-cheered" : ""}" ${pickTeamCheered ? "disabled" : ""}>${pickTeamCheered ? "✓ 今日已顶" : "🔥 顶TA +1"}</button>
         </div>
       `;
     } else {
@@ -3671,14 +3678,19 @@ function renderCheerBoards() {
 
       const pickTeamOpts = [...state.teams].map((t) => `<option value="${escapeHtml(t.id)}" ${t.id === _cheerAthPickTeam ? "selected" : ""}>${escapeHtml(t.shortName)}</option>`).join("");
       const pickList = state.athletes?.teams?.[_cheerAthPickTeam] || [];
+      const activeAthName = pickList.some((a) => a.name === _cheerAthPickName)
+        ? _cheerAthPickName
+        : (pickList[0]?.name || "");
+      _cheerAthPickName = activeAthName;
+      const pickAthCheered = activeAthName ? hasCheeredToday("athlete", `${_cheerAthPickTeam}::${activeAthName}`) : false;
       const pickAthOpts = pickList.length
-        ? pickList.map((a) => `<option value="${escapeHtml(a.name)}">${escapeHtml(`${a.role === "starter" && a.leg ? `${a.leg}区 ` : ""}${a.name}`)}</option>`).join("")
+        ? pickList.map((a) => `<option value="${escapeHtml(a.name)}" ${a.name === activeAthName ? "selected" : ""}>${escapeHtml(`${a.role === "starter" && a.leg ? `${a.leg}区 ` : ""}${a.name}`)}</option>`).join("")
         : `<option value="">加载名单中…</option>`;
       extraBarHtml = `
         <div class="sup-add-bar sup-add-bar-ath">
           <select id="sup-ath-team-select" aria-label="选择大学">${pickTeamOpts}</select>
           <select id="sup-ath-name-select" aria-label="选择任意参赛选手">${pickAthOpts}</select>
-          <button type="button" id="sup-ath-submit" class="sup-add-submit">🔥 顶TA</button>
+          <button type="button" id="sup-ath-submit" class="sup-add-submit ${pickAthCheered ? "is-cheered" : ""}" ${(!activeAthName || pickAthCheered) ? "disabled" : ""}>${pickAthCheered ? "✓ 已顶" : "🔥 顶TA"}</button>
         </div>
       `;
     }
@@ -3729,24 +3741,47 @@ function renderCheerBoards() {
         openAthleteModal(btn.dataset.openCheerAthTeam, btn.dataset.openCheerAthName);
       });
     });
+    wall.querySelector("#sup-team-select")?.addEventListener("change", (e) => {
+      _cheerTeamPick = e.target.value;
+      const btn = wall.querySelector("#sup-team-submit");
+      if (btn) {
+        const done = hasCheeredToday("team", _cheerTeamPick);
+        btn.disabled = done;
+        btn.classList.toggle("is-cheered", done);
+        btn.textContent = done ? "✓ 今日已顶" : "🔥 顶TA +1";
+      }
+    });
     wall.querySelector("#sup-team-submit")?.addEventListener("click", (e) => {
       const sel = wall.querySelector("#sup-team-select");
       const tid = sel?.value;
       const tm = state.teamMap.get(tid);
-      if (tid && tm) {
-        triggerCheerMotoFx(e.currentTarget, "team", tid, tid, tm.shortName);
-        submitCheer("team", tid, tm.shortName, tid);
-      }
+      if (!tid || !tm || hasCheeredToday("team", tid)) return;
+      _cheerTeamPick = tid;
+      triggerCheerMotoFx(e.currentTarget, "team", tid, tid, tm.shortName);
+      submitCheer("team", tid, tm.shortName, tid);
     });
     wall.querySelector("#sup-ath-team-select")?.addEventListener("change", (e) => {
       _cheerAthPickTeam = e.target.value;
+      _cheerAthPickName = "";
       renderCheerBoards();
+    });
+    wall.querySelector("#sup-ath-name-select")?.addEventListener("change", (e) => {
+      _cheerAthPickName = e.target.value;
+      const btn = wall.querySelector("#sup-ath-submit");
+      if (btn) {
+        const done = _cheerAthPickName ? hasCheeredToday("athlete", `${_cheerAthPickTeam}::${_cheerAthPickName}`) : true;
+        btn.disabled = done;
+        btn.classList.toggle("is-cheered", Boolean(_cheerAthPickName) && done);
+        btn.textContent = done && _cheerAthPickName ? "✓ 已顶" : "🔥 顶TA";
+      }
     });
     wall.querySelector("#sup-ath-submit")?.addEventListener("click", (e) => {
       const nameSel = wall.querySelector("#sup-ath-name-select");
       const nm = nameSel?.value;
       if (!nm) return;
       const targetId = `${_cheerAthPickTeam}::${nm}`;
+      if (hasCheeredToday("athlete", targetId)) return;
+      _cheerAthPickName = nm;
       triggerCheerMotoFx(e.currentTarget, "athlete", targetId, _cheerAthPickTeam, nm);
       submitCheer("athlete", targetId, nm, _cheerAthPickTeam);
     });

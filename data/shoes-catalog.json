@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T00:42:00+08:00",
+  "updatedAt": "2027-01-02T23:45:00+08:00",
   "disclaimer": "部分按钮含京东/淘宝/拼多多联盟推广返佣链接，不会增加您的购买价格；按钮按收录券后参考价从低到高排序，实时价格以跳转页面为准。",
   "shoes": [
     {
@@ -55,17 +55,18 @@
       "highlight": "超轻竞赛旗舰 · 黑田朝日 5 区 46:13 封神战靴（黑点三道杠 + 红三角）",
       "buy": {
         "retailModel": "adidas ADIZERO ADIOS PRO 4（同系市售主力）",
-        "jdUrl": "",
-        "jdLabel": "京东搜现货 ↗",
+        "jdUrl": "https://u.jd.com/tyQrrkq",
+        "jdLabel": "京东旗舰查看 ↗",
         "tbUrl": "https://m.tb.cn/h.QalkyvI",
         "tbTkl": "89￥ MF287 vBxx6tgmXYe￥",
         "jdSearchKeyword": "adidas ADIOS PRO 4 碳板跑鞋",
         "tbSearchKeyword": "阿迪达斯 ADIOS PRO 4 官方旗舰店",
-        "priceRef": "天猫官方奥莱 ¥709 · 拼多多 ¥999（京东原链无货）",
+        "priceRef": "天猫官方奥莱 ¥709 · 京东 ¥908 · 拼多多 ¥999",
         "pddUrl": "https://p.pinduoduo.com/WsHk8iY6?sc=EFAC",
         "pddSearchKeyword": "阿迪达斯 ADIZERO ADIOS PRO 4 碳柱跑鞋",
-        "jdPrice": null,
-        "jdStore": "",
+        "jdPrice": 908,
+        "jdStore": "恺琪运动旗舰店",
+        "jdTag": "男款",
         "tbPrice": 709,
         "tbStore": "adidas官方奥莱",
         "pddPrice": 999,
@@ -772,22 +773,26 @@
       "brandColor": "#EA580C",
       "name": "康比特 FAST 加速电解质 / 能量胶补给",
       "subtitle": "康比特加速官方旗舰店正品 · 半马/全马训练刚需",
-      "teams": [],
+      "teams": [
+        "komazawa",
+        "soka"
+      ],
       "emoji": "⚡",
       "image": "./assets/shoes/gear/energy_gel.jpg",
       "buy": {
-        "priceRef": "拼多多康比特官方旗舰 ¥29 起",
+        "priceRef": "拼多多康比特官方 ¥29 · 天猫官方旗舰 ¥31.8",
         "jdUrl": "",
         "jdPrice": null,
-        "tbUrl": "",
-        "tbTkl": "",
-        "tbPrice": null,
+        "tbUrl": "https://m.tb.cn/h.QbwK6eY",
+        "tbTkl": "69￥ CZ007 JkCv6tBPGOr￥",
+        "tbPrice": 31.8,
         "pddUrl": "https://p.pinduoduo.com/SsJkp0tT?sc=EFAC",
         "pddPrice": 29,
         "pddStore": "康比特加速官方旗舰店",
         "jdSearchKeyword": "康比特 能量胶 马拉松 盒装",
         "tbSearchKeyword": "康比特官方旗舰店 能量胶",
-        "pddSearchKeyword": "康比特 能量胶 马拉松"
+        "pddSearchKeyword": "康比特 能量胶 马拉松",
+        "tbStore": "康比特官方旗舰店"
       }
     },
     {
@@ -821,19 +826,24 @@
       "brand": "正版图书",
       "brandColor": "#334155",
       "name": "《强风吹拂》（三浦紫苑 · 箱根驿传小说）",
-      "subtitle": "“明明这么痛苦，这么难过，为什么就是不能放弃跑步？”",
-      "teams": [],
+      "subtitle": "“明明这么痛苦，这么难过，为什么就是不能放弃跑步？” · 新华书店正版",
+      "teams": [
+        "josai",
+        "toyo"
+      ],
       "emoji": "📖",
       "image": "./assets/shoes/gear/kaze_book.jpg",
       "buy": {
-        "priceRef": "参考约 ¥29–¥49（待挂推广链）",
+        "priceRef": "天猫凤凰新华书店正版 ¥32.1",
         "jdUrl": "",
-        "tbUrl": "",
-        "tbTkl": "",
+        "tbUrl": "https://m.tb.cn/h.QZ2T2VI",
+        "tbTkl": "67￥ HU006 6yWq6tBlmMG￥",
         "pddUrl": "",
         "jdSearchKeyword": "强风吹拂 三浦紫苑 正版",
         "tbSearchKeyword": "强风吹拂 三浦紫苑 正版 旗舰店",
-        "pddSearchKeyword": "强风吹拂 三浦紫苑 正版"
+        "pddSearchKeyword": "强风吹拂 三浦紫苑 正版",
+        "tbPrice": 32.1,
+        "tbStore": "凤凰新华书店旗舰店"
       }
     },
     {
@@ -856,6 +866,304 @@
         "jdSearchKeyword": "箱根驿传 2027 杂志 月刊陆上竞技",
         "tbSearchKeyword": "箱根驿传 月刊陆上竞技 日文原版",
         "pddSearchKeyword": "箱根驿传 日文 杂志"
+      }
+    },
+    {
+      "gearId": "gear-kaze-jacket",
+      "category": "服饰",
+      "badge": "券后 ¥118",
+      "brand": "NASA联名",
+      "brandColor": "#0F172A",
+      "name": "《强风吹拂》清濑灰二风格连帽冲锋衣（男女款）",
+      "subtitle": "领 10 元券到手 ¥118 · 撞色耐脏秋季连帽款，多角色风格可选",
+      "teams": [],
+      "emoji": "🧥",
+      "image": "./assets/shoes/gear/kaze_jacket.jpg",
+      "buy": {
+        "priceRef": "天猫旗舰领 10 元券 ¥118（原价 ¥128）",
+        "jdUrl": "",
+        "pddUrl": "",
+        "tbUrl": "https://m.tb.cn/h.QZ25028",
+        "tbTkl": "29￥ CZ225 ibXI6tBkjQe￥",
+        "tbPrice": 118,
+        "tbStore": "NASAAIRWAY旗舰店",
+        "jdSearchKeyword": "强风吹拂 清濑灰二 冲锋衣",
+        "tbSearchKeyword": "强风吹拂 清濑灰二 冲锋衣",
+        "pddSearchKeyword": "强风吹拂 清濑灰二 冲锋衣",
+        "tbTag": "领券¥118"
+      }
+    },
+    {
+      "gearId": "gear-decathlon-gloves",
+      "category": "补给配件",
+      "badge": "冬跑必入",
+      "brand": "迪卡侬",
+      "brandColor": "#0082C3",
+      "name": "迪卡侬 RFS7 加绒触屏保暖跑步手套",
+      "subtitle": "迪卡侬官方旗舰店 · 1 月清晨长距离防风保暖，直接滑手机看直播",
+      "teams": [
+        "chuo",
+        "nihon"
+      ],
+      "emoji": "🧤",
+      "image": "./assets/shoes/gear/decathlon_rfs7_gloves.jpg",
+      "buy": {
+        "priceRef": "天猫迪卡侬官方旗舰 ¥39.9",
+        "jdUrl": "",
+        "pddUrl": "",
+        "tbUrl": "https://m.tb.cn/h.QbwpK0o",
+        "tbTkl": "59￥ CZ001 Cfli6tBPFw6￥",
+        "tbPrice": 39.9,
+        "tbStore": "迪卡侬旗舰店",
+        "jdSearchKeyword": "迪卡侬 RFS7 跑步手套",
+        "tbSearchKeyword": "迪卡侬旗舰店 RFS7 跑步手套",
+        "pddSearchKeyword": "迪卡侬 RFS7 跑步手套"
+      }
+    },
+    {
+      "gearId": "gear-bmai-gloves",
+      "category": "补给配件",
+      "badge": "进阶保暖",
+      "brand": "bmai必迈",
+      "brandColor": "#E11D48",
+      "name": "必迈 V3 运动防风保暖触屏手套",
+      "subtitle": "必迈官方旗舰店 · 暖绒内里 + 防风面料，冬季慢跑/越野通用",
+      "teams": [
+        "teikyo"
+      ],
+      "emoji": "🧤",
+      "image": "./assets/shoes/gear/bmai_v3_gloves.jpg",
+      "buy": {
+        "priceRef": "天猫必迈官方旗舰 ¥93",
+        "jdUrl": "",
+        "pddUrl": "",
+        "tbUrl": "https://m.tb.cn/h.QZ25jir",
+        "tbTkl": "47￥ CZ193 whFk6tBPYDy￥",
+        "tbPrice": 93.0,
+        "tbStore": "bmai必迈旗舰店",
+        "jdSearchKeyword": "必迈 运动防风保暖手套 V3",
+        "tbSearchKeyword": "bmai必迈旗舰店 手套 V3",
+        "pddSearchKeyword": "必迈 跑步手套 V3"
+      }
+    },
+    {
+      "gearId": "gear-keep-belt",
+      "category": "补给配件",
+      "badge": "轻量化刚需",
+      "brand": "Keep",
+      "brandColor": "#0D9488",
+      "name": "Keep 隐形贴身跑步手机腰包（男女款）",
+      "subtitle": "Keep 官方旗舰店 · 轻薄不晃动，装手机、能量胶与门禁卡刚刚好",
+      "teams": [
+        "juntendo"
+      ],
+      "emoji": "🏃",
+      "image": "./assets/shoes/gear/keep_belt.jpg",
+      "buy": {
+        "priceRef": "天猫 Keep 官方旗舰 ¥35.9",
+        "jdUrl": "",
+        "pddUrl": "",
+        "tbUrl": "https://m.tb.cn/h.Q1KZ24v",
+        "tbTkl": "28￥ CZ007 ZbpF6tBP2G9￥",
+        "tbPrice": 35.9,
+        "tbStore": "Keep官方旗舰店",
+        "jdSearchKeyword": "Keep 隐形跑步腰包",
+        "tbSearchKeyword": "Keep官方旗舰店 跑步腰包",
+        "pddSearchKeyword": "Keep 跑步腰包"
+      }
+    },
+    {
+      "gearId": "gear-decathlon-belt",
+      "category": "补给配件",
+      "badge": "大容量款",
+      "brand": "迪卡侬",
+      "brandColor": "#0082C3",
+      "name": "迪卡侬 RFD4 轻便胸腰两用跑步包",
+      "subtitle": "迪卡侬官方旗舰店 · 户外长距离/越野/日常刷圈多场景通用",
+      "teams": [],
+      "emoji": "🎒",
+      "image": "./assets/shoes/gear/decathlon_rfd4_belt.jpg",
+      "buy": {
+        "priceRef": "天猫迪卡侬官方旗舰 ¥49.9",
+        "jdUrl": "",
+        "pddUrl": "",
+        "tbUrl": "https://m.tb.cn/h.QZ255co",
+        "tbTkl": "57￥ CZ356 5E7Y6tBPUby￥",
+        "tbPrice": 49.9,
+        "tbStore": "迪卡侬旗舰店",
+        "jdSearchKeyword": "迪卡侬 RFD4 跑步腰包",
+        "tbSearchKeyword": "迪卡侬旗舰店 RFD4 跑步腰包",
+        "pddSearchKeyword": "迪卡侬 RFD4 跑步腰包"
+      }
+    },
+    {
+      "gearId": "gear-aonijie-buff",
+      "category": "补给配件",
+      "badge": "吸汗防风",
+      "brand": "奥尼捷",
+      "brandColor": "#B91C1C",
+      "name": "奥尼捷 运动吸汗透气魔术头巾面罩",
+      "subtitle": "冬挡冷风、夏遮烈日，越野跑与晨跑护颈常备小件",
+      "teams": [],
+      "emoji": "🧣",
+      "image": "./assets/shoes/gear/aonijie_buff.jpg",
+      "buy": {
+        "priceRef": "淘宝奥尼捷户外店 ¥69",
+        "jdUrl": "",
+        "pddUrl": "",
+        "tbUrl": "https://m.tb.cn/h.Q1KaTU3",
+        "tbTkl": "08￥ CZ057 OFUs6tBPRiS￥",
+        "tbPrice": 69.0,
+        "tbStore": "AONIJIE奥尼捷户外店",
+        "jdSearchKeyword": "奥尼捷 魔术头巾 跑步",
+        "tbSearchKeyword": "奥尼捷 魔术头巾 跑步",
+        "pddSearchKeyword": "奥尼捷 魔术头巾 跑步"
+      }
+    },
+    {
+      "gearId": "gear-antichafe",
+      "category": "补给配件",
+      "badge": "6.8元凑单神物",
+      "brand": "黛魅儿",
+      "brandColor": "#0F766E",
+      "name": "黛魅儿 白凡士林马拉松防磨膏",
+      "subtitle": "长距离必备防磨保护 · 大腿内侧/腋下/脚踝防起泡",
+      "teams": [],
+      "emoji": "🧴",
+      "image": "./assets/shoes/gear/antichafe_balm.jpg",
+      "buy": {
+        "priceRef": "天猫旗舰 ¥6.8（包邮）",
+        "jdUrl": "",
+        "pddUrl": "",
+        "tbUrl": "https://m.tb.cn/h.QbwpRNV",
+        "tbTkl": "07￥ CZ356 YeHY6tBkNsN￥",
+        "tbPrice": 6.8,
+        "tbStore": "BLIZZSTAR旗舰店",
+        "jdSearchKeyword": "凡士林 马拉松 防磨膏",
+        "tbSearchKeyword": "凡士林 防磨膏 马拉松",
+        "pddSearchKeyword": "凡士林 防磨膏 马拉松"
+      }
+    },
+    {
+      "gearId": "gear-sapporo-beer",
+      "category": "补给配件",
+      "badge": "103回限定",
+      "brand": "札幌黑标",
+      "brandColor": "#B45309",
+      "name": "日本直邮 札幌黑标 第103回箱根驿传限定罐",
+      "subtitle": "箱根经典赞助商限定包装 · 日本发货包邮（未成年人请勿饮酒）",
+      "teams": [],
+      "emoji": "🍺",
+      "image": "./assets/shoes/gear/sapporo_hakone_beer.jpg",
+      "buy": {
+        "priceRef": "淘宝日本直邮 ¥165（限定包装）",
+        "jdUrl": "",
+        "pddUrl": "",
+        "tbUrl": "https://m.tb.cn/h.Q0hNeY9",
+        "tbTkl": "17￥ CZ057 kq1m6tBPrSg￥",
+        "tbPrice": 165.0,
+        "tbStore": "猫兜兜洋货店",
+        "jdSearchKeyword": "札幌黑标 箱根驿传 限定",
+        "tbSearchKeyword": "札幌黑标 箱根驿传 103回",
+        "pddSearchKeyword": "札幌黑标 箱根驿传"
+      }
+    },
+    {
+      "gearId": "gear-lining-calf",
+      "category": "康复",
+      "badge": "超值入门",
+      "brand": "李宁",
+      "brandColor": "#DC2626",
+      "name": "李宁 运动护小腿压缩套（跑步/马拉松）",
+      "subtitle": "李宁授权专卖店 · 稳定小腿肌群振动，入门尝鲜低门槛",
+      "teams": [],
+      "emoji": "🦵",
+      "image": "./assets/shoes/gear/lining_calf_sleeve.jpg",
+      "buy": {
+        "priceRef": "天猫李宁双豪专卖店 ¥10.9 起",
+        "jdUrl": "",
+        "pddUrl": "",
+        "tbUrl": "https://m.tb.cn/h.QZ25l8w",
+        "tbTkl": "47￥ CA381 vdfL6tBPczx￥",
+        "tbPrice": 10.9,
+        "tbStore": "lining李宁双豪专卖店",
+        "jdSearchKeyword": "李宁 护小腿 压缩套 跑步",
+        "tbSearchKeyword": "李宁 护小腿 压缩套",
+        "pddSearchKeyword": "李宁 护小腿 压缩套"
+      }
+    },
+    {
+      "gearId": "gear-mizuno-calf",
+      "category": "康复",
+      "badge": "进阶强压",
+      "brand": "Mizuno",
+      "brandColor": "#0B5EA8",
+      "name": "美津浓 专业运动压力袜护小腿压缩套",
+      "subtitle": "美津浓运动装备旗舰店 · 梯度强压支撑，长距离与赛后恢复适用",
+      "teams": [],
+      "emoji": "🧦",
+      "image": "./assets/shoes/gear/mizuno_calf_sleeve.jpg",
+      "buy": {
+        "priceRef": "天猫美津浓运动装备旗舰 ¥99",
+        "jdUrl": "",
+        "pddUrl": "",
+        "tbUrl": "https://m.tb.cn/h.QZ25XVB",
+        "tbTkl": "49￥ tG-#22>lD 7ZZC6tBP5hF￥",
+        "tbPrice": 99.0,
+        "tbStore": "美津浓运动装备旗舰店",
+        "jdSearchKeyword": "美津浓 压缩腿套 跑步",
+        "tbSearchKeyword": "美津浓 运动压力袜 护小腿",
+        "pddSearchKeyword": "美津浓 压缩腿套"
+      }
+    },
+    {
+      "gearId": "gear-our-hakone-book",
+      "category": "书刊杂志",
+      "badge": "池井户润新作",
+      "brand": "博集天卷",
+      "brandColor": "#1E3A8A",
+      "name": "《我们的箱根驿传》（池井户润 · 官方正版）",
+      "subtitle": "《半泽直树》原著作者箱根长篇，写尽关东学生联队与转播幕后",
+      "teams": [
+        "kanto-gakusei"
+      ],
+      "emoji": "📘",
+      "image": "./assets/shoes/gear/our_hakone_book.jpg",
+      "buy": {
+        "priceRef": "天猫中南博集天卷官方旗舰 ¥37",
+        "jdUrl": "",
+        "pddUrl": "",
+        "tbUrl": "https://m.tb.cn/h.Qbwps4g",
+        "tbTkl": "19￥ CZ321 hCk16tBkPMp￥",
+        "tbPrice": 37.0,
+        "tbStore": "中南博集天卷官方旗舰店",
+        "jdSearchKeyword": "我们的箱根驿传 池井户润",
+        "tbSearchKeyword": "我们的箱根驿传 池井户润 正版",
+        "pddSearchKeyword": "我们的箱根驿传 池井户润"
+      }
+    },
+    {
+      "gearId": "gear-kaze-set",
+      "category": "书刊杂志",
+      "badge": "珍藏全7册",
+      "brand": "当当网",
+      "brandColor": "#B91C1C",
+      "name": "《强风吹拂》小说 + 漫画简体中文全 7 册套装",
+      "subtitle": "当当网官方旗舰店 · 含原著小说 1 册 + 漫画 1–6 册完整收藏版",
+      "teams": [],
+      "emoji": "📚",
+      "image": "./assets/shoes/gear/kaze_boxset.jpg",
+      "buy": {
+        "priceRef": "天猫当当网官方旗舰 ¥158.1",
+        "jdUrl": "",
+        "pddUrl": "",
+        "tbUrl": "https://m.tb.cn/h.QZ25lP7",
+        "tbTkl": "47￥ CA381 VbYR6tBPoxt￥",
+        "tbPrice": 158.1,
+        "tbStore": "当当网官方旗舰店",
+        "jdSearchKeyword": "强风吹拂 小说 漫画 全7册",
+        "tbSearchKeyword": "当当网 强风吹拂 全7册",
+        "pddSearchKeyword": "强风吹拂 小说 漫画 全7册"
       }
     }
   ],
