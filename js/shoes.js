@@ -648,14 +648,11 @@ function renderBuyButtons(shoe, { isGear = false } = {}) {
       const cls = `shoe-buy-btn is-tb ${isLowest ? "is-lowest" : ""}`;
       const tag = b.tbTag ? `·${b.tbTag}` : "";
       const pTxt = tbPrice ? ` ¥${Math.round(tbPrice)}` : "";
-      if (hasTbUrl && isDesktopNonWeChat()) {
+      if (hasTbUrl && !isWeChat()) {
         return `<a class="${cls}" href="${esc(b.tbUrl)}" target="_blank" rel="noopener noreferrer sponsored" title="${esc(b.tbStore || "淘宝/天猫")}">${badgeHtml}淘宝${esc(tag)}${esc(pTxt || "查看 ↗")}</a>`;
       }
       if (hasTbTkl) {
         return `<button type="button" class="${cls}" data-shoe-buy="tb" ${itemIdAttr}>${badgeHtml}口令${esc(tag)}${esc(pTxt)}</button>`;
-      }
-      if (hasTbUrl && !isWeChat()) {
-        return `<a class="${cls}" href="${esc(b.tbUrl)}" target="_blank" rel="noopener noreferrer sponsored">${badgeHtml}淘宝${esc(tag)}${esc(pTxt || "查看 ↗")}</a>`;
       }
       return `<button type="button" class="${cls}" data-shoe-buy="tb" ${itemIdAttr}>${badgeHtml}淘宝搜同款</button>`;
     },
@@ -790,8 +787,8 @@ function openServiceModal(srv) {
       <div class="shoe-modal-hl">${esc(srv.desc)}</div>
       <p style="font-size:12.5px;color:#475569;margin:0 0 4px;">直接添加站长 <strong>Zev 个人微信</strong> 或扫码进 <strong>2027 观赛交流群</strong> 备注需求：</p>
       <div class="srv-qr-grid">
-        <div class="srv-qr-box"><img src="./assets/wechat-zev-personal.jpg" alt="站长 Zev 个人微信二维码" /><span>站长 Zev 个人微信</span></div>
-        <div class="srv-qr-box"><img src="./assets/group-qr-2027.jpg" alt="观赛交流群二维码" /><span>2027 观赛交流群</span></div>
+        <div class="srv-qr-box"><img src="./assets/wechat-zev-personal.jpg" alt="站长 Zev 个人微信二维码" loading="lazy" decoding="async" /><span>站长 Zev 个人微信</span></div>
+        <div class="srv-qr-box"><img src="./assets/group-qr-2027.jpg" alt="观赛交流群二维码" loading="lazy" decoding="async" /><span>2027 观赛交流群</span></div>
       </div>
     </div>
   `;
@@ -1063,7 +1060,7 @@ export async function openShoeModal(shoeId, runnerName = "") {
   body.innerHTML = `
     <div class="shoe-modal-stage">
       <button id="shoe-modal-close-inner" class="shoe-modal-close" type="button" aria-label="关闭战靴弹窗">✕</button>
-      <img src="${esc(shoe.image)}" alt="${esc(shoe.brand)} ${esc(shoe.name)}" />
+      <img src="${esc(shoe.image)}" alt="${esc(shoe.brand)} ${esc(shoe.name)}" loading="lazy" decoding="async" />
     </div>
     <div class="shoe-modal-body">
       ${runnerLineHtml}
@@ -1124,7 +1121,7 @@ export function bindShoeGlobalEvents() {
       if (ch === "jd") {
         const kw = b.jdSearchKeyword || b.retailModel || item.name;
         await copyText(kw);
-        showToast(`京东推广链待补，已复制「${kw}」可搜自营旗舰店`);
+        showToast(`已复制「${kw}」，打开京东 App 粘贴即可搜同款`);
       } else {
         if (b.tbTkl) {
           await copyText(b.tbTkl);
@@ -1132,7 +1129,7 @@ export function bindShoeGlobalEvents() {
         } else {
           const kw = b.tbSearchKeyword || b.retailModel || item.name;
           await copyText(kw);
-          showToast(`淘宝推广链待补，已复制「${kw}」可搜旗舰店`);
+          showToast(`已复制「${kw}」，打开淘宝 App 粘贴即可搜同款`);
         }
       }
     }

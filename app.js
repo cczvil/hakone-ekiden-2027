@@ -1,6 +1,6 @@
 import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101l";
 import { setSplitFlap } from "./js/flipclock.js?v=20270101l";
-import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102h";
+import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102q";
 
 const HAKONE_SPOTLIGHT_POOL = ["waseda", "aoyama", "kokugakuin", "chuo", "komazawa"];
 
@@ -180,6 +180,7 @@ function switchTab(tab, updateHash = true) {
   if (updateHash) history.replaceState(null, "", `#${tab}`);
   window.scrollTo({ top: 0, behavior: "smooth" });
   ensureTabRendered(tab);
+  if (tab === "overview") updateCountdown(true);
   if (tab === "map") {
     requestAnimationFrame(() => {
       renderMapSvgBadges();
@@ -311,7 +312,8 @@ function syncMyTeamUI() {
 }
 
 /* ========== 频道1：倒计时、NTV 横向绶带条、强风、御守 ========== */
-function updateCountdown() {
+function updateCountdown(force = false) {
+  if (!force && (document.hidden || state.activeTab !== "overview")) return;
   const now = Date.now();
   const target = Date.parse("2027-01-02T07:00:00+08:00");
   const inbound = Date.parse("2027-01-03T07:00:00+08:00");
@@ -2560,14 +2562,17 @@ function setupA2hs() {
   $("a2hs-modal-backdrop").addEventListener("click", closeA2hsModal);
 }
 
+let _confettiActive = false;
 function launchNewYearConfetti(durationMs = 2600) {
+  if (_confettiActive || document.getElementById("ny-confetti-canvas")) return;
+  _confettiActive = true;
   const canvas = document.createElement("canvas");
   canvas.id = "ny-confetti-canvas";
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;";
   document.body.appendChild(canvas);
   const ctx = canvas.getContext("2d");
-  if (!ctx) { canvas.remove(); return; }
+  if (!ctx) { canvas.remove(); _confettiActive = false; return; }
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let w = window.innerWidth;
@@ -2601,6 +2606,7 @@ function launchNewYearConfetti(durationMs = 2600) {
     const elapsed = now - startTs;
     if (elapsed >= durationMs) {
       canvas.remove();
+      _confettiActive = false;
       return;
     }
     const dt = Math.min(0.05, Math.max(0.008, (now - lastTs) / 1000));
@@ -2797,8 +2803,14 @@ function renderHakoneChampionUI() {
     heroWrap.querySelector("[data-champ-go-rank]")?.addEventListener("click", () => switchTab("rankings"));
   }
   if (liveCard) {
-    liveCard.hidden = false;
-    liveCard.innerHTML = buildCardHtml(false);
+    const hideForInboundLive = state.liveStatus?.mode === "live" && state.liveStatus?.day === "inbound" && ch.phase === "outbound";
+    if (hideForInboundLive) {
+      liveCard.hidden = true;
+      liveCard.innerHTML = "";
+    } else {
+      liveCard.hidden = false;
+      liveCard.innerHTML = buildCardHtml(false);
+    }
   }
 
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -2811,6 +2823,12 @@ function renderHakoneChampionUI() {
 
 async function pollLive(force = false) {
   if (!force && document.hidden) return;
+  if (!force && state.liveStatus?.mode === "finished") {
+    const day = state.liveStatus.day;
+    if (day === "inbound" || (day === "outbound" && Date.now() < Date.parse("2027-01-03T06:45:00+08:00"))) {
+      return;
+    }
+  }
   state._lastPollMs = Date.now();
   const bust = force ? Date.now() : Math.floor(Date.now() / 30000);
   const fetchOpts = force ? { cache: "no-store" } : {};
@@ -2922,6 +2940,7 @@ async function init() {
       }
     }, 10000);
     document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && state.activeTab === "overview") updateCountdown(true);
       if (!document.hidden && Date.now() - (state._lastPollMs || 0) >= 45000) {
         pollLive(false);
       }
