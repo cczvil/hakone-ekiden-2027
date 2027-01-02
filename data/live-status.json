@@ -3,11 +3,11 @@
   "mode": "live",
   "day": "outbound",
   "leg": 1,
-  "checkpoint": "六乡桥附近（19.28km）",
-  "km": 19.28,
-  "paceMinPerKm": 3.1,
-  "timestamp": "2027-01-02T07:59:05+08:00",
-  "timeCst": "07:59",
+  "checkpoint": "鹤见中继所附近（20.04km）",
+  "km": 20.04,
+  "paceMinPerKm": 3.08,
+  "timestamp": "2027-01-02T08:01:11+08:00",
+  "timeCst": "08:01",
   "source": "ntv_live_gps",
   "sourceLabel": "日テレ官方实时GPS",
   "packOnly": true,
@@ -31,7 +31,7 @@
       "gap": "集团"
     }
   ],
-  "note": "07:59 CST 日テレ官方实时 GPS：第 1 区领先集团行至 19.28 km（瞬时 19.4 km/h，约 3:06/km），待官方放开全队分列 GPS / 通过中继所后自动显示实时排名。",
+  "note": "08:01 CST 日テレ官方实时 GPS：第 1 区领先集团行至 20.04 km（瞬时 19.5 km/h，约 3:05/km），待官方放开全队分列 GPS / 通过中继所后自动显示实时排名。",
   "snapshot": {
     "image": "./assets/live-snap-20270102-leg1.jpg?v=20270102j",
     "title": "07:25 直播实拍参考 · 1区 8.06 km",
