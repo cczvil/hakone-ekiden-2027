@@ -312,7 +312,7 @@
   "edition103": {
     "status": "live",
     "label": "第103回（2027）往路实时排名推移",
-    "subtitle": "已更新至 3区·平冢 · 更新时间 10:28 CST",
+    "subtitle": "已更新至 4区·小田原 · 更新时间 11:37 CST",
     "nodes": [
       {
         "leg": 1,
@@ -335,8 +335,8 @@
       {
         "leg": 4,
         "label": "4区·小田原",
-        "headline": "待开赛",
-        "comment": ""
+        "headline": "中央大率先通过小田原中继所（4:17:40）",
+        "comment": "前三顺序：中央大、青学大（01:12）、帝京大（01:18）。"
       },
       {
         "leg": 5,
@@ -354,29 +354,8 @@
         "ranks": [
           3,
           5,
-          1
-        ]
-      },
-      {
-        "teamId": "teikyo",
-        "name": "帝京大学",
-        "shortName": "帝京大",
-        "color": "#D62828",
-        "ranks": [
-          6,
-          2,
-          2
-        ]
-      },
-      {
-        "teamId": "waseda",
-        "name": "早稻田大学",
-        "shortName": "早稻田",
-        "color": "#6E1423",
-        "ranks": [
-          14,
           1,
-          3
+          1
         ]
       },
       {
@@ -387,84 +366,32 @@
         "ranks": [
           2,
           7,
-          4
+          4,
+          2
         ]
       },
       {
-        "teamId": "juntendo",
-        "name": "顺天堂大学",
-        "shortName": "顺天堂",
+        "teamId": "teikyo",
+        "name": "帝京大学",
+        "shortName": "帝京大",
         "color": "#D62828",
         "ranks": [
-          12,
           6,
-          5
+          2,
+          2,
+          3
         ]
       },
       {
-        "teamId": "yamanashi",
-        "name": "山梨学院大学",
-        "shortName": "山梨学院",
-        "color": "#0F4C81",
+        "teamId": "waseda",
+        "name": "早稻田大学",
+        "shortName": "早稻田",
+        "color": "#6E1423",
         "ranks": [
-          15,
-          3,
-          6
-        ]
-      },
-      {
-        "teamId": "toyo",
-        "name": "东洋大学",
-        "shortName": "东洋大",
-        "color": "#1B2A4A",
-        "ranks": [
-          5,
-          4,
-          7
-        ]
-      },
-      {
-        "teamId": "nihon",
-        "name": "日本大学",
-        "shortName": "日大",
-        "color": "#F17DA8",
-        "ranks": [
-          9,
-          11,
-          8
-        ]
-      },
-      {
-        "teamId": "kanagawa",
-        "name": "神奈川大学",
-        "shortName": "神奈川",
-        "color": "#1D4ED8",
-        "ranks": [
-          11,
-          10,
-          9
-        ]
-      },
-      {
-        "teamId": "kokugakuin",
-        "name": "国学院大学",
-        "shortName": "国学院",
-        "color": "#D6336C",
-        "ranks": [
-          8,
-          9,
-          10
-        ]
-      },
-      {
-        "teamId": "josai",
-        "name": "城西大学",
-        "shortName": "城西大",
-        "color": "#F2CF22",
-        "ranks": [
+          14,
           1,
-          8,
-          11
+          3,
+          4
         ]
       },
       {
@@ -475,18 +402,92 @@
         "ranks": [
           4,
           12,
-          12
+          12,
+          5
         ]
       },
       {
-        "teamId": "hosei",
-        "name": "法政大学",
-        "shortName": "法政大",
-        "color": "#F26522",
+        "teamId": "josai",
+        "name": "城西大学",
+        "shortName": "城西大",
+        "color": "#F2CF22",
         "ranks": [
-          18,
-          17,
-          13
+          1,
+          8,
+          11,
+          6
+        ]
+      },
+      {
+        "teamId": "kanagawa",
+        "name": "神奈川大学",
+        "shortName": "神奈川",
+        "color": "#1D4ED8",
+        "ranks": [
+          11,
+          10,
+          9,
+          7
+        ]
+      },
+      {
+        "teamId": "kokugakuin",
+        "name": "国学院大学",
+        "shortName": "国学院",
+        "color": "#D6336C",
+        "ranks": [
+          8,
+          9,
+          10,
+          8
+        ]
+      },
+      {
+        "teamId": "juntendo",
+        "name": "顺天堂大学",
+        "shortName": "顺天堂",
+        "color": "#D62828",
+        "ranks": [
+          12,
+          6,
+          5,
+          9
+        ]
+      },
+      {
+        "teamId": "toyo",
+        "name": "东洋大学",
+        "shortName": "东洋大",
+        "color": "#1B2A4A",
+        "ranks": [
+          5,
+          4,
+          7,
+          10
+        ]
+      },
+      {
+        "teamId": "nihon",
+        "name": "日本大学",
+        "shortName": "日大",
+        "color": "#F17DA8",
+        "ranks": [
+          9,
+          11,
+          8,
+          11
+        ]
+      },
+      {
+        "teamId": "yamanashi",
+        "name": "山梨学院大学",
+        "shortName": "山梨学院",
+        "color": "#0F4C81",
+        "ranks": [
+          15,
+          3,
+          6,
+          12
         ]
       },
       {
@@ -497,18 +498,8 @@
         "ranks": [
           7,
           16,
-          14
-        ]
-      },
-      {
-        "teamId": "daito",
-        "name": "大东文化大学",
-        "shortName": "大东大",
-        "color": "#6DB33F",
-        "ranks": [
-          17,
           14,
-          15
+          13
         ]
       },
       {
@@ -519,18 +510,32 @@
         "ranks": [
           13,
           13,
-          16
+          16,
+          14
         ]
       },
       {
-        "teamId": "chuogakuin",
-        "name": "中央学院大学",
-        "shortName": "中央学院",
-        "color": "#7B3FA0",
+        "teamId": "hosei",
+        "name": "法政大学",
+        "shortName": "法政大",
+        "color": "#F26522",
         "ranks": [
-          16,
           18,
-          17
+          17,
+          13,
+          15
+        ]
+      },
+      {
+        "teamId": "daito",
+        "name": "大东文化大学",
+        "shortName": "大东大",
+        "color": "#6DB33F",
+        "ranks": [
+          17,
+          14,
+          15,
+          16
         ]
       },
       {
@@ -541,7 +546,32 @@
         "ranks": [
           19,
           15,
+          18,
+          17
+        ]
+      },
+      {
+        "teamId": "chuogakuin",
+        "name": "中央学院大学",
+        "shortName": "中央学院",
+        "color": "#7B3FA0",
+        "ranks": [
+          16,
+          18,
+          17,
           18
+        ]
+      },
+      {
+        "teamId": "senshu",
+        "name": "专修大学",
+        "shortName": "专修大",
+        "color": "#7A1C24",
+        "ranks": [
+          21,
+          19,
+          20,
+          19
         ]
       },
       {
@@ -552,16 +582,6 @@
         "ranks": [
           10,
           20,
-          19
-        ]
-      },
-      {
-        "teamId": "senshu",
-        "name": "专修大学",
-        "shortName": "专修大",
-        "color": "#7A1C24",
-        "ranks": [
-          21,
           19,
           20
         ]
@@ -573,6 +593,7 @@
         "color": "#E5E7EB",
         "ranks": [
           20,
+          21,
           21,
           21
         ]
