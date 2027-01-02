@@ -3,187 +3,161 @@
   "mode": "live",
   "day": "outbound",
   "leg": 3,
-  "checkpoint": "户冢中继所通过（已过 10 校官方计时）",
-  "km": 44.9,
-  "paceMinPerKm": 2.95,
-  "timestamp": "2027-01-02T09:12:40+08:00",
-  "timeCst": "09:12",
-  "source": "yomiuri_official",
-  "sourceLabel": "读卖官方速报 + 日テレGPS",
+  "checkpoint": "户冢中继所附近（45.54km）（21校实时GPS）",
+  "km": 45.54,
+  "paceMinPerKm": 3.06,
+  "timestamp": "2027-01-02T09:15:08+08:00",
+  "timeCst": "09:15",
+  "source": "ntv_live_gps",
+  "sourceLabel": "日テレ21校实时GPS",
   "packOnly": false,
   "topTeams": [
     {
       "rank": 1,
-      "teamId": "waseda",
-      "name": "早稻田大学",
-      "gap": "2:11:35",
-      "time": "2:11:35",
-      "runner": "鈴木琉胤"
+      "teamId": "yamanashi",
+      "name": "山梨学院大学",
+      "gap": "领跑"
     },
     {
       "rank": 2,
       "teamId": "teikyo",
       "name": "帝京大学",
-      "gap": "+0:03",
-      "time": "2:11:38",
-      "runner": "楠岡由浩"
+      "gap": "+0:05"
     },
     {
       "rank": 3,
-      "teamId": "yamanashi",
-      "name": "山梨学院大学",
-      "gap": "+0:07",
-      "time": "2:11:42",
-      "runner": "Ｂ.キピエゴ"
+      "teamId": "waseda",
+      "name": "早稻田大学",
+      "gap": "+0:08"
     }
   ],
+  "note": "09:15 CST 日テレ 21 校实时 GPS：山梨学院大学 领跑（45.54 km，3区，瞬时 18.3 km/h），帝京大学 +0:05、早稻田大学 +0:08；秒差按当前均速估算，过中继所后同步官方计时。",
   "standings": [
     {
       "rank": 1,
-      "teamId": "waseda",
-      "name": "早稻田大学",
-      "gap": "2:11:35",
-      "time": "2:11:35",
-      "runner": "鈴木琉胤"
+      "teamId": "yamanashi",
+      "name": "山梨学院大学",
+      "gap": "领跑"
     },
     {
       "rank": 2,
       "teamId": "teikyo",
       "name": "帝京大学",
-      "gap": "+0:03",
-      "time": "2:11:38",
-      "runner": "楠岡由浩"
+      "gap": "+0:05"
     },
     {
       "rank": 3,
-      "teamId": "yamanashi",
-      "name": "山梨学院大学",
-      "gap": "+0:07",
-      "time": "2:11:42",
-      "runner": "Ｂ.キピエゴ"
+      "teamId": "waseda",
+      "name": "早稻田大学",
+      "gap": "+0:08"
     },
     {
       "rank": 4,
-      "teamId": "toyo",
-      "name": "东洋大学",
-      "gap": "+0:12",
-      "time": "2:11:47",
-      "runner": "宮崎優"
+      "teamId": "juntendo",
+      "name": "顺天堂大学",
+      "gap": "+0:10"
     },
     {
       "rank": 5,
       "teamId": "chuo",
       "name": "中央大学",
-      "gap": "+0:20",
-      "time": "2:11:55",
-      "runner": "藤田大智"
+      "gap": "+0:14"
     },
     {
       "rank": 6,
-      "teamId": "juntendo",
-      "name": "顺天堂大学",
-      "gap": "+0:27",
-      "time": "2:12:02",
-      "runner": "吉岡大翔"
+      "teamId": "toyo",
+      "name": "东洋大学",
+      "gap": "+0:20"
     },
     {
       "rank": 7,
       "teamId": "aoyama",
       "name": "青山学院大学",
-      "gap": "+0:35",
-      "time": "2:12:10",
-      "runner": "飯田翔大"
+      "gap": "+0:21"
     },
     {
       "rank": 8,
-      "teamId": "josai",
-      "name": "城西大学",
-      "gap": "+0:50",
-      "time": "2:12:25",
-      "runner": "柴田侑"
+      "teamId": "nihon",
+      "name": "日本大学",
+      "gap": "+0:35"
     },
     {
       "rank": 9,
-      "teamId": "kokugakuin",
-      "name": "国学院大学",
-      "gap": "+0:54",
-      "time": "2:12:29",
-      "runner": "飯國新太"
+      "teamId": "josai",
+      "name": "城西大学",
+      "gap": "+0:40"
     },
     {
       "rank": 10,
       "teamId": "kanagawa",
       "name": "神奈川大学",
-      "gap": "+0:55",
-      "time": "2:12:30",
-      "runner": "上田航大"
+      "gap": "+0:43"
     },
     {
       "rank": 11,
-      "teamId": "nihon",
-      "name": "日本大学",
-      "gap": "+1:06"
+      "teamId": "kokugakuin",
+      "name": "国学院大学",
+      "gap": "+0:53"
     },
     {
       "rank": 12,
       "teamId": "soka",
       "name": "创价大学",
-      "gap": "+1:16"
+      "gap": "+0:59"
     },
     {
       "rank": 13,
       "teamId": "daito",
       "name": "大东文化大学",
-      "gap": "+2:08"
+      "gap": "+1:49"
     },
     {
       "rank": 14,
-      "teamId": "nodai",
-      "name": "东京农业大学",
-      "gap": "+2:03"
+      "teamId": "tokai",
+      "name": "东海大学",
+      "gap": "+1:53"
     },
     {
       "rank": 15,
-      "teamId": "tokai",
-      "name": "东海大学",
-      "gap": "+2:12"
+      "teamId": "nodai",
+      "name": "东京农业大学",
+      "gap": "+2:02"
     },
     {
       "rank": 16,
       "teamId": "komazawa",
       "name": "驹泽大学",
-      "gap": "+2:18"
+      "gap": "+2:05"
     },
     {
       "rank": 17,
       "teamId": "hosei",
       "name": "法政大学",
-      "gap": "+2:19"
+      "gap": "+2:17"
     },
     {
       "rank": 18,
       "teamId": "chuogakuin",
       "name": "中央学院大学",
-      "gap": "+2:35"
+      "gap": "+2:25"
     },
     {
       "rank": 19,
       "teamId": "senshu",
       "name": "专修大学",
-      "gap": "+2:46"
+      "gap": "+2:51"
     },
     {
       "rank": 20,
       "teamId": "nittai",
       "name": "日本体育大学",
-      "gap": "+3:32"
+      "gap": "+3:37"
     },
     {
       "rank": 21,
       "teamId": "kanto-gakusei",
       "name": "关东学生联队",
-      "gap": "+7:14"
+      "gap": "+6:30"
     }
-  ],
-  "note": "2区户冢中继所大逆转！早稻田铃木琉胤从 1区第 14 飙至第 1 率先交接（2:11:35，个人 1:06:46）！帝京大楠冈由浩 +0:03 第 2、山梨学院 Kipiego +0:07 第 3、东洋大宫崎优 +0:12 第 4、中央大藤田大智 +0:20 第 5。"
+  ]
 }
