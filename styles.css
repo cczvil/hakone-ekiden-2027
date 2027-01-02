@@ -2027,7 +2027,15 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   cursor: pointer;
   white-space: nowrap;
 }
-.sup-add-submit:hover { filter: brightness(1.05); }
+.sup-add-submit:hover:not(:disabled) { filter: brightness(1.05); }
+.sup-add-submit.is-cheered,
+.sup-add-submit:disabled {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid rgba(217, 119, 6, 0.25);
+  cursor: default;
+  opacity: 0.82;
+}
 .sup-heat-meta {
   font-size: 10.5px;
   color: #92400E;
