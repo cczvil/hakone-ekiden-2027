@@ -2211,11 +2211,18 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   right: -8px;
   top: 50%;
   transform: translateY(-60%) scaleX(-1);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1;
-  pointer-events: none;
+  padding: 4px;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+  transition: transform 0.14s ease;
 }
+.sup-bar-moto:hover { transform: translateY(-62%) scaleX(-1) scale(1.18); }
+.sup-bar-moto:active { transform: translateY(-62%) scaleX(-1) scale(0.92); }
 .sup-rank-row {
   position: relative;
 }
@@ -3462,26 +3469,6 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   color: var(--ink-soft);
   text-align: center;
 }
-.sup-parade-btn {
-  appearance: none;
-  border: 1px solid #E5C15E;
-  background: #FFFBEB;
-  color: #92400E;
-  font: inherit;
-  font-size: 10.5px;
-  font-weight: 800;
-  padding: 2.5px 9px;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: transform 0.12s ease, background 0.15s ease;
-}
-.sup-parade-btn:hover:not(:disabled) {
-  background: #FEF3C7;
-  border-color: #D97706;
-}
-.sup-parade-btn:active:not(:disabled) { transform: scale(0.95); }
-.sup-parade-btn:disabled { opacity: 0.6; cursor: default; }
 @media (max-width: 640px) {
   .next-events-wrap { padding: 0 12px; margin-bottom: 12px; }
   .next-events-card { padding: 13px; border-radius: 13px; }

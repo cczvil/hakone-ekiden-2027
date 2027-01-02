@@ -4154,19 +4154,29 @@ function launchMotoParade(customText = "") {
   }
 }
 
+let _motoEggTaps = [];
+
 function setupSealEasterEgg() {
-  const seal = document.querySelector(".hakone-logo");
-  if (!seal) return;
-  let clicks = [];
-  seal.addEventListener("click", () => {
-    const now = Date.now();
-    clicks = clicks.filter((t) => now - t < 2000);
-    clicks.push(now);
-    if (clicks.length >= 5) {
-      clicks = [];
-      launchMotoParade();
-    }
-  });
+  // 隐藏彩蛋入口已移至热度榜榜首进度条右侧的领跑小摩托（.sup-bar-moto 连点 3 下触发）
+}
+
+function handleLeadingMotoTap(el) {
+  const now = Date.now();
+  _motoEggTaps = _motoEggTaps.filter((t) => now - t < 2400);
+  _motoEggTaps.push(now);
+  if (_motoEggTaps.length >= 3) {
+    _motoEggTaps = [];
+    launchMotoParade("🚨 隐藏彩蛋：抓到你狂点领跑小摩托！车队巡游出发 🏍️💨");
+    return;
+  }
+  const rect = el?.getBoundingClientRect?.();
+  const pop = document.createElement("div");
+  pop.className = "cheer-meme-pop";
+  pop.textContent = _motoEggTaps.length === 1 ? "🏍️ 嘀嘀！箱根5区慢点按" : "🏍️ 油门拉满！再按一下试试";
+  pop.style.left = `${Math.max(90, Math.min(window.innerWidth - 90, rect ? rect.left : window.innerWidth / 2))}px`;
+  pop.style.top = `${Math.max(60, rect ? rect.top - 10 : window.innerHeight / 2)}px`;
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 1400);
 }
 
 function triggerCheerMotoFx(anchorEl, kind, targetId, teamId, label) {
@@ -4613,10 +4623,7 @@ function renderCheerBoards() {
         </div>
         <button class="tip-inline-btn" type="button" data-open-tip="supporters-wall" aria-haspopup="dialog" aria-controls="tip-modal">☕ 热咖啡助力 →</button>
       </div>
-      <div class="sup-moto-hint">
-        <span>点 +1 飙小摩托 🏍️ · 每日每校/每人免费 +1</span>
-        <button type="button" class="sup-parade-btn" id="sup-parade-btn">🚦 召唤车队巡游</button>
-      </div>
+      <div class="sup-moto-hint"><span>点 +1 召唤箱根山小摩托 🏍️ · 每日每校/每人免费 +1</span></div>
       <div class="sup-rank-list">${listHtml}</div>
       ${extraBarHtml}
       <div class="sup-fortune-row">
@@ -4694,6 +4701,12 @@ function renderCheerBoards() {
       triggerCheerMotoFx(e.currentTarget, "athlete", targetId, _cheerAthPickTeam, nm);
       submitCheer("athlete", targetId, nm, _cheerAthPickTeam);
     });
+    wall.querySelectorAll(".sup-bar-moto").forEach((m) => {
+      m.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handleLeadingMotoTap(e.currentTarget);
+      });
+    });
     wall.querySelector("#sup-fortune-btn")?.addEventListener("click", () => {
       let next = HAKONE_FORTUNES[Math.floor(Math.random() * HAKONE_FORTUNES.length)];
       if (_cheerFortune && HAKONE_FORTUNES.length > 1) {
@@ -4703,18 +4716,6 @@ function renderCheerBoards() {
       }
       _cheerFortune = next;
       renderCheerBoards();
-    });
-    wall.querySelector("#sup-parade-btn")?.addEventListener("click", (e) => {
-      const btn = e.currentTarget;
-      launchMotoParade("🚨 交警播报：箱根山车队巡游出发！请注意避让小摩托 🏍️💨");
-      btn.disabled = true;
-      btn.textContent = "🏍️ 巡游中…";
-      setTimeout(() => {
-        if (btn.isConnected) {
-          btn.disabled = false;
-          btn.textContent = "🚦 召唤车队巡游";
-        }
-      }, 2500);
     });
     wall.hidden = false;
   }
