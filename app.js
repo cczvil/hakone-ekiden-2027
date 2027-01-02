@@ -1,4 +1,4 @@
-import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101l";
+import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270103c";
 import { setSplitFlap } from "./js/flipclock.js?v=20270101l";
 import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270103c";
 
@@ -2288,7 +2288,7 @@ function renderInboundHub() {
       return `${divider}
         <tr class="${isMine ? "is-my-team-row" : ""}">
           <td><span class="ih-order-badge tnum ${badgeCls}">${escapeHtml(r.orderLabel)}</span></td>
-          <td><button class="team-inline" data-open-team="${escapeHtml(r.teamId)}" type="button">${escapeHtml(r.name)}${r.isGuest ? "（参考）" : ""}${isMine ? " ★" : ""}</button></td>
+          <td><button class="team-inline" data-open-team="${escapeHtml(r.teamId)}" type="button"><span class="ih-name-full">${escapeHtml(r.name)}</span><span class="ih-name-short">${escapeHtml(r.shortName)}</span>${r.isGuest ? "（参）" : ""}${isMine ? " ★" : ""}</button></td>
           <td class="tnum">${escapeHtml(r.gapLabel)}</td>
           <td class="ih-start-cst tnum">${escapeHtml(r.cst)}</td>
           <td class="ih-start-jst tnum">${escapeHtml(r.jst)}</td>

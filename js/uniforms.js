@@ -11,6 +11,8 @@ function esc(str) {
     .replace(/"/g, "&quot;");
 }
 
+let _uniformGradSeq = 0;
+
 /**
  * 渲染一所大学的完整队服（背心 + 短裤）与右侧竖排校名绶带（襷）。
  * @param {object} team - teams.json 中的学校对象
@@ -32,15 +34,16 @@ export function renderUniformSvg(team, opts = {}) {
   // 不同学校的背心装饰变化
   let patternOverlay = "";
   if (team.id === "kokugakuin") {
+    const gid = `g-koku-${++_uniformGradSeq}`;
     patternOverlay = `
       <defs>
-        <linearGradient id="g-koku" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#111113"/>
           <stop offset="48%" stop-color="#C81E2B"/>
           <stop offset="100%" stop-color="#111113"/>
         </linearGradient>
       </defs>
-      <path d="M16 8 H28 Q37 22 46 8 H58 L58 24 C50 28 50 42 58 46 V54 H16 V46 C24 42 24 28 16 24 Z" fill="url(#g-koku)" stroke="#1A1D21" stroke-width="1.4"/>
+      <path d="M16 8 H28 Q37 22 46 8 H58 L58 24 C50 28 50 42 58 46 V54 H16 V46 C24 42 24 28 16 24 Z" fill="url(#${gid})" stroke="#1A1D21" stroke-width="1.4"/>
     `;
   } else if (team.id === "soka") {
     patternOverlay = `
