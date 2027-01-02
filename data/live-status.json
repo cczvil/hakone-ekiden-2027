@@ -3,11 +3,11 @@
   "mode": "live",
   "day": "outbound",
   "leg": 5,
-  "checkpoint": "芦之湖终点（已完赛 5/21 校）",
+  "checkpoint": "芦之湖终点（已完赛 10/21 校）",
   "km": 107.5,
   "paceMinPerKm": 3.28,
-  "timestamp": "2027-01-02T12:36:33+08:00",
-  "timeCst": "12:36",
+  "timestamp": "2027-01-02T12:38:44+08:00",
+  "timeCst": "12:38",
   "source": "yomiuri_official",
   "sourceLabel": "读卖官方终局速报 + 日テレGPS",
   "packOnly": false,
@@ -46,7 +46,7 @@
       "lastLegRank": 2
     }
   ],
-  "note": "往路冠军已产生：早稻田大学（5:29:30）！当前官方已确认 5/21 校。",
+  "note": "往路冠军已产生：早稻田大学（5:29:30）！当前官方已确认 10/21 校。",
   "standings": [
     {
       "rank": 1,
@@ -101,103 +101,128 @@
       "runner": "松田祐真",
       "lastLegNum": 5,
       "lastLegTime": "1:13:18",
-      "lastLegRank": 5
+      "lastLegRank": 6
     },
     {
       "rank": 6,
-      "teamId": "teikyo",
-      "name": "帝京大学",
-      "gap": "行进中 107.5km"
+      "teamId": "kanagawa",
+      "name": "神奈川大学",
+      "gap": "+3:59",
+      "time": "5:33:29",
+      "runner": "鈴木富大",
+      "lastLegNum": 5,
+      "lastLegTime": "1:13:21",
+      "lastLegRank": 7
     },
     {
       "rank": 7,
-      "teamId": "kanagawa",
-      "name": "神奈川大学",
-      "gap": "行进中 107.5km"
+      "teamId": "teikyo",
+      "name": "帝京大学",
+      "gap": "+4:03",
+      "time": "5:33:33",
+      "runner": "浅川侑大",
+      "lastLegNum": 5,
+      "lastLegTime": "1:14:35",
+      "lastLegRank": 9
     },
     {
       "rank": 8,
       "teamId": "josai",
       "name": "城西大学",
-      "gap": "行进中 107.5km"
+      "gap": "+4:23",
+      "time": "5:33:53",
+      "runner": "村木風舞",
+      "lastLegNum": 5,
+      "lastLegTime": "1:14:04",
+      "lastLegRank": 8
     },
     {
       "rank": 9,
       "teamId": "soka",
       "name": "创价大学",
-      "gap": "行进中 107.5km"
+      "gap": "+5:47",
+      "time": "5:35:17",
+      "runner": "小池莉希",
+      "lastLegNum": 5,
+      "lastLegTime": "1:15:41",
+      "lastLegRank": 10
     },
     {
       "rank": 10,
       "teamId": "yamanashi",
       "name": "山梨学院大学",
-      "gap": "行进中 107.5km"
+      "gap": "+5:57",
+      "time": "5:35:27",
+      "runner": "松岡一星",
+      "lastLegNum": 5,
+      "lastLegTime": "1:13:13",
+      "lastLegRank": 5
     },
     {
       "rank": 11,
       "teamId": "nihon",
       "name": "日本大学",
-      "gap": "约+0:46"
+      "gap": "行进中 107.5km"
     },
     {
       "rank": 12,
-      "teamId": "daito",
-      "name": "大东文化大学",
-      "gap": "约+1:42"
+      "teamId": "hosei",
+      "name": "法政大学",
+      "gap": "行进中 107.5km"
     },
     {
       "rank": 13,
-      "teamId": "hosei",
-      "name": "法政大学",
-      "gap": "约+1:45"
+      "teamId": "daito",
+      "name": "大东文化大学",
+      "gap": "行进中 107.5km"
     },
     {
       "rank": 14,
       "teamId": "komazawa",
       "name": "驹泽大学",
-      "gap": "约+3:56"
+      "gap": "约+2:14"
     },
     {
       "rank": 15,
       "teamId": "tokai",
       "name": "东海大学",
-      "gap": "约+5:11"
+      "gap": "约+3:10"
     },
     {
       "rank": 16,
       "teamId": "nodai",
       "name": "东京农业大学",
-      "gap": "约+6:09"
+      "gap": "约+3:57"
     },
     {
       "rank": 17,
       "teamId": "chuogakuin",
       "name": "中央学院大学",
-      "gap": "约+6:48"
+      "gap": "约+4:21"
     },
     {
       "rank": 18,
       "teamId": "nittai",
       "name": "日本体育大学",
-      "gap": "约+9:07"
+      "gap": "约+6:39"
     },
     {
       "rank": 19,
-      "teamId": "toyo",
-      "name": "东洋大学",
-      "gap": "约+11:41"
+      "teamId": "senshu",
+      "name": "专修大学",
+      "gap": "约+10:05"
     },
     {
       "rank": 20,
-      "teamId": "senshu",
-      "name": "专修大学",
-      "gap": "约+12:24"
+      "teamId": "toyo",
+      "name": "东洋大学",
+      "gap": "约+10:07"
     },
     {
       "rank": 21,
       "teamId": "kanto-gakusei",
       "name": "关东学生联队",
-      "gap": "约+14:37"
+      "gap": "约+12:36"
     }
   ],
   "legAwards": [
@@ -953,11 +978,51 @@
       },
       {
         "rank": 5,
+        "teamId": "yamanashi",
+        "shortName": "山梨学院",
+        "runner": "松岡一星",
+        "time": "1:13:13",
+        "gap": "+2:49"
+      },
+      {
+        "rank": 6,
         "teamId": "aoyama",
         "shortName": "青学大",
         "runner": "松田祐真",
         "time": "1:13:18",
         "gap": "+2:54"
+      },
+      {
+        "rank": 7,
+        "teamId": "kanagawa",
+        "shortName": "神奈川",
+        "runner": "鈴木富大",
+        "time": "1:13:21",
+        "gap": "+2:57"
+      },
+      {
+        "rank": 8,
+        "teamId": "josai",
+        "shortName": "城西大",
+        "runner": "村木風舞",
+        "time": "1:14:04",
+        "gap": "+3:40"
+      },
+      {
+        "rank": 9,
+        "teamId": "teikyo",
+        "shortName": "帝京大",
+        "runner": "浅川侑大",
+        "time": "1:14:35",
+        "gap": "+4:11"
+      },
+      {
+        "rank": 10,
+        "teamId": "soka",
+        "shortName": "创价大",
+        "runner": "小池莉希",
+        "time": "1:15:41",
+        "gap": "+5:17"
       }
     ]
   },
@@ -972,7 +1037,7 @@
     "runner": "工藤慎作",
     "legNum": 5,
     "legTime": "1:10:24",
-    "confirmedCount": 5,
+    "confirmedCount": 10,
     "totalTeams": 21,
     "retiredTeams": [],
     "runnerUp": "中央大学",
