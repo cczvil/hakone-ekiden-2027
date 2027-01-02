@@ -301,6 +301,9 @@ function setMyTeam(id) {
     renderRankingsChart();
     renderTop10Table();
   }
+  if (state._renderedTabs.has("guide")) {
+    renderInboundHub();
+  }
   renderQuizResult();
   state._lastLiveLbSig = "";
   if (state.course) updateRunnersAndTicker({ fast: false });
@@ -1736,10 +1739,19 @@ function renderMatrix() {
   const entries = state.entries || { statusLabel: "待公布", teams: {} };
   $("matrix-status-desc").textContent = entries.statusLabel;
   const legs = state.matrixDay === "outbound" ? [1, 2, 3, 4, 5] : [6, 7, 8, 9, 10];
+  const isInbound = state.matrixDay === "inbound";
+  const startInfo = isInbound ? computeInboundStartRows() : null;
+  const startMap = startInfo ? new Map(startInfo.rows.map((r) => [r.teamId, r])) : null;
+  const list = filteredTeams();
+  const ordered = startMap
+    ? [...list].sort((a, b) => (startMap.get(a.id)?.rank || 99) - (startMap.get(b.id)?.rank || 99))
+    : list;
   $("matrix-thead").innerHTML = `<tr><th>大学 / 队服</th>${legs.map((n) => `<th>${n}区</th>`).join("")}</tr>`;
-  $("matrix-tbody").innerHTML = filteredTeams().map((t) => {
+  $("matrix-tbody").innerHTML = ordered.map((t) => {
     const te = entries.teams?.[t.id] || {};
-    return `<tr class="${state.myTeamId === t.id ? "is-my-team-row" : ""}"><td><button class="team-inline" data-open-team="${escapeHtml(t.id)}" type="button">${renderUniformSvg(t, { size: "sm", showTasuki: false })}<span>${escapeHtml(t.shortName)}${state.myTeamId === t.id ? " ★" : ""}</span></button></td>${legs.map((n) => {
+    const sr = startMap?.get(t.id);
+    const startSub = sr ? `<span class="matrix-sub-start tnum">${escapeHtml(sr.orderLabel)} · ${escapeHtml(sr.cst)}</span>` : "";
+    return `<tr class="${state.myTeamId === t.id ? "is-my-team-row" : ""}"><td><button class="team-inline" data-open-team="${escapeHtml(t.id)}" type="button">${renderUniformSvg(t, { size: "sm", showTasuki: false })}<span>${escapeHtml(t.shortName)}${state.myTeamId === t.id ? " ★" : ""}${startSub}</span></button></td>${legs.map((n) => {
       const it = te[String(n)];
       if (!it) return `<td class="matrix-pending-cell">12/29 待公布</td>`;
       const hasAth = Boolean(findAthlete(t.id, it.runner));
@@ -2133,8 +2145,343 @@ async function fetchLiveWeather(weatherCfg) {
   }
 }
 
+/* ========== 1/3 复路实战速查台 & 6张高清参考图 ========== */
+const REFERENCE_SHEETS = [
+  {
+    id: "inbound-start-times",
+    image: "./assets/sheets/inbound-start-times.webp?v=20270103b",
+    badge: "复路出发",
+    title: "复路出发时刻表（1/3）",
+    sub: "时差出发 + 07:10 统一出发 · 中日双时区",
+  },
+  {
+    id: "inbound-guide",
+    image: "./assets/sheets/inbound-guide.webp?v=20270103b",
+    badge: "观赛指南",
+    title: "复路观赛时间表与赛道指南",
+    sub: "6–10区预计通过时刻 + 种子权焦点",
+  },
+  {
+    id: "inbound-entries",
+    image: "./assets/sheets/inbound-entries.webp?v=20270103b",
+    badge: "复路名单",
+    title: "复路区间报名选手一览",
+    sub: "6–10区初始名单 + 往路排序 + 区间纪录",
+  },
+  {
+    id: "inbound-reserves",
+    image: "./assets/sheets/inbound-reserves.webp?v=20270103b",
+    badge: "替补弹药库",
+    title: "复路替补选手一览",
+    sub: "11–16号 · 灰底标注往路已出战人员",
+  },
+  {
+    id: "outbound-matrix",
+    image: "./assets/sheets/outbound-matrix.webp?v=20270103b",
+    badge: "往路明细",
+    title: "往路正式成绩明细（21校×5区）",
+    sub: "每棒区间名次 / 单区用时 / 累计名次全景",
+  },
+  {
+    id: "outbound-summary",
+    image: "./assets/sheets/outbound-summary.webp?v=20270103b",
+    badge: "往路总表",
+    title: "往路正式成绩及区间赏总表",
+    sub: "往路 1–20 位 + 学连 + 5大区间赏",
+  },
+];
+const SHEET_CAPTION_HINT = "手机长按图片可直接保存或转发给跑友 · 来源：箱根驿传官网 / 关东学连中文整理（非官方中文版）";
+
+let _inboundHubTab = "start";
+let _inboundReservesOnlyAvail = false;
+
+function openReferenceSheet(sheetId) {
+  const hit = REFERENCE_SHEETS.find((s) => s.id === sheetId);
+  if (!hit) return;
+  openSnapModal({
+    image: hit.image,
+    title: hit.title,
+    caption: `${hit.sub} · ${SHEET_CAPTION_HINT}`,
+    alt: hit.title,
+  });
+}
+
+function parseHmsToSec(str) {
+  const m = String(str || "").trim().match(/^(\d+):(\d{2}):(\d{2})$/);
+  if (!m) return null;
+  return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+}
+function fmtClockFromSec(totalSec) {
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+function fmtGapFromSec(deltaSec) {
+  if (!deltaSec || deltaSec <= 0) return "—";
+  const m = Math.floor(deltaSec / 60);
+  const s = deltaSec % 60;
+  return `+${m}:${String(s).padStart(2, "0")}`;
+}
+
+function computeInboundStartRows() {
+  const standings = Array.isArray(state.liveStatus?.standings) ? state.liveStatus.standings : [];
+  if (!standings.length) return { rows: [], unifiedCount: 0, leaderTime: "" };
+  const valid = standings
+    .map((s) => ({ ...s, sec: parseHmsToSec(s.time) }))
+    .filter((s) => s.sec !== null)
+    .sort((a, b) => a.sec - b.sec || (Number(a.rank) || 99) - (Number(b.rank) || 99));
+  if (!valid.length) return { rows: [], unifiedCount: 0, leaderTime: "" };
+  const leaderSec = valid[0].sec;
+  let unifiedCount = 0;
+  let prevDelta = -1;
+  let tiedRank = 0;
+  const rows = valid.map((s, idx) => {
+    const deltaSec = s.sec - leaderSec;
+    if (deltaSec !== prevDelta) {
+      tiedRank = idx + 1;
+      prevDelta = deltaSec;
+    }
+    const unified = deltaSec > 600;
+    if (unified) unifiedCount += 1;
+    const isGuest = s.teamId === "kanto-gakusei";
+    const cstSec = unified ? (7 * 3600 + 600) : (7 * 3600 + deltaSec);
+    const jstSec = cstSec + 3600;
+    const tm = state.teamMap.get(s.teamId);
+    return {
+      teamId: s.teamId,
+      name: tm?.name || s.name || s.teamId,
+      shortName: tm?.shortName || s.name || s.teamId,
+      rank: Number(s.rank) || (idx + 1),
+      tiedRank,
+      orderLabel: unified ? "14*" : String(tiedRank),
+      time: s.time,
+      deltaSec,
+      gapLabel: fmtGapFromSec(deltaSec),
+      unified,
+      isGuest,
+      cst: fmtClockFromSec(cstSec),
+      jst: fmtClockFromSec(jstSec),
+    };
+  });
+  return { rows, unifiedCount, leaderTime: valid[0].time };
+}
+
+function renderInboundHub() {
+  const sec = $("inbound-hub-section");
+  if (!sec) return;
+  const startInfo = computeInboundStartRows();
+  const rows = startInfo.rows;
+  const norm = (s) => String(s || "").replace(/[\s　]+/g, "");
+
+  let bodyHtml = "";
+  if (_inboundHubTab === "start") {
+    let dividerInserted = false;
+    const trs = rows.map((r) => {
+      let divider = "";
+      if (r.unified && !dividerInserted) {
+        dividerInserted = true;
+        divider = `<tr class="ih-unified-divider"><td colspan="5">⚡ 以下 ${startInfo.unifiedCount} 队往路落后超过 10 分钟，北京时间 07:10:00 统一出发（原落后时差不清零）</td></tr>`;
+      }
+      const isMine = state.myTeamId === r.teamId;
+      const badgeCls = r.unified ? "is-unified" : (r.tiedRank <= 3 ? "is-top3" : "");
+      return `${divider}
+        <tr class="${isMine ? "is-my-team-row" : ""}">
+          <td><span class="ih-order-badge tnum ${badgeCls}">${escapeHtml(r.orderLabel)}</span></td>
+          <td><button class="team-inline" data-open-team="${escapeHtml(r.teamId)}" type="button">${escapeHtml(r.name)}${r.isGuest ? "（参考）" : ""}${isMine ? " ★" : ""}</button></td>
+          <td class="tnum">${escapeHtml(r.gapLabel)}</td>
+          <td class="ih-start-cst tnum">${escapeHtml(r.cst)}</td>
+          <td class="ih-start-jst tnum">${escapeHtml(r.jst)}</td>
+        </tr>`;
+    }).join("");
+    bodyHtml = `
+      <div class="ih-toolbar">
+        <span class="ih-summary-note">早稻田北京时间 <strong>07:00:00</strong> 领跑出发 · 10 分钟内按实差出发，超出 10 分钟 <strong>07:10:00</strong> 一起起跑（${rows.length} 队）。</span>
+        <button type="button" class="ih-sheet-link-btn" data-open-sheet="inbound-start-times">🖼️ 查看高清原图</button>
+      </div>
+      <div class="table-wrap">
+        <table class="ih-start-table">
+          <thead><tr><th>出发顺</th><th>大学名</th><th>往路落后</th><th>北京时间</th><th>日本时间</th></tr></thead>
+          <tbody>${trs || `<tr><td colspan="5" style="text-align:center;color:var(--ink-muted)">往路正式成绩待加载</td></tr>`}</tbody>
+        </table>
+      </div>
+      <div class="ih-rules-strip">
+        <div class="ih-rule-mini"><strong>01 时差出发</strong>早稻田 07:00 出发，落后 10 分钟内各队按原时差出发。</div>
+        <div class="ih-rule-mini"><strong>02 统一出发</strong>超 10 分钟的 7 所大学及关东学联 07:10 一起出发。</div>
+        <div class="ih-rule-mini"><strong>03 累计计时</strong>统一出发不抹去往路差距，总成绩按往路+复路实际用时。</div>
+        <div class="ih-rule-mini"><strong>04 提前接力</strong>各中继站如落后领先队超 20 分钟，下一棒提前出发。</div>
+        <div class="ih-rule-mini"><strong>05 换人规则</strong>全赛最多 6 人、单日最多 4 人；复路 05:50 受理换人。</div>
+      </div>`;
+  } else if (_inboundHubTab === "timeline") {
+    const seedRows = rows.filter((r) => !r.isGuest && r.rank >= 10 && r.rank <= 14);
+    const seedCards = seedRows.map((r) => {
+      const is10 = r.rank === 10;
+      const baseSec = seedRows[0]?.sec || r.sec;
+      const gapTo10 = is10 ? "基准（第10位）" : fmtGapFromSec(r.sec - baseSec);
+      return `
+        <button type="button" class="ih-seed-card ${is10 ? "is-seed10" : ""}" data-open-team="${escapeHtml(r.teamId)}">
+          <div class="ih-seed-rank">${r.rank}位 ${escapeHtml(is10 ? "种子线" : "追击组")}</div>
+          <div class="ih-seed-team">${escapeHtml(r.shortName)}</div>
+          <div class="ih-seed-gap tnum">${escapeHtml(gapTo10)}</div>
+          <div class="ih-seed-time tnum">${escapeHtml(r.time)}</div>
+        </button>`;
+    }).join("");
+    bodyHtml = `
+      <div class="ih-toolbar">
+        <span class="ih-summary-note">以下时刻均为北京时间（CST），实际经过时间受风向、气温与配速影响。</span>
+        <button type="button" class="ih-sheet-link-btn" data-open-sheet="inbound-guide">🖼️ 查看高清原图</button>
+      </div>
+      <div class="ih-kpis">
+        <div class="ih-kpi-card"><div class="ih-kpi-time tnum">05:45</div><div class="ih-kpi-label">官方转播开始</div><div class="ih-kpi-sub">日本电视台 / TVer</div></div>
+        <div class="ih-kpi-card"><div class="ih-kpi-time tnum">05:50</div><div class="ih-kpi-label">复路换人受理</div><div class="ih-kpi-sub">本站同步更新当日变更</div></div>
+        <div class="ih-kpi-card is-accent"><div class="ih-kpi-time tnum">07:00</div><div class="ih-kpi-label">复路首队出发</div><div class="ih-kpi-sub">07:10 统一出发</div></div>
+      </div>
+      <h3 class="ih-seed-head">🎯 明日种子权焦点（往路正式成绩 · 前 10 名获下届种子权）</h3>
+      <div class="ih-seed-strip">${seedCards}</div>
+      <div class="ih-timeline">
+        <div class="ih-tl-item">
+          <div class="ih-tl-head"><span class="ih-tl-time tnum">07:00</span><span class="ih-tl-place">芦之湖 → 小田原</span><span class="ih-tl-km tnum">第6区 · 20.8 km</span></div>
+          <div class="ih-tl-card"><strong>山地下坡：</strong>前 4 km 先上坡，随后急下坡；最后 3 km 考验配速与膝盖耐力。<div class="ih-tl-rec">区间纪录：野村昭梦（青山学院）56:47 / 2025</div></div>
+        </div>
+        <div class="ih-tl-item">
+          <div class="ih-tl-head"><span class="ih-tl-time tnum">07:57</span><span class="ih-tl-place">小田原 → 平冢</span><span class="ih-tl-km tnum">第7区 · 21.3 km</span></div>
+          <div class="ih-tl-card"><strong>温差与起伏：</strong>9 km 后小坡不断，山风与日照造成较大体感变化。<div class="ih-tl-rec">区间纪录：佐藤圭汰（驹泽）1:00:43 / 2025</div></div>
+        </div>
+        <div class="ih-tl-item">
+          <div class="ih-tl-head"><span class="ih-tl-time tnum">09:00</span><span class="ih-tl-place">平冢 → 户冢</span><span class="ih-tl-km tnum">第8区 · 21.4 km</span></div>
+          <div class="ih-tl-card"><strong>后程长上坡：</strong>湘南新道起伏约 9 km，气温上升使后程游行寺坂更艰难。<div class="ih-tl-rec">区间纪录：盐出翔太（青山学院）1:03:45 / 2026</div></div>
+        </div>
+        <div class="ih-tl-item">
+          <div class="ih-tl-head"><span class="ih-tl-time tnum">10:04</span><span class="ih-tl-place">户冢 → 鹤见</span><span class="ih-tl-km tnum">第9区 · 23.1 km</span></div>
+          <div class="ih-tl-card"><strong>大逆转 / 种子争夺：</strong>为争冠或种子权调整战术，鹤见中继所压线递带最为惊险。<div class="ih-tl-rec">区间纪录：中村唯翔（青山学院）1:07:15 / 2022</div></div>
+        </div>
+        <div class="ih-tl-item">
+          <div class="ih-tl-head"><span class="ih-tl-time tnum">11:14</span><span class="ih-tl-place">鹤见 → 东京大手町</span><span class="ih-tl-km tnum">第10区 · 23.0 km</span></div>
+          <div class="ih-tl-card"><strong>最后决战：</strong>经过日本桥回到大手町终点，留意冲线顺序与累计总排名差异。<div class="ih-tl-rec">区间纪录：佐藤圭汰（驹泽）1:07:31 / 2026</div></div>
+        </div>
+        <div class="ih-tl-item">
+          <div class="ih-tl-head"><span class="ih-tl-time tnum">12:30 左右</span><span class="ih-tl-place">东京大手町终点</span><span class="ih-tl-km tnum">累计 109.6 km</span></div>
+        </div>
+      </div>`;
+  } else if (_inboundHubTab === "reserves") {
+    if (!state.athletes) {
+      bodyHtml = `<div class="empty-state">正在加载 21 校 126 名替补数据…</div>`;
+      ensureAthletesLoaded().then(() => renderInboundHub()).catch(() => {});
+    } else {
+      let totalRes = 0;
+      let totalUsed = 0;
+      const cards = rows.map((r) => {
+        const list = (state.athletes.teams?.[r.teamId] || []).filter((a) => a.role === "reserve");
+        const day1Names = new Set();
+        for (const lg of ["1", "2", "3", "4", "5"]) {
+          for (const lr of (state.liveStatus?.legResults?.[lg] || [])) {
+            if (lr.teamId === r.teamId) day1Names.add(norm(lr.runner));
+          }
+          const e = state.entries?.teams?.[r.teamId]?.[lg];
+          if (e?.runner) day1Names.add(norm(e.runner));
+        }
+        const day2ChangedMap = new Map();
+        for (const lg of ["6", "7", "8", "9", "10"]) {
+          const e = state.entries?.teams?.[r.teamId]?.[lg];
+          if (e?.isChange && e.runner) day2ChangedMap.set(norm(e.runner), lg);
+        }
+        const mapped = list.map((a) => {
+          const nmN = norm(a.name);
+          const jpN = norm(a.jpName);
+          const used = day1Names.has(nmN) || day1Names.has(jpN);
+          const d2Leg = day2ChangedMap.get(nmN) || day2ChangedMap.get(jpN) || "";
+          totalRes += 1;
+          if (used) totalUsed += 1;
+          return { ath: a, used, d2Leg };
+        });
+        const shown = _inboundReservesOnlyAvail ? mapped.filter((x) => !x.used) : mapped;
+        const pills = shown.map(({ ath, used, d2Leg }) => `
+          <button type="button" class="ih-res-pill ${used ? "is-used" : ""}" data-open-athlete-team="${escapeHtml(r.teamId)}" data-open-athlete-name="${escapeHtml(ath.name)}" title="${escapeHtml(`${ath.name}（${ath.grade || ""}${ath.pb10k ? ` · 万米 ${ath.pb10k}` : ""}）`)}">
+            ${escapeHtml(ath.name)}${used ? `<small>已出战</small>` : (d2Leg ? `<small>${d2Leg}区换入</small>` : `<small>${escapeHtml(ath.grade || "")}</small>`)}
+          </button>`).join("");
+        const isMine = state.myTeamId === r.teamId;
+        return `
+          <div class="ih-reserve-card ${isMine ? "is-my-team" : ""}">
+            <div class="ih-res-head">
+              <button type="button" class="ih-res-team-btn" data-open-team="${escapeHtml(r.teamId)}"><span>${escapeHtml(r.orderLabel)}</span> ${escapeHtml(r.shortName)}${isMine ? " ★" : ""}</button>
+              <span class="ih-res-meta tnum">${escapeHtml(r.cst)} · ${mapped.filter((x) => !x.used).length}人可换</span>
+            </div>
+            <div class="ih-res-pills">${pills || `<span class="ih-res-meta">无可换替补</span>`}</div>
+          </div>`;
+      }).join("");
+      const totalAvail = totalRes - totalUsed;
+      bodyHtml = `
+        <div class="ih-reserves-toolbar">
+          <span class="ih-summary-note">原始替补 <strong>${totalRes}</strong> 人 · 🟢 <strong>${totalAvail}</strong> 人复路可换 · ⚪ <strong>${totalUsed}</strong> 人往路已出战（点击选手看档案）</span>
+          <div class="ih-filter-pills">
+            <button type="button" class="ih-filter-btn ${!_inboundReservesOnlyAvail ? "is-active" : ""}" data-res-filter="all">全部 ${totalRes} 人</button>
+            <button type="button" class="ih-filter-btn ${_inboundReservesOnlyAvail ? "is-active" : ""}" data-res-filter="avail">仅看复路可换 ${totalAvail} 人</button>
+            <button type="button" class="ih-sheet-link-btn" data-open-sheet="inbound-reserves">🖼️ 高清原图</button>
+          </div>
+        </div>
+        <div class="ih-reserves-grid">${cards}</div>`;
+    }
+  } else {
+    bodyHtml = `
+      <div class="ih-toolbar">
+        <span class="ih-summary-note">${escapeHtml(SHEET_CAPTION_HINT)}</span>
+      </div>
+      <div class="ih-sheets-grid">
+        ${REFERENCE_SHEETS.map((s) => `
+          <button type="button" class="ih-sheet-card" data-open-sheet="${escapeHtml(s.id)}">
+            <img class="ih-sheet-thumb" src="${escapeHtml(s.image)}" alt="${escapeHtml(s.title)}" loading="lazy" decoding="async" />
+            <div class="ih-sheet-meta">
+              <span class="ih-sheet-badge">${escapeHtml(s.badge)}</span>
+              <div class="ih-sheet-title">${escapeHtml(s.title)}</div>
+              <div class="ih-sheet-sub">${escapeHtml(s.sub)}</div>
+            </div>
+          </button>`).join("")}
+      </div>`;
+  }
+
+  sec.innerHTML = `
+    <div class="inbound-hub">
+      <div class="ih-head">
+        <div class="ih-head-copy">
+          <span class="red-dot-label light"><span class="dot"></span>Inbound Day 2 · 2027-01-03</span>
+          <h2>1/3 复路实战速查台 &amp; 参考图册</h2>
+          <p>出发时刻、种子权焦灼区、替补弹药库与 6 张高清中文参考图表一站查阅</p>
+        </div>
+        <button type="button" class="btn btn-red btn-sm" data-open-sheet="inbound-start-times">查看复路时刻表原图</button>
+      </div>
+      <div class="ih-tabs" role="tablist" aria-label="复路速查台切换">
+        <button type="button" class="ih-tab-btn ${_inboundHubTab === "start" ? "is-active" : ""}" data-ih-tab="start" role="tab" aria-selected="${_inboundHubTab === "start"}">⏱️ 出发时刻</button>
+        <button type="button" class="ih-tab-btn ${_inboundHubTab === "timeline" ? "is-active" : ""}" data-ih-tab="timeline" role="tab" aria-selected="${_inboundHubTab === "timeline"}">🎯 种子权</button>
+        <button type="button" class="ih-tab-btn ${_inboundHubTab === "reserves" ? "is-active" : ""}" data-ih-tab="reserves" role="tab" aria-selected="${_inboundHubTab === "reserves"}">🔄 替补库</button>
+        <button type="button" class="ih-tab-btn ${_inboundHubTab === "sheets" ? "is-active" : ""}" data-ih-tab="sheets" role="tab" aria-selected="${_inboundHubTab === "sheets"}">📊 参考图(6)</button>
+      </div>
+      <div class="ih-body">${bodyHtml}</div>
+    </div>`;
+
+  sec.querySelectorAll("[data-ih-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      _inboundHubTab = btn.dataset.ihTab;
+      renderInboundHub();
+    });
+  });
+  sec.querySelectorAll("[data-res-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      _inboundReservesOnlyAvail = btn.dataset.resFilter === "avail";
+      renderInboundHub();
+    });
+  });
+  sec.querySelectorAll("[data-open-sheet]").forEach((btn) => {
+    btn.addEventListener("click", () => openReferenceSheet(btn.dataset.openSheet));
+  });
+  sec.querySelectorAll("[data-open-team]").forEach((btn) => {
+    btn.addEventListener("click", () => openTeamDrawer(btn.dataset.openTeam));
+  });
+  wireAthleteLinks(sec);
+}
+
 /* ========== 频道5：攻略与 .ics ========== */
 function renderGuide() {
+  renderInboundHub();
   const wg = state.course.watchGuide || {};
   if (wg.weather?.spots?.length) {
     renderWeatherCards(wg.weather.spots, null, wg.weather.sourceNote || "");
@@ -2334,6 +2681,8 @@ function bindEvents() {
   $("switch-to-102-btn").addEventListener("click", () => { document.querySelectorAll(".rank-ed-tab").forEach((x) => x.classList.toggle("active", x.dataset.edition === "102")); state.rankEdition = "102"; state.rankRevealCount = curRankData().nodes?.length || 10; renderRankingsTeamChips(); renderRankingsChart(); });
   $("replay-rankings-btn").addEventListener("click", replayRankings);
   $("clear-rank-focus-btn").addEventListener("click", () => { state.rankFocusTeamId = null; renderRankingsTeamChips(); renderRankingsChart(); });
+  $("rankings-open-matrix-sheet-btn")?.addEventListener("click", () => openReferenceSheet("outbound-matrix"));
+  $("matrix-open-sheet-btn")?.addEventListener("click", () => openReferenceSheet(state.matrixDay === "inbound" ? "inbound-entries" : "outbound-matrix"));
 
   // 21校 & 矩阵
   document.querySelectorAll(".teams-view-tab").forEach((b) => b.addEventListener("click", () => {
@@ -2819,6 +3168,7 @@ function renderHakoneChampionUI() {
       ${withActions ? `
         <div class="hakone-champ-actions">
           <button type="button" class="hakone-champ-btn" data-champ-go-lb>${isInboundChamp ? "查看终局排名 →" : "查看完整排名 →"}</button>
+          ${!isInboundChamp ? `<button type="button" class="hakone-champ-btn is-ghost" data-champ-go-inbound>⏱️ 明日复路出发时刻表</button>` : ""}
           <button type="button" class="hakone-champ-btn is-ghost" data-open-team-poster="${escapeHtml(state.myTeamId || ch.teamId || "waseda")}">📸 ${isInboundChamp ? "主队终局卡" : "主队成绩卡"}</button>
           <button type="button" class="hakone-champ-btn is-ghost" data-champ-open-group>${isInboundChamp ? "进群领完整资料" : "进群领完整成绩表"}</button>
         </div>` : `
@@ -2839,6 +3189,12 @@ function renderHakoneChampionUI() {
     heroWrap.querySelector("[data-champ-go-lb]")?.addEventListener("click", () => {
       switchTab("map");
       setTimeout(() => $("live-leaderboard")?.scrollIntoView({ behavior: "smooth", block: "start" }), 180);
+    });
+    heroWrap.querySelector("[data-champ-go-inbound]")?.addEventListener("click", () => {
+      _inboundHubTab = "start";
+      switchTab("guide");
+      renderInboundHub();
+      setTimeout(() => $("inbound-hub-section")?.scrollIntoView({ behavior: "smooth", block: "start" }), 160);
     });
     heroWrap.querySelector("[data-open-team-poster]")?.addEventListener("click", (e) => openTeamPosterModal(e.currentTarget.dataset.openTeamPoster));
     heroWrap.querySelector("[data-champ-open-group]")?.addEventListener("click", () => openGroupQrModal());
@@ -3578,7 +3934,7 @@ const CHEER_SQUAD_MEMES = {
   komazawa: { flag: "駒", sign: "逆袭", chant: "藤色反击!" },
   kokugakuin: { flag: "國", sign: "夺冠", chant: "紫白加速!" },
   juntendo: { flag: "順", sign: "冲!", chant: "红白向前!" },
-  tokyo_nogyo: { flag: "農", sign: "萝卜", chant: "大根舞起!" },
+  nodai: { flag: "農", sign: "萝卜", chant: "大根舞起!" },
   toyo: { flag: "鉄", sign: "1秒", chant: "铁绀坚持!" },
 };
 
@@ -4086,6 +4442,7 @@ async function pollLive(force = false) {
       state._lastLivePollSig = nextSig;
       state.liveStatus = nextLive;
       renderHakoneChampionUI();
+      if (state._renderedTabs.has("guide")) renderInboundHub();
       if (state.liveStatus.mode === "live" && !state.userOverrodeMode && state.viewMode !== "live") {
         state.day = state.liveStatus.day || state.day;
         state.activeLegNum = Number(state.liveStatus.leg || state.activeLegNum);
