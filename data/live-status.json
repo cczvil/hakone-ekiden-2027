@@ -3,11 +3,11 @@
   "mode": "live",
   "day": "outbound",
   "leg": 2,
-  "checkpoint": "横滨站前附近（30.31km）（榜单：横滨站前）",
-  "km": 30.31,
+  "checkpoint": "横滨站前附近（31.06km）（榜单：横滨站前）",
+  "km": 31.06,
   "paceMinPerKm": 3.0,
-  "timestamp": "2027-01-02T08:29:59+08:00",
-  "timeCst": "08:29",
+  "timestamp": "2027-01-02T08:32:05+08:00",
+  "timeCst": "08:32",
   "source": "yomiuri_official",
   "sourceLabel": "读卖官方速报 + 日テレGPS",
   "packOnly": false,
@@ -37,7 +37,7 @@
       "runner": "藤田大智"
     }
   ],
-  "note": "08:29 CST 日テレ实时 GPS 至 30.31 km（2区，瞬时 20.0 km/h）；官方最新定点【横滨站前】：日本大学 领跑（1:27:36），青山学院大学 +0:16，中央大学 +0:16。",
+  "note": "08:32 CST 日テレ实时 GPS 至 31.06 km（2区，瞬时 20.0 km/h）；官方最新定点【横滨站前】：日本大学 领跑（1:27:36），青山学院大学 +0:16，中央大学 +0:16。",
   "standings": [
     {
       "rank": 1,
@@ -198,6 +198,14 @@
       "gap": "+1:06",
       "time": "1:28:42",
       "runner": "Ｄ.マイナ"
+    },
+    {
+      "rank": 21,
+      "teamId": "kanto-gakusei",
+      "name": "关东学生联队",
+      "gap": "+2:29",
+      "time": "1:30:05",
+      "runner": "佐野颯人"
     }
   ]
 }
