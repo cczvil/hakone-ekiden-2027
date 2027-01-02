@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" /></noscript>
-  <link rel="stylesheet" href="./styles.css?v=20270103e" />
+  <link rel="stylesheet" href="./styles.css?v=20270103f" />
   <style>
     @media (max-width: 900px) {
       .mobile-bottom-nav {
@@ -1064,7 +1064,19 @@
       </label>
     </div>
     <div id="team-poster-card" class="team-poster-card"></div>
-    <p class="team-poster-tip">手机直接截屏保存分享 · 已自动对齐第 103 回最新官方成绩</p>
+    <div id="team-poster-export-preview" class="tp-export-preview" hidden>
+      <p class="tp-export-hint">📱 已生成高清原图，<strong>长按下方图片</strong>即可保存到相册</p>
+      <img id="team-poster-export-img" alt="高清战报纪念海报" />
+      <div class="tp-export-actions">
+        <a id="team-poster-export-link" class="tp-export-dl" download="hakone-103-poster.png">⬇️ 下载 PNG 原图</a>
+        <button id="team-poster-share-btn" class="tp-export-dl is-share" type="button" hidden>↗ 系统分享 / 存相册</button>
+        <button id="team-poster-export-back" class="tp-export-back" type="button">返回卡片</button>
+      </div>
+    </div>
+    <div class="team-poster-actions">
+      <button id="team-poster-save-btn" class="tp-save-btn" type="button">📥 一键保存高清战报图</button>
+    </div>
+    <p id="team-poster-status" class="team-poster-tip">1080px 无水印高清海报 · 已对齐第 103 回官方成绩</p>
   </div>
 
   <!-- 直播校准截图放大弹窗 -->
@@ -1075,6 +1087,6 @@
     <p id="snap-modal-caption" class="snap-modal-caption"></p>
   </div>
 
-  <script type="module" src="./app.js?v=20270103e"></script>
+  <script type="module" src="./app.js?v=20270103f"></script>
 </body>
 </html>

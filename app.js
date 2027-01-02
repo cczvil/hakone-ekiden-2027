@@ -3289,6 +3289,343 @@ function renderNextEventsStrip(ch) {
   wrap.querySelector("[data-next-go-newyear]")?.addEventListener("click", () => switchTab("newyear"));
 }
 
+let _currentPosterMeta = null;
+let _currentPosterBlobUrl = "";
+let _currentPosterFile = null;
+
+function resetPosterExportPreview() {
+  const prev = $("team-poster-export-preview");
+  const card = $("team-poster-card");
+  const status = $("team-poster-status");
+  if (prev) prev.hidden = true;
+  if (card) card.hidden = false;
+  if ($("team-poster-save-btn")) $("team-poster-save-btn").hidden = false;
+  if (status) status.textContent = "1080px 无水印高清海报 · 已对齐第 103 回官方成绩";
+  if (_currentPosterBlobUrl) {
+    URL.revokeObjectURL(_currentPosterBlobUrl);
+    _currentPosterBlobUrl = "";
+  }
+  _currentPosterFile = null;
+}
+
+function loadCanvasImage(src) {
+  return new Promise((resolve) => {
+    if (!src) { resolve(null); return; }
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+async function renderTeamPosterToBlob(meta) {
+  if (!meta) return null;
+  const W = 1080;
+  const is10 = meta.splits.length > 5;
+  const stageH = 820;
+  const rowH = is10 ? 52 : 66;
+  const rowGap = is10 ? 8 : 12;
+  const bodyTopPad = 66;
+  const bodyBotPad = 30;
+  const rowsCount = Math.max(1, meta.splits.length);
+  const bodyH = bodyTopPad + rowsCount * rowH + (rowsCount - 1) * rowGap + bodyBotPad;
+  const footH = 82;
+  const H = stageH + bodyH + footH;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  const accent = meta.isChamp ? "#FDE68A" : meta.primary;
+  const sans = "-apple-system, BlinkMacSystemFont, \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif";
+  const serif = "\"Noto Serif SC\", \"Songti SC\", \"STSong\", Georgia, serif";
+
+  // Base dark background
+  ctx.fillStyle = "#0B0D12";
+  ctx.fillRect(0, 0, W, H);
+
+  // Load backdrop & athlete cutout
+  const [bgImg, rawCutoutImg] = await Promise.all([
+    loadCanvasImage(meta.bgSrc),
+    meta.cutoutSrc ? loadCanvasImage(meta.cutoutSrc) : Promise.resolve(null),
+  ]);
+  let cutImg = rawCutoutImg;
+  let isFallbackPhoto = false;
+  if (!cutImg && meta.fallbackPhoto) {
+    cutImg = await loadCanvasImage(meta.fallbackPhoto);
+    isFallbackPhoto = Boolean(cutImg);
+  }
+
+  // Stage background (cover crop)
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, W, stageH);
+  ctx.clip();
+  if (bgImg) {
+    const scale = Math.max(W / bgImg.naturalWidth, stageH / bgImg.naturalHeight);
+    const dw = bgImg.naturalWidth * scale;
+    const dh = bgImg.naturalHeight * scale;
+    const dx = (W - dw) / 2;
+    const dy = (stageH - dh) * (meta.isChamp ? 0.35 : 0.5);
+    ctx.drawImage(bgImg, dx, dy, dw, dh);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, W, stageH);
+    g.addColorStop(0, meta.primary);
+    g.addColorStop(1, "#0B0D12");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, stageH);
+  }
+
+  // School color wash
+  const tint = ctx.createLinearGradient(0, 0, W * 0.72, stageH * 0.75);
+  tint.addColorStop(0, `${meta.primary}99`);
+  tint.addColorStop(0.48, `${meta.primary}2E`);
+  tint.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = tint;
+  ctx.fillRect(0, 0, W, stageH);
+
+  // Bottom dark fade into #0B0D12
+  const fade = ctx.createLinearGradient(0, stageH * 0.42, 0, stageH);
+  fade.addColorStop(0, "rgba(11,13,18,0)");
+  fade.addColorStop(0.55, "rgba(11,13,18,0.48)");
+  fade.addColorStop(1, "rgba(11,13,18,1)");
+  ctx.fillStyle = fade;
+  ctx.fillRect(0, 0, W, stageH);
+
+  // Giant watermark rank
+  ctx.save();
+  ctx.font = `900 310px ${sans}`;
+  ctx.fillStyle = meta.isChamp ? "rgba(253,230,138,0.16)" : "rgba(255,255,255,0.13)";
+  ctx.textBaseline = "top";
+  ctx.fillText(meta.rankPad, 34, 108);
+  ctx.restore();
+
+  // Athlete aura + frameless cutout with bottom alpha mask
+  if (cutImg) {
+    const aura = ctx.createRadialGradient(W * 0.72, stageH * 0.56, 40, W * 0.72, stageH * 0.56, 360);
+    aura.addColorStop(0, meta.isChamp ? "rgba(253,230,138,0.48)" : `${meta.primary}99`);
+    aura.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = aura;
+    ctx.fillRect(W * 0.35, 80, W * 0.65, stageH - 80);
+
+    const maxH = isFallbackPhoto ? 470 : 620;
+    const maxW = isFallbackPhoto ? 420 : 540;
+    const ratio = Math.min(maxW / cutImg.naturalWidth, maxH / cutImg.naturalHeight);
+    const cw = Math.round(cutImg.naturalWidth * ratio);
+    const ch = Math.round(cutImg.naturalHeight * ratio);
+    const off = document.createElement("canvas");
+    off.width = cw;
+    off.height = ch;
+    const octx = off.getContext("2d");
+    if (octx) {
+      if (isFallbackPhoto) {
+        drawRoundedRectPath(octx, 0, 0, cw, ch, 28);
+        octx.clip();
+      }
+      octx.drawImage(cutImg, 0, 0, cw, ch);
+      octx.globalCompositeOperation = "destination-in";
+      const mask = octx.createLinearGradient(0, ch * 0.62, 0, ch);
+      mask.addColorStop(0, "rgba(0,0,0,1)");
+      mask.addColorStop(1, "rgba(0,0,0,0)");
+      octx.fillStyle = mask;
+      octx.fillRect(0, 0, cw, ch);
+    }
+    const cx = Math.min(W - cw - 20, Math.round(W * 0.73 - cw / 2));
+    const cy = Math.round(stageH - ch - 44);
+    ctx.drawImage(off, cx, cy);
+  }
+
+  // Re-soften very bottom edge
+  const botEdge = ctx.createLinearGradient(0, stageH - 190, 0, stageH);
+  botEdge.addColorStop(0, "rgba(11,13,18,0)");
+  botEdge.addColorStop(1, "rgba(11,13,18,1)");
+  ctx.fillStyle = botEdge;
+  ctx.fillRect(0, stageH - 190, W, 190);
+  ctx.restore();
+
+  // Left vertical accent sash
+  const sashGrad = ctx.createLinearGradient(0, 0, 0, stageH);
+  sashGrad.addColorStop(0, meta.isChamp ? "#FDE68A" : meta.primary);
+  sashGrad.addColorStop(1, meta.primary);
+  ctx.fillStyle = sashGrad;
+  ctx.fillRect(0, 0, 14, stageH);
+
+  // Top bar: vermilion seal + edition + phase tag
+  drawRoundedRectPath(ctx, 48, 42, 64, 64, 8);
+  ctx.fillStyle = "#D70016";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.88)";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `900 22px ${serif}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("箱根", 80, 62);
+  ctx.fillText("駅伝", 80, 88);
+
+  ctx.textAlign = "left";
+  ctx.font = `800 22px ${sans}`;
+  ctx.fillStyle = "rgba(255,255,255,0.94)";
+  ctx.fillText("103RD HAKONE · 2027", 130, 75);
+
+  // Phase tag pill
+  ctx.font = `900 20px ${sans}`;
+  const phaseW = ctx.measureText(meta.phaseTag).width + 40;
+  drawRoundedRectPath(ctx, W - 48 - phaseW, 52, phaseW, 44, 22);
+  ctx.fillStyle = meta.isChamp ? "rgba(15,23,42,0.52)" : "rgba(15,23,42,0.52)";
+  ctx.fill();
+  ctx.strokeStyle = meta.isChamp ? "#FDE68A" : "rgba(255,255,255,0.52)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = meta.isChamp ? "#FDE68A" : "#FFFFFF";
+  ctx.textAlign = "center";
+  ctx.fillText(meta.phaseTag, W - 48 - phaseW / 2, 75);
+
+  // Star runner caption pill (bottom-right above splits)
+  if (meta.starName) {
+    ctx.textAlign = "right";
+    ctx.textBaseline = "bottom";
+    const capY = stageH - 36;
+    ctx.font = `900 32px ${sans}`;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.shadowColor = "rgba(0,0,0,0.75)";
+    ctx.shadowBlur = 10;
+    ctx.fillText(meta.starName, W - 52, capY);
+    ctx.shadowBlur = 0;
+    if (meta.starBadge) {
+      ctx.font = `800 18px ${sans}`;
+      const bw = ctx.measureText(meta.starBadge).width + 24;
+      drawRoundedRectPath(ctx, W - 52 - bw, capY - 72, bw, 32, 16);
+      ctx.fillStyle = meta.isChamp ? "#FDE68A" : meta.primary;
+      ctx.fill();
+      ctx.fillStyle = meta.isChamp ? "#11141B" : "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(meta.starBadge, W - 52 - bw / 2, capY - 56);
+    }
+  }
+
+  // Hero left text: kicker, school name, time & gap
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = `800 26px ${sans}`;
+  ctx.fillStyle = accent;
+  ctx.shadowColor = "rgba(0,0,0,0.65)";
+  ctx.shadowBlur = 8;
+  ctx.fillText(meta.rankKicker, 52, stageH - 220);
+
+  ctx.font = `900 78px ${serif}`;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillText(meta.schoolName, 52, stageH - 130);
+
+  ctx.font = `900 92px ${sans}`;
+  ctx.fillStyle = meta.isChamp ? "#FDE68A" : "#FFFFFF";
+  ctx.fillText(meta.timeText, 52, stageH - 36);
+  if (meta.gapText) {
+    const timeW = ctx.measureText(meta.timeText).width;
+    ctx.font = `800 32px ${sans}`;
+    ctx.fillStyle = "rgba(226,232,240,0.9)";
+    ctx.fillText(meta.gapText, 52 + timeW + 24, stageH - 42);
+  }
+  ctx.shadowBlur = 0;
+
+  // Body: Official Splits
+  const bodyY = stageH;
+  ctx.fillStyle = "#0B0D12";
+  ctx.fillRect(0, bodyY, W, bodyH);
+
+  ctx.font = `800 20px ${sans}`;
+  ctx.fillStyle = "rgba(226,232,240,0.78)";
+  ctx.textBaseline = "middle";
+  ctx.fillText(meta.splitsTitle, 52, bodyY + 32);
+
+  const barGrad = ctx.createLinearGradient(W - 220, 0, W - 52, 0);
+  barGrad.addColorStop(0, "rgba(255,255,255,0)");
+  barGrad.addColorStop(1, accent);
+  ctx.fillStyle = barGrad;
+  ctx.fillRect(W - 220, bodyY + 30, 168, 4);
+
+  if (!meta.splits.length) {
+    drawRoundedRectPath(ctx, 52, bodyY + bodyTopPad, W - 104, rowH, 14);
+    ctx.fillStyle = "rgba(255,255,255,0.06)";
+    ctx.fill();
+    ctx.font = `600 26px ${sans}`;
+    ctx.fillStyle = "#94A3B8";
+    ctx.fillText("暂无已结算区间数据", 80, bodyY + bodyTopPad + rowH / 2);
+  } else {
+    meta.splits.forEach((sp, i) => {
+      const ry = bodyY + bodyTopPad + i * (rowH + rowGap);
+      drawRoundedRectPath(ctx, 52, ry, W - 104, rowH, 12);
+      ctx.fillStyle = sp.isBest ? "rgba(253,230,138,0.14)" : "rgba(255,255,255,0.05)";
+      ctx.fill();
+      if (sp.isBest) {
+        ctx.strokeStyle = "rgba(253,230,138,0.52)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      const cy = ry + rowH / 2;
+      ctx.textAlign = "left";
+      ctx.font = `900 ${is10 ? 22 : 26}px ${sans}`;
+      ctx.fillStyle = sp.isBest ? "#FDE68A" : "#94A3B8";
+      ctx.fillText(`${sp.leg}区`, 78, cy);
+
+      ctx.font = `700 ${is10 ? 24 : 28}px ${sans}`;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText(sp.runner || "—", 164, cy);
+
+      ctx.textAlign = "right";
+      ctx.font = `800 ${is10 ? 24 : 28}px ${sans}`;
+      ctx.fillStyle = sp.isBest ? "#FDE68A" : "#E2E8F0";
+      ctx.fillText(sp.time || "—", W - 224, cy);
+
+      ctx.font = `800 ${is10 ? 18 : 20}px ${sans}`;
+      const badgeW = Math.max(92, ctx.measureText(sp.badge).width + 28);
+      const badgeH = is10 ? 32 : 38;
+      drawRoundedRectPath(ctx, W - 72 - badgeW, cy - badgeH / 2, badgeW, badgeH, badgeH / 2);
+      ctx.fillStyle = sp.isBest ? "#F59E0B" : "rgba(255,255,255,0.10)";
+      ctx.fill();
+      ctx.fillStyle = sp.isBest ? "#0B0D12" : "#CBD5E1";
+      ctx.textAlign = "center";
+      ctx.fillText(sp.badge, W - 72 - badgeW / 2, cy);
+    });
+  }
+
+  // Footer
+  const fy = stageH + bodyH;
+  ctx.fillStyle = "#080A0E";
+  ctx.fillRect(0, fy, W, footH);
+  ctx.fillStyle = "rgba(255,255,255,0.10)";
+  ctx.fillRect(0, fy, W, 2);
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.font = `700 20px ${sans}`;
+  ctx.fillStyle = "rgba(148,163,184,0.92)";
+  ctx.fillText(meta.distMeta, 52, fy + footH / 2);
+
+  ctx.textAlign = "right";
+  ctx.font = `800 24px ${sans}`;
+  ctx.fillStyle = "#FDE68A";
+  ctx.fillText("@Zev带你看比赛", W - 52, fy + footH / 2);
+
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png", 0.96));
+}
+
 function renderTeamPosterCard(teamId, forcedAthleteName = "") {
   const card = $("team-poster-card");
   if (!card || !state.teamMap.size) return;
@@ -3431,6 +3768,36 @@ function renderTeamPosterCard(teamId, forcedAthleteName = "") {
   card.classList.toggle("is-champ", isChamp);
   card.style.setProperty("--tp-accent", isChamp ? "#FDE68A" : primary);
 
+  const exportSplits = legKeys.map((n) => {
+    const arr = legResults[String(n)] || [];
+    const hit = arr.find((r) => r.teamId === t.id);
+    if (!hit) return null;
+    const isBest = !hit.retired && Number(hit.rank) === 1;
+    const badge = hit.retired ? "弃权" : (isBest ? "★ 区间赏" : `#${hit.rank}`);
+    return { leg: n, runner: hit.runner || "—", time: hit.time || "—", badge, isBest };
+  }).filter(Boolean);
+  _currentPosterMeta = {
+    teamId: t.id,
+    schoolName: t.name,
+    primary,
+    isChamp,
+    rankPad,
+    rankKicker,
+    phaseTag: isChamp ? "CHAMPION" : phaseEn,
+    timeText,
+    gapText,
+    distMeta,
+    splitsTitle: legKeys.length ? `OFFICIAL SPLITS · ${legKeys[0]}–${legKeys[legKeys.length - 1]}区官方成绩` : "OFFICIAL SPLITS · 待结算",
+    splits: exportSplits,
+    bgSrc,
+    cutoutSrc,
+    fallbackPhoto: starAth?.photo || "",
+    starName: starAth?.name || "",
+    starBadge: starPick.badgeText || "",
+    starSlug: starAth?.slug || "team",
+  };
+  resetPosterExportPreview();
+
   card.innerHTML = `
     <div class="tp-stage">
       <img class="tp-bg-img" src="${bgSrc}" alt="" aria-hidden="true" />
@@ -3561,6 +3928,7 @@ async function openTeamPosterModal(teamId) {
 }
 
 function closeTeamPosterModal() {
+  resetPosterExportPreview();
   if ($("team-poster-backdrop")) $("team-poster-backdrop").hidden = true;
   if ($("team-poster-modal")) $("team-poster-modal").hidden = true;
 }
@@ -3576,6 +3944,64 @@ function setupTeamPosterModal() {
   $("team-poster-athlete-select")?.addEventListener("change", (e) => {
     const tid = $("team-poster-select")?.value || "waseda";
     renderTeamPosterCard(tid, e.target.value);
+  });
+  $("team-poster-export-back")?.addEventListener("click", resetPosterExportPreview);
+  $("team-poster-share-btn")?.addEventListener("click", async () => {
+    if (!_currentPosterFile || !navigator.canShare?.({ files: [_currentPosterFile] })) return;
+    try {
+      await navigator.share({
+        files: [_currentPosterFile],
+        title: `${_currentPosterMeta?.schoolName || "箱根驿传"} 战报纪念卡`,
+      });
+    } catch { /* user cancelled */ }
+  });
+  $("team-poster-save-btn")?.addEventListener("click", async () => {
+    const btn = $("team-poster-save-btn");
+    const status = $("team-poster-status");
+    const prev = $("team-poster-export-preview");
+    const card = $("team-poster-card");
+    const imgEl = $("team-poster-export-img");
+    const dlLink = $("team-poster-export-link");
+    const shareBtn = $("team-poster-share-btn");
+    if (!btn || !_currentPosterMeta) return;
+    btn.disabled = true;
+    const oldText = btn.textContent;
+    btn.textContent = "⏳ 正在生成高清海报…";
+    try {
+      const blob = await renderTeamPosterToBlob(_currentPosterMeta);
+      if (!blob) throw new Error("Canvas 导出失败");
+      if (_currentPosterBlobUrl) URL.revokeObjectURL(_currentPosterBlobUrl);
+      const url = URL.createObjectURL(blob);
+      _currentPosterBlobUrl = url;
+      const fname = `hakone-103-${_currentPosterMeta.teamId}-${_currentPosterMeta.starSlug}.png`;
+      _currentPosterFile = typeof File === "function" ? new File([blob], fname, { type: "image/png" }) : null;
+      const isMobile = /iPhone|iPad|iPod|Android|MicroMessenger/i.test(navigator.userAgent);
+      if (isMobile && prev && imgEl && dlLink) {
+        imgEl.src = url;
+        dlLink.href = url;
+        dlLink.download = fname;
+        if (shareBtn) {
+          shareBtn.hidden = !(_currentPosterFile && navigator.canShare?.({ files: [_currentPosterFile] }));
+        }
+        if (card) card.hidden = true;
+        prev.hidden = false;
+        btn.hidden = true;
+        if (status) status.textContent = "长按图片可存相册，或点「下载 / 系统分享」";
+      } else {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (status) status.textContent = `✅ 已下载高清海报：${fname}`;
+      }
+    } catch (err) {
+      if (status) status.textContent = `生成失败（${err?.message || "请重试"}），也可暂时截屏保存`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
   });
 }
 
@@ -3708,8 +4134,13 @@ function showCheerAchieveBanner(text) {
   setTimeout(() => el.remove(), 3700);
 }
 
-function launchMotoParade() {
-  showCheerAchieveBanner("🚨 隐藏彩蛋：箱根5区交警提示各位山神靠边熄火！");
+let _motoParadeCooldown = 0;
+
+function launchMotoParade(customText = "") {
+  const now = Date.now();
+  if (now - _motoParadeCooldown < 2400) return;
+  _motoParadeCooldown = now;
+  showCheerAchieveBanner(customText || "🚨 箱根交警播报：5区车队巡游出发！各位山神靠边熄火 🏍️💨");
   for (let i = 0; i < 5; i++) {
     setTimeout(() => {
       const m = document.createElement("div");
@@ -4182,7 +4613,10 @@ function renderCheerBoards() {
         </div>
         <button class="tip-inline-btn" type="button" data-open-tip="supporters-wall" aria-haspopup="dialog" aria-controls="tip-modal">☕ 热咖啡助力 →</button>
       </div>
-      <div class="sup-moto-hint"><span>点 +1 召唤箱根山小摩托 🏍️ · 每日每校/每人免费 +1</span></div>
+      <div class="sup-moto-hint">
+        <span>点 +1 飙小摩托 🏍️ · 每日每校/每人免费 +1</span>
+        <button type="button" class="sup-parade-btn" id="sup-parade-btn">🚦 召唤车队巡游</button>
+      </div>
       <div class="sup-rank-list">${listHtml}</div>
       ${extraBarHtml}
       <div class="sup-fortune-row">
@@ -4269,6 +4703,18 @@ function renderCheerBoards() {
       }
       _cheerFortune = next;
       renderCheerBoards();
+    });
+    wall.querySelector("#sup-parade-btn")?.addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      launchMotoParade("🚨 交警播报：箱根山车队巡游出发！请注意避让小摩托 🏍️💨");
+      btn.disabled = true;
+      btn.textContent = "🏍️ 巡游中…";
+      setTimeout(() => {
+        if (btn.isConnected) {
+          btn.disabled = false;
+          btn.textContent = "🚦 召唤车队巡游";
+        }
+      }, 2500);
     });
     wall.hidden = false;
   }
