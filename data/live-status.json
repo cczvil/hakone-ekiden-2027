@@ -3,11 +3,11 @@
   "mode": "live",
   "day": "outbound",
   "leg": 2,
-  "checkpoint": "2区 5.3km处（榜单：鹤见中继所）",
-  "km": 26.6,
-  "paceMinPerKm": 3.02,
-  "timestamp": "2027-01-02T08:19:34+08:00",
-  "timeCst": "08:19",
+  "checkpoint": "2区 6.0km处（榜单：鹤见中继所）",
+  "km": 27.29,
+  "paceMinPerKm": 2.99,
+  "timestamp": "2027-01-02T08:21:35+08:00",
+  "timeCst": "08:21",
   "source": "yomiuri_official",
   "sourceLabel": "读卖官方速报 + 日テレGPS",
   "packOnly": false,
@@ -37,7 +37,7 @@
       "runner": "柴田大地"
     }
   ],
-  "note": "08:19 CST 日テレ实时 GPS 至 26.60 km（2区，瞬时 19.9 km/h）；官方最新定点【鹤见中继所】：城西大学 领跑（1:04:31），青山学院大学 +0:02，中央大学 +0:07。",
+  "note": "08:21 CST 日テレ实时 GPS 至 27.29 km（2区，瞬时 20.0 km/h）；官方最新定点【鹤见中继所】：城西大学 领跑（1:04:31），青山学院大学 +0:02，中央大学 +0:07。",
   "standings": [
     {
       "rank": 1,
