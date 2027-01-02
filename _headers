@@ -22,8 +22,35 @@
 /data/rankings.json
   Cache-Control: public, max-age=30, stale-while-revalidate=60
 
+/data/newyear-live.json
+  Cache-Control: public, max-age=60, stale-while-revalidate=120
+
 /data/entries.json
   Cache-Control: public, max-age=60, stale-while-revalidate=300
 
-/data/*
+/data/athletes.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/data/course.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/data/newyear-course.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/data/newyear-results-2027.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/data/newyear-route-geojson.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/data/replay-2026.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/data/route-geojson.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/data/shoes-catalog.json
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/data/teams.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
