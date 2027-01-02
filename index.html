@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" /></noscript>
-  <link rel="stylesheet" href="./styles.css?v=20270102r" />
+  <link rel="stylesheet" href="./styles.css?v=20270102s" />
   <style>
     @media (max-width: 900px) {
       .mobile-bottom-nav {
@@ -80,7 +80,7 @@
       <img src="./assets/icon-180.png" alt="箱根驿传桌面图标" class="a2hs-icon" />
       <div class="a2hs-text">
         <strong>把手册放到手机桌面</strong>
-        <span>直播当天不用翻收藏夹，点一下像 App 一样秒开</span>
+        <span>放进桌面，复路直播与后续东马 / 驿传 / 甲子园更新一键秒开</span>
       </div>
       <div class="a2hs-actions">
         <button id="a2hs-open-btn" class="btn btn-red btn-sm" type="button">查看 2 步教程</button>
@@ -158,6 +158,9 @@
 
       <!-- 箱根驿传优胜战报黑金卡（往路/综合冠军产生后显示） -->
       <section id="hakone-champ-hero" class="hakone-champ-hero-wrap" hidden aria-label="箱根驿传优胜战报"></section>
+
+      <!-- 2027 后续观赛预告卡（终局留存承接：马拉松 / 大学驿传 / 日本体育文化） -->
+      <section id="next-events-strip" class="next-events-wrap" hidden aria-label="2027 后续观赛预告"></section>
 
       <!-- 日テレ NTV 风：深炭黑底 21 校竖排彩色绶带横廊 -->
       <section class="ntv-teams-band" aria-label="第103回21支出场队伍">
@@ -494,11 +497,13 @@
                 <div id="live-lb-pinned" class="live-lb-pinned" hidden></div>
                 <div id="live-lb-stars" class="live-lb-stars" hidden></div>
                 <div id="live-lb-legend" class="live-lb-legend" hidden></div>
+                <div id="live-lb-supporters-mini" class="live-lb-supporters-mini" hidden></div>
                 <div class="tip-inline-bar" role="note">
                   <span class="tip-inline-copy">一人盯赛整理不易，明早 05:45 继续同步当日换人</span>
                   <button class="tip-inline-btn" type="button" data-open-tip="hakone-lb" aria-haspopup="dialog" aria-controls="tip-modal">☕ 请喝热咖啡</button>
                 </div>
               </div>
+              <div id="live-sponsor-slot" class="live-sponsor-slot" hidden role="region" aria-label="特别支持"></div>
               <div id="sim-tools-drawer" class="sim-tools-drawer" hidden>
                 <div class="sim-drawer-bar">
                   <div class="sim-drawer-modes">
@@ -894,7 +899,7 @@
     <div class="qr-modal-body">
       <div class="qr-modal-kicker">2027 驿传观赛交流</div>
       <h3 id="group-qr-title">2027 箱根驿传观赛交流群</h3>
-      <p class="qr-modal-sub">微信内长按识别二维码入群 · 1/1–1/3 早上一起看直播</p>
+      <p class="qr-modal-sub">进群免费领 21 校完整复盘成绩表 + 跑鞋统计 · 1/3 复路一起看，后续同步东马 / 出云 / 甲子园</p>
       <div class="qr-frame">
         <img src="./assets/group-qr-2027.jpg" loading="lazy" decoding="async" alt="2027 箱根驿传观赛交流群二维码" width="560" height="525" />
       </div>
@@ -1029,6 +1034,25 @@
     </div>
   </footer>
 
+  <!-- 主队战报纪念卡弹窗（可切 21 校、支持纯净无域名截图版） -->
+  <div id="team-poster-backdrop" class="drawer-backdrop" hidden></div>
+  <div id="team-poster-modal" class="qr-modal team-poster-modal" hidden role="dialog" aria-modal="true" aria-labelledby="team-poster-title">
+    <button id="team-poster-close" class="drawer-close qr-modal-close" type="button" aria-label="关闭战报卡">✕</button>
+    <h3 id="team-poster-title" class="team-poster-modal-heading">生成主队战报纪念卡</h3>
+    <div class="team-poster-toolbar">
+      <label class="team-poster-select-wrap">
+        <span>切换学校</span>
+        <select id="team-poster-select" aria-label="选择要生成战报卡的学校"></select>
+      </label>
+      <label class="team-poster-pure-toggle">
+        <input id="team-poster-pure-chk" type="checkbox" />
+        <span>无域名纯净版（发小红书）</span>
+      </label>
+    </div>
+    <div id="team-poster-card" class="team-poster-card"></div>
+    <p class="team-poster-tip">手机直接截屏保存分享 · 已自动对齐第 103 回最新官方成绩</p>
+  </div>
+
   <!-- 直播校准截图放大弹窗 -->
   <div id="snap-modal-backdrop" class="drawer-backdrop snap-backdrop" hidden></div>
   <div id="snap-modal" class="snap-modal" hidden role="dialog" aria-modal="true" aria-label="直播实拍校准图">
@@ -1037,6 +1061,6 @@
     <p id="snap-modal-caption" class="snap-modal-caption"></p>
   </div>
 
-  <script type="module" src="./app.js?v=20270102r"></script>
+  <script type="module" src="./app.js?v=20270102s"></script>
 </body>
 </html>

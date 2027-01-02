@@ -1,0 +1,8 @@
+{
+  "enabled": false,
+  "badge": "特别支持",
+  "text": "",
+  "ctaLabel": "去看看 ↗",
+  "url": "",
+  "note": "谈成后改 enabled 为 true 并填写 text 与 url，实时榜下方自动显示单行 36px 冠名条"
+}

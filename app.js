@@ -2342,6 +2342,7 @@ function bindEvents() {
       if ($("group-qr-modal") && !$("group-qr-modal").hidden) closeGroupQrModal();
       if ($("tip-modal") && !$("tip-modal").hidden) closeTipModal();
       if ($("social-qr-modal") && !$("social-qr-modal").hidden) closeSocialQrModal();
+      if ($("team-poster-modal") && !$("team-poster-modal").hidden) closeTeamPosterModal();
     }
   });
   $("download-ics-btn").addEventListener("click", downloadIcs);
@@ -2349,6 +2350,7 @@ function bindEvents() {
   setupGroupQrModal();
   setupTipModal();
   setupSocialQrModal();
+  setupTeamPosterModal();
   setupNewYearGreeting();
   document.querySelectorAll("[data-copy-handle]").forEach((btn) => {
     btn.addEventListener("click", async () => {
@@ -2742,16 +2744,20 @@ function renderHakoneChampionUI() {
     return;
   }
   const title = ch.title || (ch.phase === "inbound" ? "总冠军" : "往路冠军");
-  const kicker = ch.phase === "inbound" ? "OVERALL CHAMPION · 第103回" : "OUTBOUND CHAMPION · 第103回往路";
+  const isInboundChamp = ch.phase === "inbound";
+  const kicker = isInboundChamp ? "OVERALL CHAMPION · 第103回综合" : "OUTBOUND CHAMPION · 第103回往路";
   const confirmed = Number(ch.confirmedCount || 0);
   const total = Number(ch.totalTeams || 21);
   const statusText = confirmed >= total ? `全 ${total} 校官方终局确认` : `官方完赛确认中（${confirmed}/${total} 校）`;
   const subParts = [];
-  if (ch.runner) subParts.push(`${ch.legNum || (ch.phase === "inbound" ? 10 : 5)}区终棒：${ch.runner}${ch.legTime ? `（${ch.legTime}）` : ""}`);
+  if (ch.runner) subParts.push(`${ch.legNum || (isInboundChamp ? 10 : 5)}区终棒：${ch.runner}${ch.legTime ? `（${ch.legTime}）` : ""}`);
   if (ch.runnerUpShort) subParts.push(`亚军 ${ch.runnerUpShort}${ch.margin ? ` ${ch.margin}` : ""}`);
   if (ch.thirdShort) subParts.push(`季军 ${ch.thirdShort}${ch.thirdGap ? ` ${ch.thirdGap}` : ""}`);
+  const retentionLine = isInboundChamp
+    ? "进群免费领：21 校 × 10 区完整复盘成绩表 + 全场跑鞋上脚统计"
+    : "往路已决出 · 进群免费领完整成绩表，明早 07:00 一起看复路决战";
   const retiredText = Array.isArray(ch.retiredTeams) && ch.retiredTeams.length
-    ? `注：${ch.retiredTeams.join("、")} ${ch.legNum || (ch.phase === "inbound" ? 10 : 5)}区中途弃权`
+    ? `注：${ch.retiredTeams.join("、")} ${ch.legNum || (isInboundChamp ? 10 : 5)}区中途弃权`
     : "";
 
   if (banner) {
@@ -2779,13 +2785,17 @@ function renderHakoneChampionUI() {
       </div>
       <div class="hakone-champ-title">🏆 ${escapeHtml(title)}：${escapeHtml(ch.name)}</div>
       <div class="hakone-champ-sub">${escapeHtml(subParts.join(" · "))}</div>
+      <div class="hakone-champ-note">${escapeHtml(retentionLine)}</div>
       ${retiredText ? `<div class="hakone-champ-note">${escapeHtml(retiredText)}</div>` : ""}
       ${withActions ? `
         <div class="hakone-champ-actions">
-          <button type="button" class="hakone-champ-btn" data-champ-go-lb>查看完整排名 →</button>
-          <button type="button" class="hakone-champ-btn is-ghost" data-champ-go-rank>看名次走势图</button>
-          <button type="button" class="hakone-champ-btn is-ghost" data-champ-open-group>进群一起看复路</button>
-        </div>` : ""}
+          <button type="button" class="hakone-champ-btn" data-champ-go-lb>${isInboundChamp ? "查看终局排名 →" : "查看完整排名 →"}</button>
+          <button type="button" class="hakone-champ-btn is-ghost" data-open-team-poster="${escapeHtml(state.myTeamId || ch.teamId || "waseda")}">📸 ${isInboundChamp ? "主队终局卡" : "主队成绩卡"}</button>
+          <button type="button" class="hakone-champ-btn is-ghost" data-champ-open-group>${isInboundChamp ? "进群领完整资料" : "进群领完整成绩表"}</button>
+        </div>` : `
+        <div class="hakone-champ-actions">
+          <button type="button" class="hakone-champ-btn is-ghost" data-open-team-poster="${escapeHtml(state.myTeamId || ch.teamId || "waseda")}">📸 生成主队战报卡</button>
+        </div>`}
     </div>
     <div class="hakone-champ-stats">
       <div class="hakone-champ-stat"><small>${escapeHtml(stat1Label)}</small><strong>${escapeHtml(ch.time || "—")}</strong></div>
@@ -2801,7 +2811,7 @@ function renderHakoneChampionUI() {
       switchTab("map");
       setTimeout(() => $("live-leaderboard")?.scrollIntoView({ behavior: "smooth", block: "start" }), 180);
     });
-    heroWrap.querySelector("[data-champ-go-rank]")?.addEventListener("click", () => switchTab("rankings"));
+    heroWrap.querySelector("[data-open-team-poster]")?.addEventListener("click", (e) => openTeamPosterModal(e.currentTarget.dataset.openTeamPoster));
     heroWrap.querySelector("[data-champ-open-group]")?.addEventListener("click", () => openGroupQrModal());
   }
   if (liveCard) {
@@ -2812,8 +2822,10 @@ function renderHakoneChampionUI() {
     } else {
       liveCard.hidden = false;
       liveCard.innerHTML = buildCardHtml(false);
+      liveCard.querySelector("[data-open-team-poster]")?.addEventListener("click", (e) => openTeamPosterModal(e.currentTarget.dataset.openTeamPoster));
     }
   }
+  renderNextEventsStrip(ch);
 
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const confettiKey = `hakone2027_champ_confetti_${ch.phase}_seen`;
@@ -2823,34 +2835,226 @@ function renderHakoneChampionUI() {
   }
 }
 
+function renderNextEventsStrip(ch) {
+  const wrap = $("next-events-strip");
+  if (!wrap) return;
+  if (!ch) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+  wrap.innerHTML = `
+    <div class="next-events-card">
+      <div class="next-events-head">
+        <h2>2027 观赛下一站预告（把手册放桌面不走丢）</h2>
+        <button type="button" class="next-events-cta" data-next-open-group>进群领完整成绩表 &amp; 更新提醒 →</button>
+      </div>
+      <div class="next-events-grid">
+        <div class="next-event-item">
+          <span class="next-event-tag">春季马拉松</span>
+          <div class="next-event-title">东京马拉松 · 锡马 / 汉马等</div>
+          <div class="next-event-desc">3 月起持续追踪精英配速、夺冠阵容与实战战靴盘点。</div>
+        </div>
+        <div class="next-event-item">
+          <span class="next-event-tag is-teal">下半年大学驿传</span>
+          <div class="next-event-title">10 月出云 · 11 月全日本</div>
+          <div class="next-event-desc">三大驿传全部继续做中文实时追踪地图与名单变化整理。</div>
+        </div>
+        <div class="next-event-item">
+          <span class="next-event-tag is-gold">日本体育文化</span>
+          <div class="next-event-title">甲子园 · 日本全国高中足球</div>
+          <div class="next-event-desc">互动版 47 都道府县地理分布图与晋级树专题筹备中。</div>
+        </div>
+      </div>
+    </div>
+  `;
+  wrap.querySelector("[data-next-open-group]")?.addEventListener("click", () => openGroupQrModal());
+}
+
+function renderTeamPosterCard(teamId) {
+  const card = $("team-poster-card");
+  if (!card || !state.teamMap.size) return;
+  const t = state.teamMap.get(teamId) || state.teamMap.get("waseda");
+  if (!t) return;
+  const primary = t.tasuki?.primary || "#6E1423";
+  const txtCol = t.tasuki?.textOnColor || "#FFFFFF";
+  const pureMode = Boolean($("team-poster-pure-chk")?.checked);
+  const ls = state.liveStatus || {};
+  const standings = Array.isArray(ls.standings) ? ls.standings : [];
+  const row = standings.find((s) => s.teamId === t.id) || null;
+  const isInbound = ls.day === "inbound" || ls.champion?.phase === "inbound";
+  const phaseLabel = isInbound ? "综合" : "往路";
+  const isChamp = ls.champion?.teamId === t.id;
+  const rankBadge = row
+    ? (row.retired || row.gap === "弃权" ? `${phaseLabel}弃权` : `${phaseLabel}第 ${row.rank} 名${isChamp ? ` · ${ls.champion.title || "冠军"}` : ""}`)
+    : "第 103 回参赛校";
+  const timeText = row?.time || (isChamp ? ls.champion?.time : "") || "完赛成绩整理中";
+  const gapText = isChamp ? "" : (row?.gap && row.gap !== row.time ? row.gap : "");
+
+  const legResults = ls.legResults || {};
+  const legKeys = Object.keys(legResults).map(Number).filter((n) => !Number.isNaN(n)).sort((a, b) => a - b);
+  const splitRows = legKeys.map((n) => {
+    const arr = legResults[String(n)] || [];
+    const hit = arr.find((r) => r.teamId === t.id);
+    if (!hit) return "";
+    const isBest = !hit.retired && hit.rank === 1;
+    const badge = hit.retired ? "弃权" : (isBest ? "区间赏" : `第${hit.rank}位`);
+    return `<div class="tp-split-row ${isBest ? "is-best" : ""}">
+      <span class="tp-split-leg">${n}区</span>
+      <span class="tp-split-runner">${escapeHtml(hit.runner || "—")}</span>
+      <span class="tp-split-time">${escapeHtml(hit.time || "—")}</span>
+      <span class="tp-split-badge">${escapeHtml(badge)}</span>
+    </div>`;
+  }).filter(Boolean).join("");
+
+  const footerRight = pureMode ? "<strong>@Zev带你看比赛</strong>" : "<strong>@Zev带你看比赛</strong> · hakone.zwtravel.lol";
+  card.innerHTML = `
+    <div class="tp-hero" style="background:linear-gradient(135deg, ${escapeHtml(primary)} 0%, #161823 115%);color:${escapeHtml(txtCol)}">
+      <div class="tp-kicker">第 103 回箱根驿传 2027 · ${escapeHtml(phaseLabel)}官方战报</div>
+      <div class="tp-school">${escapeHtml(t.name)}</div>
+      <div class="tp-rank-row">
+        <span class="tp-rank">${escapeHtml(rankBadge)}</span>
+        <span class="tp-time">${escapeHtml(timeText)}</span>
+        ${gapText ? `<span class="tp-gap">${escapeHtml(gapText)}</span>` : ""}
+      </div>
+    </div>
+    <div class="tp-body">
+      <div class="tp-splits-title">${legKeys.length ? `各区官方成绩（已录入 ${legKeys[0]}–${legKeys[legKeys.length - 1]} 区）` : "区间成绩待结算"}</div>
+      <div class="tp-splits">${splitRows || `<div class="tp-split-row"><span class="tp-split-runner">暂无已结算区间数据</span></div>`}</div>
+    </div>
+    <div class="tp-footer">
+      <span>官方数据整理</span>
+      <span>${footerRight}</span>
+    </div>
+  `;
+}
+
+function openTeamPosterModal(teamId) {
+  const modal = $("team-poster-modal");
+  const backdrop = $("team-poster-backdrop");
+  const sel = $("team-poster-select");
+  if (!modal || !backdrop) return;
+  const fallbackId = teamId || state.myTeamId || state.liveStatus?.champion?.teamId || "waseda";
+  if (sel) {
+    const standings = Array.isArray(state.liveStatus?.standings) ? state.liveStatus.standings : [];
+    const rankMap = new Map(standings.map((s) => [s.teamId, Number(s.rank) || 99]));
+    const ordered = [...state.teams].sort((a, b) => (rankMap.get(a.id) || 99) - (rankMap.get(b.id) || 99));
+    sel.innerHTML = ordered.map((t) => {
+      const rk = rankMap.get(t.id);
+      const label = rk && rk < 99 ? `${rk}. ${t.name}` : t.name;
+      return `<option value="${escapeHtml(t.id)}">${escapeHtml(label)}</option>`;
+    }).join("");
+    sel.value = state.teamMap.has(fallbackId) ? fallbackId : (ordered[0]?.id || "waseda");
+  }
+  renderTeamPosterCard(sel?.value || fallbackId);
+  backdrop.hidden = false;
+  modal.hidden = false;
+}
+
+function closeTeamPosterModal() {
+  if ($("team-poster-backdrop")) $("team-poster-backdrop").hidden = true;
+  if ($("team-poster-modal")) $("team-poster-modal").hidden = true;
+}
+
+function setupTeamPosterModal() {
+  $("team-poster-close")?.addEventListener("click", closeTeamPosterModal);
+  $("team-poster-backdrop")?.addEventListener("click", closeTeamPosterModal);
+  $("team-poster-select")?.addEventListener("change", (e) => renderTeamPosterCard(e.target.value));
+  $("team-poster-pure-chk")?.addEventListener("change", () => renderTeamPosterCard($("team-poster-select")?.value));
+}
+
+let _supportersExpanded = false;
 async function loadAndRenderSupporters() {
   const wall = $("supporters-wall");
-  if (!wall) return;
+  const mini = $("live-lb-supporters-mini");
+  if (!wall && !mini) return;
   try {
     const r = await fetch(`./data/supporters.json?t=${Math.floor(Date.now() / 60000)}`);
     if (!r.ok) return;
     const data = await r.json();
-    const items = Array.isArray(data?.items) ? data.items : [];
-    if (!items.length) {
-      wall.hidden = true;
+    const rawItems = Array.isArray(data?.items) ? data.items : [];
+    if (!rawItems.length) {
+      if (wall) wall.hidden = true;
+      if (mini) mini.hidden = true;
       return;
     }
-    const chipsHtml = items.map((it) => `
-      <div class="supporter-chip ${it.tier === "gold" ? "is-gold" : ""}">
-        <span class="supporter-name">${escapeHtml(it.name || "热心跑友")}</span>
-        ${it.badge ? `<span class="supporter-badge">${escapeHtml(it.badge)}</span>` : ""}
-        ${it.note ? `<span class="supporter-note">${escapeHtml(it.note)}</span>` : ""}
+    const items = [...rawItems].sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
+    const renderWall = () => {
+      if (!wall) return;
+      const limit = _supportersExpanded ? items.length : 6;
+      const visible = items.slice(0, limit);
+      const chipsHtml = visible.map((it) => {
+        const tm = it.teamId ? state.teamMap.get(it.teamId) : null;
+        const pillBg = tm?.tasuki?.primary || "#D97706";
+        const pillFg = tm?.tasuki?.textOnColor || "#FFFFFF";
+        const teamPill = it.teamShort
+          ? `<span class="supporter-team-pill" style="background:${escapeHtml(pillBg)};color:${escapeHtml(pillFg)}">${escapeHtml(it.teamShort)}</span>`
+          : "";
+        return `
+          <div class="supporter-chip ${it.tier === "gold" ? "is-gold" : ""}">
+            ${teamPill}
+            <span class="supporter-name">${escapeHtml(it.name || "热心跑友")}</span>
+            ${it.badge ? `<span class="supporter-badge">${escapeHtml(it.badge)}</span>` : ""}
+            ${it.note ? `<span class="supporter-note">${escapeHtml(it.note)}</span>` : ""}
+          </div>
+        `;
+      }).join("");
+      const moreBtn = items.length > 6
+        ? `<button type="button" class="supporters-more-btn" data-toggle-supporters>${_supportersExpanded ? "收起 ▴" : `展开全部 ${items.length} 位 ▾`}</button>`
+        : "";
+      wall.innerHTML = `
+        <div class="supporters-head">
+          <span class="supporters-title">☕ 热咖啡赞赏与主队应援榜</span>
+          <button class="tip-inline-btn" type="button" data-open-tip="supporters-wall" aria-haspopup="dialog" aria-controls="tip-modal">顶我的主队 →</button>
+        </div>
+        <div class="supporters-list">${chipsHtml}${moreBtn}</div>
+        ${data.hint ? `<div class="supporters-hint">${escapeHtml(data.hint)}</div>` : ""}
+      `;
+      wall.querySelector("[data-toggle-supporters]")?.addEventListener("click", () => {
+        _supportersExpanded = !_supportersExpanded;
+        renderWall();
+      });
+      wall.hidden = false;
+    };
+    renderWall();
+
+    if (mini) {
+      const topTeams = items.filter((it) => it.teamShort && it.badge).slice(0, 3);
+      if (topTeams.length) {
+        const miniHtml = topTeams.map((it) => {
+          const tm = it.teamId ? state.teamMap.get(it.teamId) : null;
+          const dotColor = tm?.tasuki?.primary || "#D97706";
+          return `<span class="lb-sup-item"><span class="lb-sup-dot" style="background:${escapeHtml(dotColor)}"></span>${escapeHtml(it.teamShort)} ${escapeHtml(it.badge)}</span>`;
+        }).join(" · ");
+        mini.innerHTML = `<span class="lb-sup-items"><span>应援榜：</span>${miniHtml}</span><button type="button" class="lb-sup-cta" data-open-tip="lb-supporters" aria-haspopup="dialog" aria-controls="tip-modal">顶主队 →</button>`;
+        mini.hidden = false;
+      } else {
+        mini.hidden = true;
+      }
+    }
+  } catch { /* ignore */ }
+}
+
+async function loadAndRenderSponsor() {
+  const slot = $("live-sponsor-slot");
+  if (!slot) return;
+  try {
+    const r = await fetch(`./data/sponsor.json?t=${Math.floor(Date.now() / 60000)}`);
+    if (!r.ok) return;
+    const data = await r.json();
+    if (!data?.enabled || !data?.text) {
+      slot.hidden = true;
+      slot.innerHTML = "";
+      return;
+    }
+    const cta = data.url
+      ? `<a class="live-sponsor-cta" href="${escapeHtml(data.url)}" target="_blank" rel="noopener noreferrer sponsored">${escapeHtml(data.ctaLabel || "去看看 ↗")}</a>`
+      : "";
+    slot.innerHTML = `
+      <div class="live-sponsor-left">
+        <span class="live-sponsor-badge">${escapeHtml(data.badge || "特别支持")}</span>
+        <span class="live-sponsor-text">${escapeHtml(data.text)}</span>
       </div>
-    `).join("");
-    wall.innerHTML = `
-      <div class="supporters-head">
-        <span class="supporters-title">☕ 热咖啡赞赏鸣谢</span>
-        <button class="tip-inline-btn" type="button" data-open-tip="supporters-wall" aria-haspopup="dialog" aria-controls="tip-modal">我也请一杯 →</button>
-      </div>
-      <div class="supporters-list">${chipsHtml}</div>
-      ${data.hint ? `<div class="supporters-hint">${escapeHtml(data.hint)}</div>` : ""}
+      ${cta}
     `;
-    wall.hidden = false;
+    slot.hidden = false;
   } catch { /* ignore */ }
 }
 
@@ -2963,6 +3167,7 @@ async function init() {
       ensureShoesCatalog();
       mountHomeShoesPreview($("home-shoes-preview"));
       loadAndRenderSupporters();
+      loadAndRenderSponsor();
     });
 
     state.countdownTimer = setInterval(updateCountdown, 1000);
