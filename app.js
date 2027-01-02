@@ -2930,7 +2930,7 @@ function renderTeamPosterCard(teamId, forcedAthleteName = "") {
     </div>`;
   }).filter(Boolean).join("");
 
-  const bgSrc = isChamp ? "./assets/poster-champion-bg.jpg" : "./assets/poster-runner-bg.jpg";
+  const bgSrc = isChamp ? "./assets/poster-champion-bg.jpg?v=20270102v" : "./assets/poster-runner-bg.jpg?v=20270102v";
   const distMeta = isInbound ? "217.1 KM · OTEMACHI ↔ HAKONE" : "107.5 KM · TOKYO → HAKONE";
   const normName = (s) => String(s || "").replace(/[\s　]+/g, "");
   const getTeamLegEntries = (tid) => {
