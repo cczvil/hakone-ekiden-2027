@@ -3,11 +3,11 @@
   "mode": "live",
   "day": "outbound",
   "leg": 2,
-  "checkpoint": "2区 10.5km处（榜单：横滨站前）",
-  "km": 31.79,
+  "checkpoint": "2区 11.2km处（榜单：横滨站前）",
+  "km": 32.54,
   "paceMinPerKm": 3.02,
-  "timestamp": "2027-01-02T08:34:11+08:00",
-  "timeCst": "08:34",
+  "timestamp": "2027-01-02T08:36:17+08:00",
+  "timeCst": "08:36",
   "source": "yomiuri_official",
   "sourceLabel": "读卖官方速报 + 日テレGPS",
   "packOnly": false,
@@ -37,7 +37,7 @@
       "runner": "藤田大智"
     }
   ],
-  "note": "08:34 CST 日テレ实时 GPS 至 31.79 km（2区，瞬时 19.9 km/h）；官方最新定点【横滨站前】：日本大学 领跑（1:27:36），青山学院大学 +0:16，中央大学 +0:16。",
+  "note": "08:36 CST 日テレ实时 GPS 至 32.54 km（2区，瞬时 19.8 km/h）；官方最新定点【横滨站前】：日本大学 领跑（1:27:36），青山学院大学 +0:16，中央大学 +0:16。",
   "standings": [
     {
       "rank": 1,
