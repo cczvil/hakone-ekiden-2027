@@ -3,11 +3,11 @@
   "mode": "live",
   "day": "outbound",
   "leg": 2,
-  "checkpoint": "户冢之壁附近（40.99km）（榜单：权太坂）",
-  "km": 40.99,
-  "paceMinPerKm": 3.08,
-  "timestamp": "2027-01-02T09:01:17+08:00",
-  "timeCst": "09:01",
+  "checkpoint": "户冢之壁附近（41.66km）（榜单：权太坂）",
+  "km": 41.66,
+  "paceMinPerKm": 3.14,
+  "timestamp": "2027-01-02T09:03:23+08:00",
+  "timeCst": "09:03",
   "source": "yomiuri_official",
   "sourceLabel": "读卖官方速报 + 日テレGPS",
   "packOnly": false,
@@ -37,7 +37,7 @@
       "runner": "藤田大智"
     }
   ],
-  "note": "09:01 CST 日テレ实时 GPS 至 40.99 km（2区，瞬时 19.5 km/h）；官方最新定点【权太坂】：日本大学 领跑（1:48:01），青山学院大学 +0:34，中央大学 +0:34。",
+  "note": "09:03 CST 日テレ实时 GPS 至 41.66 km（2区，瞬时 19.1 km/h）；官方最新定点【权太坂】：日本大学 领跑（1:48:01），青山学院大学 +0:34，中央大学 +0:34。",
   "standings": [
     {
       "rank": 1,
