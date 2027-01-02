@@ -35,74 +35,506 @@
       }
     ],
     "series": [
-      { "teamId": "aoyama", "name": "青山学院大学", "shortName": "青学大", "color": "#00A651", "ranks": [16, 11, 8, 5, 1] },
-      { "teamId": "waseda", "name": "早稻田大学", "shortName": "早稻田", "color": "#8E1728", "ranks": [7, 3, 4, 2, 2] },
-      { "teamId": "chuo", "name": "中央大学", "shortName": "中央大", "color": "#D91E2A", "ranks": [2, 2, 1, 1, 3] },
-      { "teamId": "kokugakuin", "name": "国学院大学", "shortName": "国学院", "color": "#6A3460", "ranks": [1, 6, 5, 3, 4] },
-      { "teamId": "josai", "name": "城西大学", "shortName": "城西大", "color": "#D4A800", "ranks": [6, 1, 2, 4, 5] },
-      { "teamId": "juntendo", "name": "顺天堂大学", "shortName": "顺天堂", "color": "#C62828", "ranks": [9, 8, 6, 6, 6] },
-      { "teamId": "komazawa", "name": "驹泽大学", "shortName": "驹泽大", "color": "#8C72B8", "ranks": [5, 4, 3, 7, 7] },
-      { "teamId": "soka", "name": "创价大学", "shortName": "创价大", "color": "#1565C0", "ranks": [14, 7, 7, 8, 8] }
+      {
+        "teamId": "aoyama",
+        "name": "青山学院大学",
+        "shortName": "青学大",
+        "color": "#00A651",
+        "ranks": [
+          16,
+          11,
+          8,
+          5,
+          1
+        ]
+      },
+      {
+        "teamId": "waseda",
+        "name": "早稻田大学",
+        "shortName": "早稻田",
+        "color": "#8E1728",
+        "ranks": [
+          7,
+          3,
+          4,
+          2,
+          2
+        ]
+      },
+      {
+        "teamId": "chuo",
+        "name": "中央大学",
+        "shortName": "中央大",
+        "color": "#D91E2A",
+        "ranks": [
+          2,
+          2,
+          1,
+          1,
+          3
+        ]
+      },
+      {
+        "teamId": "kokugakuin",
+        "name": "国学院大学",
+        "shortName": "国学院",
+        "color": "#6A3460",
+        "ranks": [
+          1,
+          6,
+          5,
+          3,
+          4
+        ]
+      },
+      {
+        "teamId": "josai",
+        "name": "城西大学",
+        "shortName": "城西大",
+        "color": "#D4A800",
+        "ranks": [
+          6,
+          1,
+          2,
+          4,
+          5
+        ]
+      },
+      {
+        "teamId": "juntendo",
+        "name": "顺天堂大学",
+        "shortName": "顺天堂",
+        "color": "#C62828",
+        "ranks": [
+          9,
+          8,
+          6,
+          6,
+          6
+        ]
+      },
+      {
+        "teamId": "komazawa",
+        "name": "驹泽大学",
+        "shortName": "驹泽大",
+        "color": "#8C72B8",
+        "ranks": [
+          5,
+          4,
+          3,
+          7,
+          7
+        ]
+      },
+      {
+        "teamId": "soka",
+        "name": "创价大学",
+        "shortName": "创价大",
+        "color": "#1565C0",
+        "ranks": [
+          14,
+          7,
+          7,
+          8,
+          8
+        ]
+      }
     ],
     "finalTop10": [
-      { "overall": 1, "teamId": "aoyama", "name": "青山学院大学", "outbound": 1, "inbound": 1, "highlight": "往复双冠 · 三连霸达成" },
-      { "overall": 2, "teamId": "kokugakuin", "name": "国学院大学", "outbound": 4, "inbound": 2, "highlight": "复路强力追至总亚军" },
-      { "overall": 3, "teamId": "juntendo", "name": "顺天堂大学", "outbound": 6, "inbound": 4, "highlight": "稳健上升摘得季军" },
-      { "overall": 4, "teamId": "waseda", "name": "早稻田大学", "outbound": 2, "inbound": 9, "highlight": "往路亚军，复路微滑" },
-      { "overall": 5, "teamId": "chuo", "name": "中央大学", "outbound": 3, "inbound": 6, "highlight": "中盘领跑，守住前五" },
-      { "overall": 6, "teamId": "komazawa", "name": "驹泽大学", "outbound": 7, "inbound": 3, "highlight": "10区破纪录冲至第六" },
-      { "overall": 7, "teamId": "josai", "name": "城西大学", "outbound": 5, "inbound": 8, "highlight": "2区登顶，稳守种子" },
-      { "overall": 8, "teamId": "soka", "name": "创价大学", "outbound": 8, "inbound": 14, "highlight": "6区区间赏，保种子" },
-      { "overall": 9, "teamId": "teikyo", "name": "帝京大学", "outbound": 17, "inbound": 5, "highlight": "往路17→复路第5大逆袭" },
-      { "overall": 10, "teamId": "nihon", "name": "日本大学", "outbound": 9, "inbound": 17, "highlight": "压线守住最后种子席" }
+      {
+        "overall": 1,
+        "teamId": "aoyama",
+        "name": "青山学院大学",
+        "outbound": 1,
+        "inbound": 1,
+        "highlight": "往复双冠 · 三连霸达成"
+      },
+      {
+        "overall": 2,
+        "teamId": "kokugakuin",
+        "name": "国学院大学",
+        "outbound": 4,
+        "inbound": 2,
+        "highlight": "复路强力追至总亚军"
+      },
+      {
+        "overall": 3,
+        "teamId": "juntendo",
+        "name": "顺天堂大学",
+        "outbound": 6,
+        "inbound": 4,
+        "highlight": "稳健上升摘得季军"
+      },
+      {
+        "overall": 4,
+        "teamId": "waseda",
+        "name": "早稻田大学",
+        "outbound": 2,
+        "inbound": 9,
+        "highlight": "往路亚军，复路微滑"
+      },
+      {
+        "overall": 5,
+        "teamId": "chuo",
+        "name": "中央大学",
+        "outbound": 3,
+        "inbound": 6,
+        "highlight": "中盘领跑，守住前五"
+      },
+      {
+        "overall": 6,
+        "teamId": "komazawa",
+        "name": "驹泽大学",
+        "outbound": 7,
+        "inbound": 3,
+        "highlight": "10区破纪录冲至第六"
+      },
+      {
+        "overall": 7,
+        "teamId": "josai",
+        "name": "城西大学",
+        "outbound": 5,
+        "inbound": 8,
+        "highlight": "2区登顶，稳守种子"
+      },
+      {
+        "overall": 8,
+        "teamId": "soka",
+        "name": "创价大学",
+        "outbound": 8,
+        "inbound": 14,
+        "highlight": "6区区间赏，保种子"
+      },
+      {
+        "overall": 9,
+        "teamId": "teikyo",
+        "name": "帝京大学",
+        "outbound": 17,
+        "inbound": 5,
+        "highlight": "往路17→复路第5大逆袭"
+      },
+      {
+        "overall": 10,
+        "teamId": "nihon",
+        "name": "日本大学",
+        "outbound": 9,
+        "inbound": 17,
+        "highlight": "压线守住最后种子席"
+      }
     ]
   },
   "pastChampions": [
     {
       "edition": 102,
       "year": 2026,
-      "overall": { "teamId": "aoyama", "name": "青山学院大学", "time": "10:37:34" },
-      "outbound": { "teamId": "aoyama", "name": "青山学院大学", "time": "05:18:08" },
-      "inbound": { "teamId": "aoyama", "name": "青山学院大学", "time": "05:19:26" },
+      "overall": {
+        "teamId": "aoyama",
+        "name": "青山学院大学",
+        "time": "10:37:34"
+      },
+      "outbound": {
+        "teamId": "aoyama",
+        "name": "青山学院大学",
+        "time": "05:18:08"
+      },
+      "inbound": {
+        "teamId": "aoyama",
+        "name": "青山学院大学",
+        "time": "05:19:26"
+      },
       "note": "往复双冠 · 破赛会纪录三连霸"
     },
     {
       "edition": 101,
       "year": 2025,
-      "overall": { "teamId": "aoyama", "name": "青山学院大学", "time": "10:41:19" },
-      "outbound": { "teamId": "aoyama", "name": "青山学院大学", "time": "05:20:01" },
-      "inbound": { "teamId": "komazawa", "name": "驹泽大学", "time": "05:20:50" },
-      "overallSplit": { "outbound": "05:20:01", "inbound": "05:21:18" },
+      "overall": {
+        "teamId": "aoyama",
+        "name": "青山学院大学",
+        "time": "10:41:19"
+      },
+      "outbound": {
+        "teamId": "aoyama",
+        "name": "青山学院大学",
+        "time": "05:20:01"
+      },
+      "inbound": {
+        "teamId": "komazawa",
+        "name": "驹泽大学",
+        "time": "05:20:50"
+      },
+      "overallSplit": {
+        "outbound": "05:20:01",
+        "inbound": "05:21:18"
+      },
       "note": "青学二连霸，驹泽夺复路冠"
     },
     {
       "edition": 100,
       "year": 2024,
-      "overall": { "teamId": "aoyama", "name": "青山学院大学", "time": "10:41:25" },
-      "outbound": { "teamId": "aoyama", "name": "青山学院大学", "time": "05:18:13" },
-      "inbound": { "teamId": "aoyama", "name": "青山学院大学", "time": "05:23:12" },
+      "overall": {
+        "teamId": "aoyama",
+        "name": "青山学院大学",
+        "time": "10:41:25"
+      },
+      "outbound": {
+        "teamId": "aoyama",
+        "name": "青山学院大学",
+        "time": "05:18:13"
+      },
+      "inbound": {
+        "teamId": "aoyama",
+        "name": "青山学院大学",
+        "time": "05:23:12"
+      },
       "note": "百回纪念大会完全制霸"
     },
     {
       "edition": 99,
       "year": 2023,
-      "overall": { "teamId": "komazawa", "name": "驹泽大学", "time": "10:47:11" },
-      "outbound": { "teamId": "komazawa", "name": "驹泽大学", "time": "05:23:10" },
-      "inbound": { "teamId": "komazawa", "name": "驹泽大学", "time": "05:24:01" },
+      "overall": {
+        "teamId": "komazawa",
+        "name": "驹泽大学",
+        "time": "10:47:11"
+      },
+      "outbound": {
+        "teamId": "komazawa",
+        "name": "驹泽大学",
+        "time": "05:23:10"
+      },
+      "inbound": {
+        "teamId": "komazawa",
+        "name": "驹泽大学",
+        "time": "05:24:01"
+      },
       "note": "驹泽大学达成三冠王"
     }
   ],
   "edition103": {
-    "status": "pending",
+    "status": "live",
     "label": "第103回（2027）往路实时排名推移",
-    "subtitle": "将于 2027 年 1 月 2 日北京时间 07:00 开赛后随各中继所速报点亮。",
+    "subtitle": "已更新至 1区·鹤见 · 更新时间 08:07 CST",
     "nodes": [
-      { "leg": 1, "label": "1区·鹤见", "headline": "待开赛", "comment": "" },
-      { "leg": 2, "label": "2区·户冢", "headline": "待开赛", "comment": "" },
-      { "leg": 3, "label": "3区·平冢", "headline": "待开赛", "comment": "" },
-      { "leg": 4, "label": "4区·小田原", "headline": "待开赛", "comment": "" },
-      { "leg": 5, "label": "5区·芦之湖", "headline": "待开赛", "comment": "" }
+      {
+        "leg": 1,
+        "label": "1区·鹤见",
+        "headline": "城西大率先交接（1:04:31），青学大+0:02、中央大+0:07",
+        "comment": "开局 1km 超慢（4:12）压成大集团，后半程提速冲刺。城西大桥本健市拿下 1 区区间赏，青学大榅山一飒第 2，中央大柴田大地第 3；早稻田本田樱二郎第 14（+0:18），2 区王牌混战即将展开。"
+      },
+      {
+        "leg": 2,
+        "label": "2区·户冢",
+        "headline": "待开赛",
+        "comment": ""
+      },
+      {
+        "leg": 3,
+        "label": "3区·平冢",
+        "headline": "待开赛",
+        "comment": ""
+      },
+      {
+        "leg": 4,
+        "label": "4区·小田原",
+        "headline": "待开赛",
+        "comment": ""
+      },
+      {
+        "leg": 5,
+        "label": "5区·芦之湖",
+        "headline": "待开赛",
+        "comment": ""
+      }
     ],
-    "series": []
+    "series": [
+      {
+        "teamId": "josai",
+        "name": "城西大学",
+        "shortName": "城西大",
+        "color": "#F2CF22",
+        "ranks": [
+          1
+        ]
+      },
+      {
+        "teamId": "aoyama",
+        "name": "青山学院大学",
+        "shortName": "青学大",
+        "color": "#008E6F",
+        "ranks": [
+          2
+        ]
+      },
+      {
+        "teamId": "chuo",
+        "name": "中央大学",
+        "shortName": "中央大",
+        "color": "#E11D2E",
+        "ranks": [
+          3
+        ]
+      },
+      {
+        "teamId": "soka",
+        "name": "创价大学",
+        "shortName": "创价大",
+        "color": "#1D4ED8",
+        "ranks": [
+          4
+        ]
+      },
+      {
+        "teamId": "toyo",
+        "name": "东洋大学",
+        "shortName": "东洋大",
+        "color": "#1B2A4A",
+        "ranks": [
+          5
+        ]
+      },
+      {
+        "teamId": "teikyo",
+        "name": "帝京大学",
+        "shortName": "帝京大",
+        "color": "#D62828",
+        "ranks": [
+          6
+        ]
+      },
+      {
+        "teamId": "komazawa",
+        "name": "驹泽大学",
+        "shortName": "驹泽大",
+        "color": "#6B3FA0",
+        "ranks": [
+          7
+        ]
+      },
+      {
+        "teamId": "kokugakuin",
+        "name": "国学院大学",
+        "shortName": "国学院",
+        "color": "#D6336C",
+        "ranks": [
+          8
+        ]
+      },
+      {
+        "teamId": "nihon",
+        "name": "日本大学",
+        "shortName": "日大",
+        "color": "#F17DA8",
+        "ranks": [
+          9
+        ]
+      },
+      {
+        "teamId": "nittai",
+        "name": "日本体育大学",
+        "shortName": "日体大",
+        "color": "#FFFFFF",
+        "ranks": [
+          10
+        ]
+      },
+      {
+        "teamId": "kanagawa",
+        "name": "神奈川大学",
+        "shortName": "神奈川",
+        "color": "#1D4ED8",
+        "ranks": [
+          11
+        ]
+      },
+      {
+        "teamId": "juntendo",
+        "name": "顺天堂大学",
+        "shortName": "顺天堂",
+        "color": "#D62828",
+        "ranks": [
+          12
+        ]
+      },
+      {
+        "teamId": "tokai",
+        "name": "东海大学",
+        "shortName": "东海大",
+        "color": "#004B87",
+        "ranks": [
+          13
+        ]
+      },
+      {
+        "teamId": "waseda",
+        "name": "早稻田大学",
+        "shortName": "早稻田",
+        "color": "#6E1423",
+        "ranks": [
+          14
+        ]
+      },
+      {
+        "teamId": "yamanashi",
+        "name": "山梨学院大学",
+        "shortName": "山梨学院",
+        "color": "#0F4C81",
+        "ranks": [
+          15
+        ]
+      },
+      {
+        "teamId": "chuogakuin",
+        "name": "中央学院大学",
+        "shortName": "中央学院",
+        "color": "#7B3FA0",
+        "ranks": [
+          16
+        ]
+      },
+      {
+        "teamId": "daito",
+        "name": "大东文化大学",
+        "shortName": "大东大",
+        "color": "#6DB33F",
+        "ranks": [
+          17
+        ]
+      },
+      {
+        "teamId": "hosei",
+        "name": "法政大学",
+        "shortName": "法政大",
+        "color": "#F26522",
+        "ranks": [
+          18
+        ]
+      },
+      {
+        "teamId": "nodai",
+        "name": "东京农业大学",
+        "shortName": "东农大",
+        "color": "#2C6B3F",
+        "ranks": [
+          19
+        ]
+      },
+      {
+        "teamId": "kanto-gakusei",
+        "name": "关东学生联队",
+        "shortName": "学生联队",
+        "color": "#E5E7EB",
+        "ranks": [
+          20
+        ]
+      },
+      {
+        "teamId": "senshu",
+        "name": "专修大学",
+        "shortName": "专修大",
+        "color": "#7A1C24",
+        "ranks": [
+          21
+        ]
+      }
+    ]
   }
 }
