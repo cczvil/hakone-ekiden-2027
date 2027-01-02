@@ -3228,29 +3228,65 @@ function renderNextEventsStrip(ch) {
   wrap.innerHTML = `
     <div class="next-events-card">
       <div class="next-events-head">
-        <h2>2027 观赛下一站预告（把手册放桌面不走丢）</h2>
-        <button type="button" class="next-events-cta" data-next-open-group>进群领完整成绩表 &amp; 更新提醒 →</button>
+        <div>
+          <h2>2027 观赛专题导航（三大板块 · 放桌面不走丢）</h2>
+          <p class="next-events-sub">当前主站 <code>hakone.zwtravel.lol</code> 持续保留，后续新赛事按三大子域名独立建站并同步更新。</p>
+        </div>
+        <button type="button" class="next-events-cta" data-next-open-group>进群领完整成绩表 &amp; 上线提醒 →</button>
       </div>
       <div class="next-events-grid">
-        <div class="next-event-item">
-          <span class="next-event-tag">春季马拉松</span>
-          <div class="next-event-title">东京马拉松 · 锡马 / 汉马等</div>
-          <div class="next-event-desc">3 月起持续追踪精英配速、夺冠阵容与实战战靴盘点。</div>
+        <div class="next-event-item is-marathon">
+          <div class="next-event-top">
+            <span class="next-event-tag">马拉松专题页</span>
+            <span class="next-event-status">筹备中</span>
+          </div>
+          <div class="next-event-title">2027 路跑与大满贯观赛站</div>
+          <div class="next-event-chips">
+            <span>东京马拉松</span><span>无锡 / 武汉马</span><span>六大满贯</span><span>跑鞋盘点</span>
+          </div>
+          <div class="next-event-desc">覆盖国内外重点马拉松精英配速、夺冠阵容追踪与实战战靴汇总。</div>
+          <div class="next-event-foot">
+            <span class="next-event-domain">marathon.zwtravel.lol</span>
+            <button type="button" class="next-event-link" data-next-open-group>上线提醒 →</button>
+          </div>
         </div>
-        <div class="next-event-item">
-          <span class="next-event-tag is-teal">下半年大学驿传</span>
-          <div class="next-event-title">10 月出云 · 11 月全日本</div>
-          <div class="next-event-desc">三大驿传全部继续做中文实时追踪地图与名单变化整理。</div>
+        <div class="next-event-item is-ekiden">
+          <div class="next-event-top">
+            <span class="next-event-tag is-teal">日本驿传专题页</span>
+            <span class="next-event-status is-live">箱根/新年已上线</span>
+          </div>
+          <div class="next-event-title">三大大学驿传 × 实业团驿传</div>
+          <div class="next-event-chips">
+            <span>箱根驿传</span><span>新年驿传</span><span>出云驿传</span><span>全日本</span>
+          </div>
+          <div class="next-event-desc">复用中文 3D 实时追踪地图、21 校/实业团名鉴、换人速报与战靴数据库。</div>
+          <div class="next-event-foot">
+            <span class="next-event-domain">hakone / ekiden.zwtravel.lol</span>
+            <button type="button" class="next-event-link is-live" data-next-go-newyear>看新年驿传 →</button>
+          </div>
         </div>
-        <div class="next-event-item">
-          <span class="next-event-tag is-gold">日本体育文化</span>
-          <div class="next-event-title">甲子园 · 日本全国高中足球</div>
-          <div class="next-event-desc">互动版 47 都道府县地理分布图与晋级树专题筹备中。</div>
+        <div class="next-event-item is-sports">
+          <div class="next-event-top">
+            <span class="next-event-tag is-gold">日本体育文化专题页</span>
+            <span class="next-event-status">筹备中</span>
+          </div>
+          <div class="next-event-title">日本青春赛事与体育文化合集</div>
+          <div class="next-event-chips">
+            <span>高中足球</span><span>甲子园</span><span>春高排球</span><span>更多赛事</span>
+          </div>
+          <div class="next-event-desc">筹备互动版 47 都道府县地理分布图、晋级树、球员档案与现场观赛攻略。</div>
+          <div class="next-event-foot">
+            <span class="next-event-domain">sports.zwtravel.lol</span>
+            <button type="button" class="next-event-link" data-next-open-group>上线提醒 →</button>
+          </div>
         </div>
       </div>
     </div>
   `;
-  wrap.querySelector("[data-next-open-group]")?.addEventListener("click", () => openGroupQrModal());
+  wrap.querySelectorAll("[data-next-open-group]").forEach((btn) => {
+    btn.addEventListener("click", () => openGroupQrModal());
+  });
+  wrap.querySelector("[data-next-go-newyear]")?.addEventListener("click", () => switchTab("newyear"));
 }
 
 function renderTeamPosterCard(teamId, forcedAthleteName = "") {
