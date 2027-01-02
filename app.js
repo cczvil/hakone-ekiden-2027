@@ -621,11 +621,18 @@ function renderLiveLbRowHtml(item, spotlightIds) {
         ? `<button class="athlete-link" data-open-athlete-team="${escapeHtml(item.teamId)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button">${escapeHtml(item.runnerName)}</button>`
         : escapeHtml(item.runnerName))
     : "—";
+  const gapText = (item.rank === 1 && item.time && (!item.gap || item.gap === "领跑")) ? item.time : (item.gap || "");
+  const legSplitHtml = item.lastLegTime
+    ? `<span class="live-lb-split tnum ${item.lastLegRank === 1 ? "is-best" : ""}">${item.lastLegNum ? `${item.lastLegNum}区` : "上区"}${item.lastLegRank === 1 ? "赏" : ""} ${escapeHtml(item.lastLegTime)}</span>`
+    : "";
   return `<div class="${cls}">
     <span class="live-lb-rank tnum" style="background:${escapeHtml(item.color)};color:${escapeHtml(item.textOnColor)}">${item.rank}</span>
     ${teamHtml}${tagHtml}
     <span class="live-lb-runner">${runnerHtml}</span>
-    <span class="live-lb-gap tnum">${escapeHtml((item.rank === 1 && item.time && (!item.gap || item.gap === "领跑")) ? item.time : (item.gap || ""))}</span>
+    <span class="live-lb-right">
+      <span class="live-lb-gap tnum">${escapeHtml(gapText)}</span>
+      ${legSplitHtml}
+    </span>
   </div>`;
 }
 
@@ -711,6 +718,7 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
   if (!show) return;
   const metaEl = $("live-lb-meta");
   const expandBtn = $("live-lb-expand-btn");
+  const awardsEl = $("live-lb-awards");
   const bodyEl = $("live-lb-body");
   const pinnedEl = $("live-lb-pinned");
   const starsEl = $("live-lb-stars");
@@ -720,6 +728,7 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
   if (cur.raceMode === "pre_race") {
     if (metaEl) metaEl.textContent = "赛前待机";
     if (expandBtn) expandBtn.hidden = true;
+    if (awardsEl) { awardsEl.hidden = true; awardsEl.innerHTML = ""; }
     if (pinnedEl) { pinnedEl.hidden = true; pinnedEl.innerHTML = ""; }
     if (legendEl) { legendEl.hidden = true; legendEl.innerHTML = ""; }
     renderHakoneLegStars(starsEl, starLegNum, [], false);
@@ -732,6 +741,7 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
   if (cur.isAutoGun || cur.isPackOnly) {
     if (metaEl) metaEl.textContent = `${leg ? leg.name : "1区"}进行中 · ${cur.timeCst} CST`;
     if (expandBtn) expandBtn.hidden = true;
+    if (awardsEl) { awardsEl.hidden = true; awardsEl.innerHTML = ""; }
     if (pinnedEl) { pinnedEl.hidden = true; pinnedEl.innerHTML = ""; }
     if (legendEl) { legendEl.hidden = true; legendEl.innerHTML = ""; }
     renderHakoneLegStars(starsEl, starLegNum, [], false);
@@ -755,6 +765,18 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
     expandBtn.hidden = !canExpand;
     expandBtn.setAttribute("aria-expanded", String(state.liveLbExpanded));
     expandBtn.textContent = state.liveLbExpanded ? "收起至前 10 ▴" : `展开全部 ${totalCount} 校 ▾`;
+  }
+  const awards = state.liveStatus?.legAwards || [];
+  if (awardsEl) {
+    if (awards.length) {
+      awardsEl.hidden = false;
+      awardsEl.innerHTML = `<span class="live-lb-awards-label">区间赏</span>` + awards.map((a) =>
+        `<span class="live-lb-award-chip"><strong>${a.leg}区</strong> ${escapeHtml(a.shortName)}·${escapeHtml(a.runner)} <span class="tnum">${escapeHtml(a.time)}</span></span>`
+      ).join("");
+    } else {
+      awardsEl.hidden = true;
+      awardsEl.innerHTML = "";
+    }
   }
   const visible = state.liveLbExpanded ? fullStandings : fullStandings.slice(0, 10);
   if (bodyEl) {

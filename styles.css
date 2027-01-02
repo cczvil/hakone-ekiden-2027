@@ -60,6 +60,7 @@ body.poster-mode .only-poster { display: flex !important; }
 #snap-modal-backdrop[hidden],
 #live-leaderboard[hidden],
 #live-lb-pinned[hidden],
+#live-lb-awards[hidden],
 #live-lb-stars[hidden],
 #live-lb-legend[hidden],
 #live-lb-expand-btn[hidden],
@@ -1329,13 +1330,61 @@ body.poster-mode .only-poster { display: flex !important; }
   min-width: 0;
   flex: 1;
 }
+.live-lb-right {
+  margin-left: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.18;
+  flex-shrink: 0;
+}
 .live-lb-gap {
   font-size: 11px;
   font-weight: 700;
   color: var(--ink-muted);
   white-space: nowrap;
-  margin-left: auto;
 }
+.live-lb-split {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.live-lb-split.is-best { color: var(--red); font-weight: 700; }
+.live-lb-awards {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 0 7px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed var(--border);
+  scrollbar-width: none;
+}
+.live-lb-awards::-webkit-scrollbar { display: none; }
+.live-lb-awards-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--red);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.live-lb-award-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #FFF5F6;
+  border: 1px solid #F4C0C6;
+  color: var(--ink);
+  font-size: 10.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.live-lb-award-chip strong { color: var(--red); }
 .live-lb-row.is-leader .live-lb-gap { color: var(--red); }
 .live-lb-pinned {
   margin-top: 7px;
