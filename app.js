@@ -3017,7 +3017,7 @@ function renderTeamPosterCard(teamId, forcedAthleteName = "") {
   }
   const starAth = starPick.athlete;
   const cutoutSrc = starAth?.photo
-    ? `${starAth.photo.replace("/athletes/", "/athletes-cutout/").replace(/\.(jpe?g|png)$/i, ".webp")}?v=20270102y`
+    ? `${starAth.photo.replace("/athletes/", "/athletes-cutout/").replace(/\.(jpe?g|png)$/i, ".webp")}?v=20270102z`
     : "";
   const starPhotoHtml = starAth
     ? (starAth.photo
@@ -3251,32 +3251,108 @@ const GENERIC_MOTO_MEMES = [
   "⛰️ 爬坡模式已启动，全速前进 +1",
 ];
 
+const TEAM_MEMES = {
+  aoyama: ["🏍️ 黑田式拧油门！箱根5区禁摩警告 +1", "💚 原晋「XX大作战」已加载！明天6区起飞 +1"],
+  waseda: ["👓 山之名侦探推眼镜加速！查查骑摩托没 +1", "🏆 臙脂军团19年往路冠军！引擎全开 +1"],
+  chuo: ["🔥 3区三连区间赏！C手势起飞 +1", "⚪ 白红快车驶入箱根！+1"],
+  kokugakuin: ["💜 葡萄紫山神觉醒！连超5校不刹车 +1", "👑 新年强豪再冲总冠军！+1"],
+  juntendo: ["🔵 顺大黑马涡轮启动！往路第4紧追 +1", "⚡ 小林5区#3！下坡稳住别超速 +1"],
+  teikyo: ["🔥 帝京红军永不言弃！+1", "💪 楠冈2区狂飙，明天继续咬死前排 +1"],
+  kanagawa: ["🌊 神奈川海风顺风加持！稳居前7 +1", "⛵ 湘南海岸主场 Buff 生效 +1"],
+  josai: ["🟡 城西1区闪电出鞘！+1", "⚡ 山の妖精记忆还在燃烧 +1"],
+  soka: ["🦁 创价4区蓝潮破风！区间赏加持 +1", "🔵 7人连超引擎轰鸣中 +1"],
+  yamanashi: ["🏔️ 山梨留学生涡轮增压！+1", "💙 蓝白战车全速前进 +1"],
+  nihon: ["🌸 日大樱花快车启动！+1", "🔥 明天复路再抢一个种子席 +1"],
+  hosei: ["🟠 橙军复路反击战！+1", "⚡ 咬住集团，直冲大手町 +1"],
+  daito: ["🟢 大东小钢炮加速中！+1", "🔥 绿衫山路老牌劲旅 +1"],
+  komazawa: ["💜 大八木名言：男だろ！给我顶上去！+1", "🔥 紫军复路大反攻引擎启动 +1"],
+  tokai: ["🌊 东海海神队蓄力中！+1", "💨 蓝白风暴再席卷箱根 +1"],
+  chuogakuin: ["⚡ 中央学院稳定巡航！+1", "🔥 种子席保卫战开打 +1"],
+  nodai: ["🌱 东农大「大根踊り」萝卜舞 Buff +1", "🥕 举起白萝卜全员加速 +1"],
+  nittai: ["🏃 日体大传统铁军！连续出战记录续写中 +1", "💪 稳扎稳打冲回大手町 +1"],
+  senshu: ["🟢 专修绿衫冲锋！每一棒都不放弃 +1", "🔥 逆风也要把绶带传递到底 +1"],
+  "kanto-gakusei": ["🌟 关东学生联队：一个人的孤勇者！+1", "❤️ 不算总成绩，但每一步都算传奇 +1"],
+  toyo: ["❤️ 铁绀魂！带伤把绶带送到芦之湖 +1", "💧 1秒都不浪费，东洋明天加油！+1"],
+};
+
+const HAKONE_FORTUNES = [
+  { badge: "上上签", text: "你支持的主队明天 6 区下坡刹车极稳，至少连超 2 校！" },
+  { badge: "禁摩签", text: "往路 5 区已收官，明天 6 区下山请勿超速骑摩托 🏍️" },
+  { badge: "侦探签", text: "山之名侦探推眼镜 Buff 已生效，一眼看穿对手配速 👓" },
+  { badge: "铁绀签", text: "铁绀魂永不熄灭，再难的坡咬牙也能送到大手町 ❤️" },
+  { badge: "男儿签", text: "大八木监督喊话「男だろ！」，你的主队明天必然反击 💜" },
+  { badge: "萝卜签", text: "东农大白萝卜摇摆加油生效，看比赛自带BGM 🌱" },
+  { badge: "强风签", text: "你喜欢跑步吗？阿走和清濑正在大手町等你冲线 💧" },
+  { badge: "C位签", text: "本间飒三连赏气运护体，明天三连超不是梦 🔥" },
+  { badge: "种子签", text: "你押的队伍明早稳稳杀入前 10 种子线，明年免预选赛！" },
+  { badge: "热饮签", text: "冬天看驿传别忘了喝杯热饮，顺手给主队点 +1 召唤小摩托 ☕" },
+];
+
+let _cheerFortune = null;
+let _cheerComboCount = 0;
+let _cheerAchieveShown = false;
+
 function getCheerMemeText(kind, targetId, teamId, label) {
   const id = String(targetId || "");
-  if (id.includes("黑田朝日") || (kind === "team" && teamId === "aoyama")) {
-    return "🏍️ 黑田式拧油门！箱根5区禁摩警告 +1";
+  if (id.includes("黑田朝日")) return "🏍️ 黑田式拧油门！箱根5区禁摩警告 +1";
+  if (id.includes("工藤慎作")) return "👓 山之名侦探推眼镜加速！查查骑摩托没 +1";
+  if (id.includes("林柚杏")) return "❤️ 铁绀魂！带伤把绶带送到芦之湖 +1";
+  if (id.includes("本间飒")) return "🔥 3区三连区间赏！C手势起飞 +1";
+  if (id.includes("太田苍生")) return "⚡ 新年再起跑！黑田同款摩托借我骑骑 +1";
+  if (id.includes("伊藤苍唯")) return "💨 富士通3区新纪录引擎点火！+1";
+  if (id.includes("平林清澄")) return "🧡 25届国学院王牌，稳稳巡航 +1";
+  const pool = TEAM_MEMES[teamId] || GENERIC_MOTO_MEMES;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  return kind === "athlete" && label ? `${label} · ${pick}` : pick;
+}
+
+function showCheerAchieveBanner(text) {
+  const el = document.createElement("div");
+  el.className = "cheer-achieve-banner";
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3700);
+}
+
+function launchMotoParade() {
+  showCheerAchieveBanner("🚨 隐藏彩蛋：箱根5区交警提示各位山神靠边熄火！");
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => {
+      const m = document.createElement("div");
+      m.className = "parade-moto";
+      m.textContent = "🏍️";
+      m.style.bottom = `${72 + (i % 3) * 34}px`;
+      m.setAttribute("aria-hidden", "true");
+      document.body.appendChild(m);
+      setTimeout(() => m.remove(), 2200);
+    }, i * 190);
   }
-  if (id.includes("工藤慎作") || (kind === "team" && teamId === "waseda")) {
-    return "👓 山之名侦探推眼镜加速！查查骑摩托没 +1";
-  }
-  if (id.includes("林柚杏") || (kind === "team" && teamId === "toyo")) {
-    return "❤️ 铁绀魂！带伤把绶带送到芦之湖 +1";
-  }
-  if (id.includes("本间飒") || (kind === "team" && teamId === "chuo")) {
-    return "🔥 3区三连区间赏！C手势起飞 +1";
-  }
-  if (id.includes("太田苍生")) {
-    return "⚡ 新年再起跑！黑田同款摩托借我骑骑 +1";
-  }
-  if (teamId === "komazawa") {
-    return "💜 复路大反攻引擎启动！+1";
-  }
-  const pick = GENERIC_MOTO_MEMES[Math.floor(Math.random() * GENERIC_MOTO_MEMES.length)];
-  return `${label ? `${label} · ` : ""}${pick}`;
+}
+
+function setupSealEasterEgg() {
+  const seal = document.querySelector(".hakone-logo");
+  if (!seal) return;
+  let clicks = [];
+  seal.addEventListener("click", () => {
+    const now = Date.now();
+    clicks = clicks.filter((t) => now - t < 2000);
+    clicks.push(now);
+    if (clicks.length >= 5) {
+      clicks = [];
+      launchMotoParade();
+    }
+  });
 }
 
 function triggerCheerMotoFx(anchorEl, kind, targetId, teamId, label) {
   try {
+    _cheerComboCount += 1;
+    if (_cheerComboCount >= 3 && !_cheerAchieveShown) {
+      _cheerAchieveShown = true;
+      setTimeout(() => {
+        showCheerAchieveBanner("🚨 箱根交警通报：连飙 3 辆小摩托！解锁「箱根山车神」称号 🏍️💨");
+      }, 450);
+    }
     // Wait one tick so optimistic renderCheerBoards() completes before attaching zipping moto inside the new DOM track
     setTimeout(() => {
       try {
@@ -3619,7 +3695,11 @@ function renderCheerBoards() {
         </div>
         <button class="tip-inline-btn" type="button" data-open-tip="supporters-wall" aria-haspopup="dialog" aria-controls="tip-modal">☕ 热咖啡助力 →</button>
       </div>
-      <div class="sup-moto-hint"><span>点 +1 召唤箱根山小摩托 🏍️ · 每日每校/每人免费 +1</span></div>
+      <div class="sup-moto-hint">
+        <span>点 +1 召唤箱根山小摩托 🏍️ · 每日每校/每人免费 +1</span>
+        <button type="button" class="sup-fortune-btn" id="sup-fortune-btn">🎲 抽明日复路玄学签</button>
+      </div>
+      ${_cheerFortune ? `<div class="sup-fortune-card"><span class="sup-fortune-badge">${escapeHtml(_cheerFortune.badge)}</span><span class="sup-fortune-text">${escapeHtml(_cheerFortune.text)}</span></div>` : ""}
       <div class="sup-rank-list">${listHtml}</div>
       ${extraBarHtml}
       ${_cheerToastText ? `<div class="sup-toast" role="status">${escapeHtml(_cheerToastText)}</div>` : ""}
@@ -3669,6 +3749,16 @@ function renderCheerBoards() {
       const targetId = `${_cheerAthPickTeam}::${nm}`;
       triggerCheerMotoFx(e.currentTarget, "athlete", targetId, _cheerAthPickTeam, nm);
       submitCheer("athlete", targetId, nm, _cheerAthPickTeam);
+    });
+    wall.querySelector("#sup-fortune-btn")?.addEventListener("click", () => {
+      let next = HAKONE_FORTUNES[Math.floor(Math.random() * HAKONE_FORTUNES.length)];
+      if (_cheerFortune && HAKONE_FORTUNES.length > 1) {
+        while (next.text === _cheerFortune.text) {
+          next = HAKONE_FORTUNES[Math.floor(Math.random() * HAKONE_FORTUNES.length)];
+        }
+      }
+      _cheerFortune = next;
+      renderCheerBoards();
     });
     wall.hidden = false;
   }
@@ -3960,6 +4050,7 @@ async function init() {
       mountHomeShoesPreview($("home-shoes-preview"));
       loadAndRenderSupporters();
       loadAndRenderSponsor();
+      setupSealEasterEgg();
     });
 
     state.countdownTimer = setInterval(updateCountdown, 1000);
