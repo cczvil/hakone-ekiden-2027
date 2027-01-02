@@ -312,7 +312,7 @@
   "edition103": {
     "status": "live",
     "label": "第103回（2027）往路实时排名推移",
-    "subtitle": "已更新至 1区·鹤见 · 更新时间 08:07 CST",
+    "subtitle": "已更新至 2区·户冢 · 更新时间 09:21 CST",
     "nodes": [
       {
         "leg": 1,
@@ -323,8 +323,8 @@
       {
         "leg": 2,
         "label": "2区·户冢",
-        "headline": "待开赛",
-        "comment": ""
+        "headline": "早稻田率先通过户冢中继所（2:11:35）",
+        "comment": "前三顺序：早稻田、帝京大（00:03）、山梨学院（00:07）。"
       },
       {
         "leg": 3,
@@ -347,48 +347,13 @@
     ],
     "series": [
       {
-        "teamId": "josai",
-        "name": "城西大学",
-        "shortName": "城西大",
-        "color": "#F2CF22",
+        "teamId": "waseda",
+        "name": "早稻田大学",
+        "shortName": "早稻田",
+        "color": "#6E1423",
         "ranks": [
+          14,
           1
-        ]
-      },
-      {
-        "teamId": "aoyama",
-        "name": "青山学院大学",
-        "shortName": "青学大",
-        "color": "#008E6F",
-        "ranks": [
-          2
-        ]
-      },
-      {
-        "teamId": "chuo",
-        "name": "中央大学",
-        "shortName": "中央大",
-        "color": "#E11D2E",
-        "ranks": [
-          3
-        ]
-      },
-      {
-        "teamId": "soka",
-        "name": "创价大学",
-        "shortName": "创价大",
-        "color": "#1D4ED8",
-        "ranks": [
-          4
-        ]
-      },
-      {
-        "teamId": "toyo",
-        "name": "东洋大学",
-        "shortName": "东洋大",
-        "color": "#1B2A4A",
-        "ranks": [
-          5
         ]
       },
       {
@@ -397,52 +362,38 @@
         "shortName": "帝京大",
         "color": "#D62828",
         "ranks": [
-          6
+          6,
+          2
         ]
       },
       {
-        "teamId": "komazawa",
-        "name": "驹泽大学",
-        "shortName": "驹泽大",
-        "color": "#6B3FA0",
+        "teamId": "yamanashi",
+        "name": "山梨学院大学",
+        "shortName": "山梨学院",
+        "color": "#0F4C81",
         "ranks": [
-          7
+          15,
+          3
         ]
       },
       {
-        "teamId": "kokugakuin",
-        "name": "国学院大学",
-        "shortName": "国学院",
-        "color": "#D6336C",
+        "teamId": "toyo",
+        "name": "东洋大学",
+        "shortName": "东洋大",
+        "color": "#1B2A4A",
         "ranks": [
-          8
+          5,
+          4
         ]
       },
       {
-        "teamId": "nihon",
-        "name": "日本大学",
-        "shortName": "日大",
-        "color": "#F17DA8",
+        "teamId": "chuo",
+        "name": "中央大学",
+        "shortName": "中央大",
+        "color": "#E11D2E",
         "ranks": [
-          9
-        ]
-      },
-      {
-        "teamId": "nittai",
-        "name": "日本体育大学",
-        "shortName": "日体大",
-        "color": "#FFFFFF",
-        "ranks": [
-          10
-        ]
-      },
-      {
-        "teamId": "kanagawa",
-        "name": "神奈川大学",
-        "shortName": "神奈川",
-        "color": "#1D4ED8",
-        "ranks": [
-          11
+          3,
+          5
         ]
       },
       {
@@ -451,6 +402,67 @@
         "shortName": "顺天堂",
         "color": "#D62828",
         "ranks": [
+          12,
+          6
+        ]
+      },
+      {
+        "teamId": "aoyama",
+        "name": "青山学院大学",
+        "shortName": "青学大",
+        "color": "#008E6F",
+        "ranks": [
+          2,
+          7
+        ]
+      },
+      {
+        "teamId": "josai",
+        "name": "城西大学",
+        "shortName": "城西大",
+        "color": "#F2CF22",
+        "ranks": [
+          1,
+          8
+        ]
+      },
+      {
+        "teamId": "kokugakuin",
+        "name": "国学院大学",
+        "shortName": "国学院",
+        "color": "#D6336C",
+        "ranks": [
+          8,
+          9
+        ]
+      },
+      {
+        "teamId": "kanagawa",
+        "name": "神奈川大学",
+        "shortName": "神奈川",
+        "color": "#1D4ED8",
+        "ranks": [
+          11,
+          10
+        ]
+      },
+      {
+        "teamId": "nihon",
+        "name": "日本大学",
+        "shortName": "日大",
+        "color": "#F17DA8",
+        "ranks": [
+          9,
+          11
+        ]
+      },
+      {
+        "teamId": "soka",
+        "name": "创价大学",
+        "shortName": "创价大",
+        "color": "#1D4ED8",
+        "ranks": [
+          4,
           12
         ]
       },
@@ -460,34 +472,8 @@
         "shortName": "东海大",
         "color": "#004B87",
         "ranks": [
+          13,
           13
-        ]
-      },
-      {
-        "teamId": "waseda",
-        "name": "早稻田大学",
-        "shortName": "早稻田",
-        "color": "#6E1423",
-        "ranks": [
-          14
-        ]
-      },
-      {
-        "teamId": "yamanashi",
-        "name": "山梨学院大学",
-        "shortName": "山梨学院",
-        "color": "#0F4C81",
-        "ranks": [
-          15
-        ]
-      },
-      {
-        "teamId": "chuogakuin",
-        "name": "中央学院大学",
-        "shortName": "中央学院",
-        "color": "#7B3FA0",
-        "ranks": [
-          16
         ]
       },
       {
@@ -496,16 +482,8 @@
         "shortName": "大东大",
         "color": "#6DB33F",
         "ranks": [
-          17
-        ]
-      },
-      {
-        "teamId": "hosei",
-        "name": "法政大学",
-        "shortName": "法政大",
-        "color": "#F26522",
-        "ranks": [
-          18
+          17,
+          14
         ]
       },
       {
@@ -514,16 +492,38 @@
         "shortName": "东农大",
         "color": "#2C6B3F",
         "ranks": [
-          19
+          19,
+          15
         ]
       },
       {
-        "teamId": "kanto-gakusei",
-        "name": "关东学生联队",
-        "shortName": "学生联队",
-        "color": "#E5E7EB",
+        "teamId": "komazawa",
+        "name": "驹泽大学",
+        "shortName": "驹泽大",
+        "color": "#6B3FA0",
         "ranks": [
-          20
+          7,
+          16
+        ]
+      },
+      {
+        "teamId": "hosei",
+        "name": "法政大学",
+        "shortName": "法政大",
+        "color": "#F26522",
+        "ranks": [
+          18,
+          17
+        ]
+      },
+      {
+        "teamId": "chuogakuin",
+        "name": "中央学院大学",
+        "shortName": "中央学院",
+        "color": "#7B3FA0",
+        "ranks": [
+          16,
+          18
         ]
       },
       {
@@ -532,6 +532,27 @@
         "shortName": "专修大",
         "color": "#7A1C24",
         "ranks": [
+          21,
+          19
+        ]
+      },
+      {
+        "teamId": "nittai",
+        "name": "日本体育大学",
+        "shortName": "日体大",
+        "color": "#FFFFFF",
+        "ranks": [
+          10,
+          20
+        ]
+      },
+      {
+        "teamId": "kanto-gakusei",
+        "name": "关东学生联队",
+        "shortName": "学生联队",
+        "color": "#E5E7EB",
+        "ranks": [
+          20,
           21
         ]
       }
