@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" /></noscript>
-  <link rel="stylesheet" href="./styles.css?v=20270102u" />
+  <link rel="stylesheet" href="./styles.css?v=20270102v" />
   <style>
     @media (max-width: 900px) {
       .mobile-bottom-nav {
@@ -1042,8 +1042,12 @@
     <h3 id="team-poster-title" class="team-poster-modal-heading">主队战报纪念卡</h3>
     <div class="team-poster-toolbar">
       <label class="team-poster-select-wrap">
-        <span>切换学校</span>
+        <span>学校</span>
         <select id="team-poster-select" aria-label="选择要生成战报卡的学校"></select>
+      </label>
+      <label class="team-poster-select-wrap">
+        <span>主角</span>
+        <select id="team-poster-athlete-select" aria-label="选择海报主角选手"></select>
       </label>
     </div>
     <div id="team-poster-card" class="team-poster-card"></div>
@@ -1058,6 +1062,6 @@
     <p id="snap-modal-caption" class="snap-modal-caption"></p>
   </div>
 
-  <script type="module" src="./app.js?v=20270102u"></script>
+  <script type="module" src="./app.js?v=20270102v"></script>
 </body>
 </html>

@@ -2892,7 +2892,7 @@ function renderNextEventsStrip(ch) {
   wrap.querySelector("[data-next-open-group]")?.addEventListener("click", () => openGroupQrModal());
 }
 
-function renderTeamPosterCard(teamId) {
+function renderTeamPosterCard(teamId, forcedAthleteName = "") {
   const card = $("team-poster-card");
   if (!card || !state.teamMap.size) return;
   const t = state.teamMap.get(teamId) || state.teamMap.get("waseda");
@@ -2932,6 +2932,100 @@ function renderTeamPosterCard(teamId) {
 
   const bgSrc = isChamp ? "./assets/poster-champion-bg.jpg" : "./assets/poster-runner-bg.jpg";
   const distMeta = isInbound ? "217.1 KM · OTEMACHI ↔ HAKONE" : "107.5 KM · TOKYO → HAKONE";
+  const normName = (s) => String(s || "").replace(/[\s　]+/g, "");
+  const getTeamLegEntries = (tid) => {
+    const legResults = state.liveStatus?.legResults || {};
+    const entries = [];
+    for (const key of Object.keys(legResults)) {
+      const n = Number(key);
+      if (Number.isNaN(n)) continue;
+      const arr = legResults[key] || [];
+      const hit = arr.find((r) => r.teamId === tid);
+      if (hit) entries.push({ leg: n, ...hit });
+    }
+    return entries;
+  };
+  const matchAthleteForTeam = (tid, runnerName, legNum) => {
+    const list = state.athletes?.teams?.[tid] || [];
+    if (!list.length) return null;
+    if (runnerName) {
+      const exact = list.find((a) => a.jpName === runnerName || a.name === runnerName);
+      if (exact) return exact;
+      const target = normName(runnerName);
+      const loose = list.find((a) => normName(a.jpName) === target || normName(a.name) === target);
+      if (loose) return loose;
+    }
+    if (legNum) {
+      const byLeg = list.find((a) => Number(a.leg) === Number(legNum) && a.role === "starter");
+      if (byLeg) return byLeg;
+    }
+    return null;
+  };
+  const buildAthleteBadge = (tid, ath) => {
+    if (!ath) return "";
+    const entries = getTeamLegEntries(tid);
+    const matchEntry = entries.find((e) => {
+      const m = matchAthleteForTeam(tid, e.runner, e.leg);
+      return m && m.name === ath.name;
+    });
+    if (matchEntry) {
+      if (matchEntry.retired) return `${matchEntry.leg}区`;
+      if (Number(matchEntry.rank) === 1) return `★ ${matchEntry.leg}区区间赏`;
+      return `${matchEntry.leg}区 #${matchEntry.rank}`;
+    }
+    if (ath.role === "starter" && ath.leg) return `正选 ${ath.leg}区`;
+    return ath.grade ? `${ath.grade}` : "成员";
+  };
+  const pickTeamPosterStar = (tid) => {
+    const entries = getTeamLegEntries(tid).filter((e) => !e.retired);
+    const legPref = (n) => (n === 5 ? 0 : (n === 2 ? 1 : (n === 1 ? 2 : (n === 3 ? 3 : 4))));
+    if (entries.length) {
+      const winners = entries.filter((e) => Number(e.rank) === 1).sort((a, b) => b.leg - a.leg);
+      const ranked = winners.length
+        ? winners
+        : [...entries].sort((a, b) => (Number(a.rank) || 99) - (Number(b.rank) || 99) || legPref(a.leg) - legPref(b.leg));
+      for (const e of ranked) {
+        const ath = matchAthleteForTeam(tid, e.runner, e.leg);
+        if (ath) {
+          const badgeText = Number(e.rank) === 1 ? `★ ${e.leg}区区间赏` : `${e.leg}区 #${e.rank}`;
+          return { athlete: ath, badgeText };
+        }
+      }
+    }
+    const list = state.athletes?.teams?.[tid] || [];
+    const fallback = list.find((a) => Number(a.leg) === 5 && a.photo)
+      || list.find((a) => Number(a.leg) === 2 && a.photo)
+      || list.find((a) => a.photo)
+      || list[0]
+      || null;
+    return { athlete: fallback, badgeText: buildAthleteBadge(tid, fallback) };
+  };
+
+  let starPick = { athlete: null, badgeText: "" };
+  const forcedAth = forcedAthleteName
+    ? (state.athletes?.teams?.[t.id] || []).find((a) => a.name === forcedAthleteName || a.jpName === forcedAthleteName)
+    : null;
+  if (forcedAth) {
+    starPick = { athlete: forcedAth, badgeText: buildAthleteBadge(t.id, forcedAth) };
+  } else {
+    starPick = pickTeamPosterStar(t.id);
+  }
+  const starAth = starPick.athlete;
+  const starPhotoHtml = starAth
+    ? (starAth.photo
+      ? `<img class="tp-star-photo" src="${escapeHtml(starAth.photo)}" alt="${escapeHtml(starAth.name)}" loading="eager" />`
+      : `<div class="tp-star-monogram" style="background:${escapeHtml(primary)};color:${escapeHtml(t.tasuki?.textOnColor || "#FFF")}">${escapeHtml(monogramChar(starAth))}</div>`)
+    : "";
+  const starCardHtml = starAth
+    ? `<div class="tp-star-card">
+        ${starPhotoHtml}
+        <div class="tp-star-meta">
+          ${starPick.badgeText ? `<span class="tp-star-tag">${escapeHtml(starPick.badgeText)}</span>` : ""}
+          <span class="tp-star-name">${escapeHtml(starAth.name)}</span>
+        </div>
+      </div>`
+    : "";
+
   const is10Leg = legKeys.length > 5;
   card.classList.toggle("is-champ", isChamp);
   card.style.setProperty("--tp-accent", isChamp ? "#FDE68A" : primary);
@@ -2949,6 +3043,7 @@ function renderTeamPosterCard(teamId) {
         </div>
         <span class="tp-phase-tag">${escapeHtml(isChamp ? "CHAMPION" : phaseEn)}</span>
       </div>
+      ${starCardHtml}
       <div class="tp-watermark-rank" aria-hidden="true">${escapeHtml(rankPad)}</div>
       <div class="tp-hero-content">
         <div class="tp-kicker">${escapeHtml(rankKicker)}</div>
@@ -2973,7 +3068,66 @@ function renderTeamPosterCard(teamId) {
   `;
 }
 
-function openTeamPosterModal(teamId) {
+function populateTeamPosterAthleteSelect(teamId) {
+  const athSel = $("team-poster-athlete-select");
+  if (!athSel) return "";
+  const list = state.athletes?.teams?.[teamId] || [];
+  if (!list.length) {
+    athSel.innerHTML = `<option value="">加载中…</option>`;
+    return "";
+  }
+  const legResults = state.liveStatus?.legResults || {};
+  const norm = (s) => String(s || "").replace(/[\s　]+/g, "");
+  const legEntries = [];
+  for (const key of Object.keys(legResults)) {
+    const n = Number(key);
+    if (Number.isNaN(n)) continue;
+    const hit = (legResults[key] || []).find((r) => r.teamId === teamId);
+    if (hit) legEntries.push({ leg: n, ...hit });
+  }
+  const findEntryForAth = (a) => legEntries.find((e) => {
+    const en = norm(e.runner);
+    return en && (en === norm(a.jpName) || en === norm(a.name));
+  }) || (a.role === "starter" ? legEntries.find((e) => e.leg === Number(a.leg)) : null);
+
+  const winners = legEntries.filter((e) => !e.retired && Number(e.rank) === 1).sort((a, b) => b.leg - a.leg);
+  const legPref = (n) => (n === 5 ? 0 : (n === 2 ? 1 : (n === 1 ? 2 : (n === 3 ? 3 : 4))));
+  const bestEntry = winners[0]
+    || [...legEntries].filter((e) => !e.retired).sort((a, b) => (Number(a.rank) || 99) - (Number(b.rank) || 99) || legPref(a.leg) - legPref(b.leg))[0];
+
+  let defaultName = "";
+  if (bestEntry) {
+    const hit = list.find((a) => norm(a.jpName) === norm(bestEntry.runner) || norm(a.name) === norm(bestEntry.runner))
+      || list.find((a) => a.role === "starter" && Number(a.leg) === bestEntry.leg);
+    if (hit) defaultName = hit.name;
+  }
+  if (!defaultName) {
+    defaultName = (list.find((a) => Number(a.leg) === 5) || list.find((a) => Number(a.leg) === 2) || list[0])?.name || "";
+  }
+
+  const ordered = [...list].sort((a, b) => {
+    const ea = findEntryForAth(a);
+    const eb = findEntryForAth(b);
+    if (ea && !eb) return -1;
+    if (!ea && eb) return 1;
+    if (ea && eb) return ea.leg - eb.leg;
+    const la = a.leg ? Number(a.leg) : 99;
+    const lb = b.leg ? Number(b.leg) : 99;
+    return la - lb;
+  });
+
+  athSel.innerHTML = ordered.map((a) => {
+    const e = findEntryForAth(a);
+    const tag = e
+      ? (e.retired ? `${e.leg}区` : (Number(e.rank) === 1 ? `★${e.leg}区` : `${e.leg}区#${e.rank}`))
+      : (a.role === "starter" && a.leg ? `正选${a.leg}区` : "替补");
+    return `<option value="${escapeHtml(a.name)}">${escapeHtml(`${tag} ${a.name}`)}</option>`;
+  }).join("");
+  if (defaultName) athSel.value = defaultName;
+  return athSel.value;
+}
+
+async function openTeamPosterModal(teamId) {
   const modal = $("team-poster-modal");
   const backdrop = $("team-poster-backdrop");
   const sel = $("team-poster-select");
@@ -2990,9 +3144,19 @@ function openTeamPosterModal(teamId) {
     }).join("");
     sel.value = state.teamMap.has(fallbackId) ? fallbackId : (ordered[0]?.id || "waseda");
   }
-  renderTeamPosterCard(sel?.value || fallbackId);
+  const activeTeamId = sel?.value || fallbackId;
+  const defAth = populateTeamPosterAthleteSelect(activeTeamId);
+  renderTeamPosterCard(activeTeamId, defAth);
   backdrop.hidden = false;
   modal.hidden = false;
+  if (!state.athletes) {
+    try {
+      await ensureAthletesLoaded();
+      const curTeam = $("team-poster-select")?.value || activeTeamId;
+      const loadedAth = populateTeamPosterAthleteSelect(curTeam);
+      if (!modal.hidden) renderTeamPosterCard(curTeam, loadedAth);
+    } catch { /* ignore */ }
+  }
 }
 
 function closeTeamPosterModal() {
@@ -3003,7 +3167,15 @@ function closeTeamPosterModal() {
 function setupTeamPosterModal() {
   $("team-poster-close")?.addEventListener("click", closeTeamPosterModal);
   $("team-poster-backdrop")?.addEventListener("click", closeTeamPosterModal);
-  $("team-poster-select")?.addEventListener("change", (e) => renderTeamPosterCard(e.target.value));
+  $("team-poster-select")?.addEventListener("change", (e) => {
+    const tid = e.target.value;
+    const defAth = populateTeamPosterAthleteSelect(tid);
+    renderTeamPosterCard(tid, defAth);
+  });
+  $("team-poster-athlete-select")?.addEventListener("change", (e) => {
+    const tid = $("team-poster-select")?.value || "waseda";
+    renderTeamPosterCard(tid, e.target.value);
+  });
 }
 
 const CHEER_API = location.hostname === "live.zwtravel.lol"
@@ -3131,6 +3303,9 @@ function buildUnifiedAthleteRows() {
   return arr;
 }
 
+let _cheerPulseKey = "";
+let _cheerPulseTimer = null;
+
 async function submitCheer(kind, targetId, label, teamId, opts = {}) {
   const { silent = false } = opts;
   if (!kind || !targetId || !teamId) return { ok: false };
@@ -3139,6 +3314,30 @@ async function submitCheer(kind, targetId, label, teamId, opts = {}) {
     return { ok: true, alreadyVoted: true };
   }
   markCheeredToday(kind, targetId);
+
+  // Optimistic 0ms +1 update
+  const prevTeams = { ...(_cheerLiveCounts.teams || {}) };
+  const prevAthletes = Array.isArray(_cheerLiveCounts.athletes)
+    ? _cheerLiveCounts.athletes.map((a) => ({ ...a }))
+    : [];
+  if (kind === "team") {
+    _cheerLiveCounts.teams = {
+      ...(_cheerLiveCounts.teams || {}),
+      [targetId]: (Number(_cheerLiveCounts.teams?.[targetId]) || 0) + 1,
+    };
+  } else {
+    const nextAths = prevAthletes.map((a) => ({ ...a }));
+    const hit = nextAths.find((a) => a.targetId === targetId);
+    if (hit) hit.votes = (Number(hit.votes) || 0) + 1;
+    else nextAths.push({ targetId, label, teamId, votes: 1 });
+    _cheerLiveCounts.athletes = nextAths;
+  }
+  _cheerPulseKey = `${kind}:${targetId}`;
+  clearTimeout(_cheerPulseTimer);
+  _cheerPulseTimer = setTimeout(() => { _cheerPulseKey = ""; }, 500);
+  if (!silent) showCheerToast(`🔥 已为「${label}」+1 热度！`);
+  else renderCheerBoards();
+
   try {
     const r = await fetch(CHEER_API, {
       method: "POST",
@@ -3146,7 +3345,7 @@ async function submitCheer(kind, targetId, label, teamId, opts = {}) {
       body: JSON.stringify({ kind, targetId, label, teamId }),
     });
     if (!r.ok) {
-      if (!silent) showCheerToast(`热度同步稍后重试（网络状态 ${r.status}）`);
+      if (!silent) showCheerToast(`热度已本地 +1，云端同步稍后重试（${r.status}）`);
       return { ok: false };
     }
     const data = await r.json();
@@ -3156,17 +3355,17 @@ async function submitCheer(kind, targetId, label, teamId, opts = {}) {
         athletes: Array.isArray(data.athletes) ? data.athletes : [],
         ok: true,
       };
-      if (!silent) {
-        showCheerToast(data.alreadyVoted ? `今日已为「${label}」助力过啦` : `🔥 已为「${label}」+1 热度！`);
+      if (!silent && data.alreadyVoted) {
+        showCheerToast(`今日已为「${label}」助力过啦，已同步最新总热度`);
       } else {
         renderCheerBoards();
       }
       return data;
     }
-    if (!silent) showCheerToast("暂未连上实时热度库，已保留本地记录");
+    if (!silent) showCheerToast("暂未连上实时热度库，已保留本地 +1");
     return { ok: false };
   } catch {
-    if (!silent) showCheerToast("暂未连上实时热度库，已保留本地记录");
+    if (!silent) showCheerToast("暂未连上实时热度库，已保留本地 +1");
     return { ok: false };
   }
 }
@@ -3200,7 +3399,7 @@ function renderCheerBoards() {
               <span class="sup-rank-medal">${medalOf(idx)}</span>
               <span class="supporter-team-pill" style="background:${escapeHtml(it.color)};color:${escapeHtml(it.fg)}">${escapeHtml(it.teamShort)}</span>
               <span class="sup-rank-handle">${escapeHtml(it.handleText || (it.freeVotes ? `${it.freeVotes} 次打Call` : ""))}</span>
-              <span class="sup-rank-heat">${it.totalHeat} 热度</span>
+              <span class="sup-rank-heat ${_cheerPulseKey === `team:${it.teamId}` ? "is-pulsing" : ""}">${it.totalHeat} 热度</span>
               <button type="button" class="sup-cheer-btn ${cheered ? "is-cheered" : ""}" data-cheer-kind="team" data-cheer-id="${escapeHtml(it.teamId)}" data-cheer-team="${escapeHtml(it.teamId)}" data-cheer-label="${escapeHtml(it.teamShort)}" ${cheered ? "disabled" : ""}>${cheered ? "✓ 已顶" : "🔥 +1"}</button>
             </div>
             <div class="sup-bar-track" aria-hidden="true">
@@ -3237,7 +3436,7 @@ function renderCheerBoards() {
               <span class="supporter-team-pill" style="background:${escapeHtml(col)};color:${escapeHtml(fg)}">${escapeHtml(tm?.shortName || it.teamId)}</span>
               <button type="button" class="sup-runner-link" data-open-cheer-ath-team="${escapeHtml(it.teamId)}" data-open-cheer-ath-name="${escapeHtml(it.label)}">${escapeHtml(it.label)}</button>
               <span class="sup-runner-tag">${escapeHtml(it.tag || "")}</span>
-              <span class="sup-rank-heat">${it.votes} 热度</span>
+              <span class="sup-rank-heat ${_cheerPulseKey === `athlete:${it.targetId}` ? "is-pulsing" : ""}">${it.votes} 热度</span>
               <button type="button" class="sup-cheer-btn ${cheered ? "is-cheered" : ""}" data-cheer-kind="athlete" data-cheer-id="${escapeHtml(it.targetId)}" data-cheer-team="${escapeHtml(it.teamId)}" data-cheer-label="${escapeHtml(it.label)}" ${cheered ? "disabled" : ""}>${cheered ? "✓ 已顶" : "🔥 +1"}</button>
             </div>
             <div class="sup-bar-track" aria-hidden="true">
@@ -3328,13 +3527,15 @@ function renderCheerBoards() {
           const maxH = Math.max(1, topTeams[0]?.totalHeat || 1);
           rowsHtml = topTeams.map((it, idx) => {
             const pct = Math.max(16, Math.round((it.totalHeat / maxH) * 100));
+            const cheered = hasCheeredToday("team", it.teamId);
             return `
               <div class="mco-row">
                 <div class="mco-row-top">
                   <span class="mco-medal">${medalOf(idx)}</span>
                   <span class="mco-team">${escapeHtml(it.teamShort)}</span>
                   <span class="mco-name">${escapeHtml(it.handleText || "")}</span>
-                  <span class="mco-heat">${it.totalHeat}</span>
+                  <span class="mco-heat ${_cheerPulseKey === `team:${it.teamId}` ? "is-pulsing" : ""}">${it.totalHeat}</span>
+                  <button type="button" class="mco-cheer-btn ${cheered ? "is-cheered" : ""}" data-mco-cheer-kind="team" data-mco-cheer-id="${escapeHtml(it.teamId)}" data-mco-cheer-team="${escapeHtml(it.teamId)}" data-mco-cheer-label="${escapeHtml(it.teamShort)}" ${cheered ? "disabled" : ""}>${cheered ? "✓" : "🔥+1"}</button>
                 </div>
                 <div class="mco-bar"><div class="mco-bar-fill" style="width:${pct}%;background:${escapeHtml(it.color)}"></div></div>
               </div>
@@ -3346,13 +3547,15 @@ function renderCheerBoards() {
             const tm = state.teamMap.get(it.teamId);
             const col = tm?.tasuki?.primary || "#F59E0B";
             const pct = it.votes > 0 ? Math.max(14, Math.round((it.votes / maxH) * 100)) : 5;
+            const cheered = hasCheeredToday("athlete", it.targetId);
             return `
               <div class="mco-row">
                 <div class="mco-row-top">
                   <span class="mco-medal">${it.votes > 0 ? medalOf(idx) : "·"}</span>
                   <span class="mco-team">${escapeHtml(it.label)}</span>
                   <span class="mco-name">${escapeHtml(tm?.shortName || "")}</span>
-                  <span class="mco-heat">${it.votes}</span>
+                  <span class="mco-heat ${_cheerPulseKey === `athlete:${it.targetId}` ? "is-pulsing" : ""}">${it.votes}</span>
+                  <button type="button" class="mco-cheer-btn ${cheered ? "is-cheered" : ""}" data-mco-cheer-kind="athlete" data-mco-cheer-id="${escapeHtml(it.targetId)}" data-mco-cheer-team="${escapeHtml(it.teamId)}" data-mco-cheer-label="${escapeHtml(it.label)}" ${cheered ? "disabled" : ""}>${cheered ? "✓" : "🔥+1"}</button>
                 </div>
                 <div class="mco-bar"><div class="mco-bar-fill" style="width:${pct}%;background:${escapeHtml(col)}"></div></div>
               </div>
@@ -3375,6 +3578,13 @@ function renderCheerBoards() {
             e.stopPropagation();
             _mapCheerTab = btn.dataset.mcoTab;
             renderCheerBoards();
+          });
+        });
+        overlay.querySelectorAll("[data-mco-cheer-kind]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (btn.disabled) return;
+            submitCheer(btn.dataset.mcoCheerKind, btn.dataset.mcoCheerId, btn.dataset.mcoCheerLabel, btn.dataset.mcoCheerTeam);
           });
         });
       }
