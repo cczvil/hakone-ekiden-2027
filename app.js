@@ -1,6 +1,4 @@
 import { renderUniformSvg, renderVerticalTasukiCard, renderRunningIconSvg } from "./js/uniforms.js?v=20270101l";
-import { Hakone3DMap } from "./js/map3d.js?v=20270101l";
-import { initNewYearTab } from "./js/newyear.js?v=20270101l";
 import { setSplitFlap } from "./js/flipclock.js?v=20270101l";
 import { ensureShoesCatalog, mountShoesShowcase, mountHomeShoesPreview, renderShoeInlineChip, renderTeamGearBlock, renderAthleteShoeBlock, bindShoeGlobalEvents } from "./js/shoes.js?v=20270102h";
 
@@ -45,7 +43,7 @@ const QUIZ_QUESTIONS = [
 ];
 
 const state = {
-  course: null, teams: [], teamMap: new Map(), liveStatus: null, rankings: null, entries: null, routeGeo: null,
+  course: null, teams: [], teamMap: new Map(), liveStatus: null, rankings: null, entries: null, routeGeo: null, routeGeoPromise: null,
   athletes: null, athleteIndex: new Map(), activeAthlete: null, athletesPromise: null,
   replay2026: null, replaySpeed: 1, replayElapsedSec: 0, replayPromise: null,
   openDrawerTeamId: "",
@@ -61,6 +59,11 @@ const state = {
   teamsView: "wall", matrixDay: "outbound", filterGroup: "all", searchQuery: "",
   posterMode: false,
   newYearInitialized: false,
+  _renderedTabs: new Set(),
+  _lastLiveLbSig: "",
+  _lastElevKey: "",
+  _lastLivePollSig: "",
+  _lastPollMs: 0,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -131,7 +134,44 @@ function svgPointForKm(d, km) {
   return { x: pt.x, y: pt.y };
 }
 
-/* ========== 频道切换 ========== */
+/* ========== 懒加载与频道切换 ========== */
+function ensureTabRendered(tab) {
+  if (!state.course || state._renderedTabs.has(tab)) return;
+  if (tab === "rankings") {
+    state._renderedTabs.add("rankings");
+    renderRankingsTeamChips();
+    renderRankingsChart();
+    renderPastChampions();
+    renderTop10Table();
+  } else if (tab === "teams") {
+    state._renderedTabs.add("teams");
+    renderTeams();
+    renderMatrix();
+  } else if (tab === "guide") {
+    state._renderedTabs.add("guide");
+    renderGuide();
+  }
+}
+
+function ensureRouteGeoLoaded() {
+  if (state.routeGeo) return Promise.resolve(state.routeGeo);
+  if (state.routeGeoPromise) return state.routeGeoPromise;
+  state.routeGeoPromise = fetch("./data/route-geojson.json?v=20270101l")
+    .then((r) => {
+      if (!r.ok) throw new Error("路线地理数据加载失败");
+      return r.json();
+    })
+    .then((data) => {
+      state.routeGeo = data;
+      return data;
+    })
+    .catch((err) => {
+      state.routeGeoPromise = null;
+      throw err;
+    });
+  return state.routeGeoPromise;
+}
+
 function switchTab(tab, updateHash = true) {
   if (!["overview", "map", "rankings", "teams", "guide", "newyear", "shoes"].includes(tab)) tab = "overview";
   state.activeTab = tab;
@@ -139,6 +179,7 @@ function switchTab(tab, updateHash = true) {
   document.querySelectorAll(".nav-tab, .mb-tab, .ny-header-pill").forEach((b) => { const a = b.dataset.tab === tab; b.classList.toggle("active", a); b.setAttribute("aria-selected", String(a)); });
   if (updateHash) history.replaceState(null, "", `#${tab}`);
   window.scrollTo({ top: 0, behavior: "smooth" });
+  ensureTabRendered(tab);
   if (tab === "map") {
     requestAnimationFrame(() => {
       renderMapSvgBadges();
@@ -154,7 +195,12 @@ function switchTab(tab, updateHash = true) {
   }
   if (tab === "newyear" && !state.newYearInitialized) {
     state.newYearInitialized = true;
-    initNewYearTab($("newyear-root"));
+    import("./js/newyear.js?v=20270101l")
+      .then((mod) => mod.initNewYearTab($("newyear-root")))
+      .catch((err) => {
+        state.newYearInitialized = false;
+        console.warn("新年驿传模块加载失败:", err);
+      });
   }
   if (tab === "shoes") {
     mountShoesShowcase($("shoes-showcase-root"));
@@ -182,9 +228,24 @@ function setMapEngine(engine, statusMsg = "") {
 }
 
 async function ensure3DMap() {
-  if (!state.routeGeo) return;
   if (!state.map3d) {
-    state.map3d = new Hakone3DMap("hakone-map-3d", state.routeGeo, {
+    const statusEl = $("map3d-status");
+    if (statusEl) statusEl.textContent = "正在加载 3D 地形…";
+    let routeGeo;
+    let mapMod;
+    try {
+      [routeGeo, mapMod] = await Promise.all([
+        ensureRouteGeoLoaded(),
+        import("./js/map3d.js?v=20270102o"),
+      ]);
+    } catch (err) {
+      console.warn("3D 地图模块加载失败，降级至和风 SVG 视图:", err?.message || err);
+      setMapEngine("svg");
+      const hint = document.querySelector(".elev-hint");
+      if (hint) hint.textContent = "当前网络未连入 3D 瓦片服务，已自动切换为高清和风手绘路线图";
+      return;
+    }
+    state.map3d = new mapMod.Hakone3DMap("hakone-map-3d", routeGeo, {
       onSelectLeg: (leg) => selectLeg(leg),
       onSelectNode: (key) => focusLandmarkNode(key),
       getElevation: (d, km) => interpElev(d, km),
@@ -197,10 +258,10 @@ async function ensure3DMap() {
         followBtn.textContent = active ? "跟拍中 · 点取消" : "低空跟拍";
       },
       onStatusChange: (msg, isWarn) => {
-        const statusEl = $("map3d-status");
-        if (!statusEl) return;
-        statusEl.textContent = msg;
-        statusEl.classList.toggle("is-warn", Boolean(isWarn));
+        const elStatus = $("map3d-status");
+        if (!elStatus) return;
+        elStatus.textContent = msg;
+        elStatus.classList.toggle("is-warn", Boolean(isWarn));
       },
       onReady: () => {
         const cur = currentRunnerState();
@@ -230,12 +291,17 @@ function setMyTeam(id) {
   localStorage.setItem(MY_TEAM_KEY, id);
   syncMyTeamUI();
   renderNtvBand();
-  renderTeams();
-  renderMatrix();
-  renderRankingsTeamChips();
-  renderRankingsChart();
-  renderTop10Table();
+  if (state._renderedTabs.has("teams")) {
+    renderTeams();
+    renderMatrix();
+  }
+  if (state._renderedTabs.has("rankings")) {
+    renderRankingsTeamChips();
+    renderRankingsChart();
+    renderTop10Table();
+  }
   renderQuizResult();
+  state._lastLiveLbSig = "";
   if (state.course) updateRunnersAndTicker({ fast: false });
 }
 function syncMyTeamUI() {
@@ -427,6 +493,10 @@ function renderMapSvgBadges() {
 
 function renderElevationChart(curKm) {
   const svg = $("elevation-svg");
+  if (!svg) return;
+  const elevKey = `${state.day}:${Math.round(curKm * 5) / 5}:${state.activeLegNum}`;
+  if (svg.childNodes.length && state._lastElevKey === elevKey) return;
+  state._lastElevKey = elevKey;
   svg.innerHTML = "";
   const W = 960, H = 185, padL = 46, padR = 24, padT = 22, padB = 34;
   const plotW = W - padL - padR, plotH = H - padT - padB;
@@ -731,7 +801,10 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
   if (!wrap) return;
   const show = state.viewMode === "live";
   wrap.hidden = !show;
-  if (!show) return;
+  if (!show) {
+    state._lastLiveLbSig = "";
+    return;
+  }
   const metaEl = $("live-lb-meta");
   const expandBtn = $("live-lb-expand-btn");
   const awardsEl = $("live-lb-awards");
@@ -741,6 +814,29 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
   const starsEl = $("live-lb-stars");
   const legendEl = $("live-lb-legend");
   const starLegNum = (leg && leg.leg) || cur.leg || 1;
+  const awards = state.liveStatus?.legAwards || [];
+  const legResults = state.liveStatus?.legResults || {};
+  const lbBaseSig = [
+    cur.raceMode,
+    cur.day,
+    starLegNum,
+    cur.checkpoint || "",
+    cur.calibratedTimeCst || "",
+    cur.isAutoGun ? 1 : 0,
+    cur.isPackOnly ? 1 : 0,
+    cur.raceMode === "pre_race" || cur.isAutoGun || cur.isPackOnly ? cur.timeCst : "",
+    state.liveLbExpanded ? 1 : 0,
+    state.myTeamId || "",
+    state.liveStatus?.timestamp || "",
+    awards.map((a) => `${a.leg}:${a.time}`).join(","),
+    Object.entries(legResults).map(([k, v]) => `${k}:${v.length}`).join(","),
+    fullStandings.map((it) => `${it.rank}:${it.teamId}:${it.gap}:${it.lastLegTime || ""}`).join("|"),
+    (mapRunners || []).slice(3).map((e) => `${e.teamId}:${e.rank}`).join(","),
+  ].join("~");
+  const lbSig = `${lbBaseSig}~sel:${state.selectedResultLeg || 0}`;
+  if (state._lastLiveLbSig === lbSig) return;
+  state._lastLiveLbBaseSig = lbBaseSig;
+  state._lastLiveLbSig = lbSig;
 
   if (cur.raceMode === "pre_race") {
     if (metaEl) metaEl.textContent = "赛前待机";
@@ -785,8 +881,6 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
     expandBtn.setAttribute("aria-expanded", String(state.liveLbExpanded));
     expandBtn.textContent = state.liveLbExpanded ? "收起至前 10 ▴" : `展开全部 ${totalCount} 校 ▾`;
   }
-  const awards = state.liveStatus?.legAwards || [];
-  const legResults = state.liveStatus?.legResults || {};
   const renderSelectedLegPanel = () => {
     if (!legPanelEl) return;
     const selLeg = state.selectedResultLeg ? String(state.selectedResultLeg) : "";
@@ -825,6 +919,7 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
     `;
     legPanelEl.querySelector("[data-close-leg-panel]")?.addEventListener("click", () => {
       state.selectedResultLeg = null;
+      if (state._lastLiveLbBaseSig) state._lastLiveLbSig = `${state._lastLiveLbBaseSig}~sel:0`;
       awardsEl?.querySelectorAll("[data-result-leg]").forEach((b) => {
         b.classList.remove("active");
         b.setAttribute("aria-expanded", "false");
@@ -851,6 +946,7 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
         btn.addEventListener("click", () => {
           const n = Number(btn.dataset.resultLeg);
           state.selectedResultLeg = state.selectedResultLeg === n ? null : n;
+          if (state._lastLiveLbBaseSig) state._lastLiveLbSig = `${state._lastLiveLbBaseSig}~sel:${state.selectedResultLeg || 0}`;
           awardsEl.querySelectorAll("[data-result-leg]").forEach((b) => {
             const act = Number(b.dataset.resultLeg) === state.selectedResultLeg;
             b.classList.toggle("active", act);
@@ -2613,20 +2709,28 @@ async function checkNewYearLiveBanner() {
 }
 
 async function pollLive(force = false) {
-  const bust = Date.now();
+  if (!force && document.hidden) return;
+  state._lastPollMs = Date.now();
+  const bust = force ? Date.now() : Math.floor(Date.now() / 30000);
+  const fetchOpts = force ? { cache: "no-store" } : {};
   const [liveR, rankR] = await Promise.all([
-    fetch(`./data/live-status.json?t=${bust}`, { cache: "no-store" }).catch(() => null),
-    fetch(`./data/rankings.json?t=${bust}`, { cache: "no-store" }).catch(() => null),
+    fetch(`./data/live-status.json?t=${bust}`, fetchOpts).catch(() => null),
+    fetch(`./data/rankings.json?t=${bust}`, fetchOpts).catch(() => null),
   ]);
   if (liveR?.ok) {
     try {
-      state.liveStatus = await liveR.json();
+      const nextLive = await liveR.json();
+      const legResSig = Object.entries(nextLive.legResults || {}).map(([k, v]) => `${k}:${v.length}`).join(",");
+      const nextSig = `${nextLive.timestamp || ""}|${nextLive.km ?? ""}|${nextLive.checkpoint || ""}|${nextLive.mode || ""}|${nextLive.leg || ""}|${legResSig}`;
+      const changed = nextSig !== state._lastLivePollSig;
+      state._lastLivePollSig = nextSig;
+      state.liveStatus = nextLive;
       if (state.liveStatus.mode === "live" && !state.userOverrodeMode && state.viewMode !== "live") {
         state.day = state.liveStatus.day || state.day;
         state.activeLegNum = Number(state.liveStatus.leg || state.activeLegNum);
         syncDayTabs();
         setViewMode("live", false);
-      } else if ((force || state.viewMode === "live") && state.activeTab === "map") {
+      } else if ((force || changed) && (force || state.viewMode === "live") && state.activeTab === "map") {
         updateRunnersAndTicker({ fast: false });
       }
     } catch { /* ignore */ }
@@ -2639,8 +2743,10 @@ async function pollLive(force = false) {
           const nLen = state.rankings?.edition103?.nodes?.length || 5;
           state.rankRevealCount = Math.max(state.rankRevealCount, nLen);
         }
-        renderRankingsTeamChips();
-        renderRankingsChart();
+        if (state._renderedTabs.has("rankings") || state.activeTab === "rankings") {
+          renderRankingsTeamChips();
+          renderRankingsChart();
+        }
       }
     } catch { /* ignore */ }
   }
@@ -2649,23 +2755,23 @@ async function pollLive(force = false) {
 
 async function init() {
   try {
-    const bust = Date.now();
-    const [courseR, teamsR, liveR, rankR, entriesR, geoR] = await Promise.all([
+    const bust = Math.floor(Date.now() / 30000);
+    const [courseR, teamsR, liveR, rankR, entriesR] = await Promise.all([
       fetch("./data/course.json"),
       fetch("./data/teams.json"),
-      fetch(`./data/live-status.json?t=${bust}`, { cache: "no-store" }),
-      fetch(`./data/rankings.json?t=${bust}`, { cache: "no-store" }),
-      fetch(`./data/entries.json?t=${bust}`, { cache: "no-store" }),
-      fetch("./data/route-geojson.json?v=20270101l"),
+      fetch(`./data/live-status.json?t=${bust}`),
+      fetch(`./data/rankings.json?t=${bust}`),
+      fetch(`./data/entries.json?t=${bust}`),
     ]);
-    if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok || !geoR.ok) throw new Error("部分数据文件读取失败");
+    if (!courseR.ok || !teamsR.ok || !liveR.ok || !rankR.ok || !entriesR.ok) throw new Error("部分数据文件读取失败");
     state.course = await courseR.json();
     state.teams = (await teamsR.json()).teams || [];
     state.teamMap = new Map(state.teams.map((t) => [t.id, t]));
     state.liveStatus = await liveR.json();
+    state._lastLivePollSig = `${state.liveStatus.timestamp || ""}|${state.liveStatus.km ?? ""}|${state.liveStatus.checkpoint || ""}|${state.liveStatus.mode || ""}|${state.liveStatus.leg || ""}|${Object.entries(state.liveStatus.legResults || {}).map(([k, v]) => `${k}:${v.length}`).join(",")}`;
+    state._lastPollMs = Date.now();
     state.rankings = await rankR.json();
     state.entries = await entriesR.json();
-    state.routeGeo = await geoR.json();
 
     if (state.liveStatus.mode === "live" || state.liveStatus.mode === "finished") {
       state.viewMode = "live"; state.day = state.liveStatus.day || "outbound"; state.activeLegNum = state.liveStatus.leg || 1;
@@ -2681,33 +2787,42 @@ async function init() {
     renderMapSvgBadges();
     renderLegPillsAndDetail();
     renderElevationChart(0);
-    renderRankingsTeamChips();
-    renderRankingsChart();
-    renderPastChampions();
-    renderTop10Table();
-    renderTeams();
-    renderMatrix();
-    renderGuide();
-    populateAdmin();
     bindEvents();
     setViewMode(state.viewMode, false);
 
     const params = new URLSearchParams(window.location.search);
-    if (params.get("admin") === "1") $("admin-panel").hidden = false;
+    if (params.get("admin") === "1") {
+      populateAdmin();
+      $("admin-panel").hidden = false;
+    }
     if (params.get("poster") === "1") { state.posterMode = true; document.body.classList.add("poster-mode"); $("toggle-poster-btn")?.setAttribute("aria-pressed", "true"); }
     const h = window.location.hash.replace("#", "");
     if (["overview", "map", "rankings", "teams", "guide", "newyear", "shoes"].includes(h)) switchTab(h, false);
     bindShoeGlobalEvents();
-    ensureShoesCatalog();
-    mountHomeShoesPreview($("home-shoes-preview"));
+
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 150));
+    idle(() => {
+      ensureTabRendered("rankings");
+      ensureTabRendered("teams");
+      ensureTabRendered("guide");
+      populateAdmin();
+      ensureShoesCatalog();
+      mountHomeShoesPreview($("home-shoes-preview"));
+    });
 
     state.countdownTimer = setInterval(updateCountdown, 1000);
     state.pollTimer = setInterval(() => pollLive(false), 60000);
     state.liveTickTimer = setInterval(() => {
+      if (document.hidden) return;
       if (state.viewMode === "live" && state.activeTab === "map" && currentRunnerState().raceMode === "live") {
         updateRunnersAndTicker({ fast: false });
       }
-    }, 5000);
+    }, 10000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && Date.now() - (state._lastPollMs || 0) >= 45000) {
+        pollLive(false);
+      }
+    });
     checkNewYearLiveBanner();
   } catch (err) {
     $("data-error-banner").hidden = false;

@@ -4,8 +4,14 @@
  * 连续低空跟拍与高程瓦片自检；如遇断网/无 WebGL/加载超时则自动回调降级到内置和风 SVG 地图。
  */
 
-const MAPLIBRE_CSS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css";
-const MAPLIBRE_JS = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
+const MAPLIBRE_CSS_URLS = [
+  "https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css",
+  "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css",
+];
+const MAPLIBRE_JS_URLS = [
+  "https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js",
+  "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js",
+];
 const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 const TERRARIUM_DEM = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 const GSI_SATELLITE = "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg";
@@ -68,6 +74,31 @@ function loadScript(src, timeoutMs = 6000) {
     };
     document.head.appendChild(script);
   });
+}
+
+async function loadStylesheetWithFallback(urls) {
+  let lastErr = new Error("MapLibre CSS 加载失败");
+  for (const href of urls) {
+    try {
+      await loadStylesheet(href);
+      return;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr;
+}
+
+async function loadScriptWithFallback(urls, timeoutMs = 9000) {
+  let lastErr = new Error("MapLibre JS 加载失败");
+  for (const src of urls) {
+    try {
+      return await loadScript(src, timeoutMs);
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr;
 }
 
 function haversineKm(a, b) {
@@ -267,7 +298,10 @@ export class Hakone3DMap {
       const gl = testCanvas.getContext("webgl") || testCanvas.getContext("experimental-webgl");
       if (!gl) throw new Error("当前浏览器不支持 WebGL");
 
-      await Promise.all([loadStylesheet(MAPLIBRE_CSS), loadScript(MAPLIBRE_JS)]);
+      await Promise.all([
+        loadStylesheetWithFallback(MAPLIBRE_CSS_URLS),
+        loadScriptWithFallback(MAPLIBRE_JS_URLS, 9000),
+      ]);
       const ml = window.maplibregl;
       const initCam = this.geo.cameras.topdown || this.geo.cameras.overview;
 

@@ -1,0 +1,29 @@
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/styles.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/live-status.json
+  Cache-Control: public, max-age=30, stale-while-revalidate=60
+
+/data/rankings.json
+  Cache-Control: public, max-age=30, stale-while-revalidate=60
+
+/data/entries.json
+  Cache-Control: public, max-age=60, stale-while-revalidate=300
+
+/data/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
