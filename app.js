@@ -2784,6 +2784,7 @@ function renderHakoneChampionUI() {
         <div class="hakone-champ-actions">
           <button type="button" class="hakone-champ-btn" data-champ-go-lb>查看完整排名 →</button>
           <button type="button" class="hakone-champ-btn is-ghost" data-champ-go-rank>看名次走势图</button>
+          <button type="button" class="hakone-champ-btn is-ghost" data-champ-open-group>进群一起看复路</button>
         </div>` : ""}
     </div>
     <div class="hakone-champ-stats">
@@ -2801,6 +2802,7 @@ function renderHakoneChampionUI() {
       setTimeout(() => $("live-leaderboard")?.scrollIntoView({ behavior: "smooth", block: "start" }), 180);
     });
     heroWrap.querySelector("[data-champ-go-rank]")?.addEventListener("click", () => switchTab("rankings"));
+    heroWrap.querySelector("[data-champ-open-group]")?.addEventListener("click", () => openGroupQrModal());
   }
   if (liveCard) {
     const hideForInboundLive = state.liveStatus?.mode === "live" && state.liveStatus?.day === "inbound" && ch.phase === "outbound";
@@ -2819,6 +2821,37 @@ function renderHakoneChampionUI() {
     localStorage.setItem(confettiKey, "1");
     requestAnimationFrame(() => launchNewYearConfetti(2600));
   }
+}
+
+async function loadAndRenderSupporters() {
+  const wall = $("supporters-wall");
+  if (!wall) return;
+  try {
+    const r = await fetch(`./data/supporters.json?t=${Math.floor(Date.now() / 60000)}`);
+    if (!r.ok) return;
+    const data = await r.json();
+    const items = Array.isArray(data?.items) ? data.items : [];
+    if (!items.length) {
+      wall.hidden = true;
+      return;
+    }
+    const chipsHtml = items.map((it) => `
+      <div class="supporter-chip ${it.tier === "gold" ? "is-gold" : ""}">
+        <span class="supporter-name">${escapeHtml(it.name || "热心跑友")}</span>
+        ${it.badge ? `<span class="supporter-badge">${escapeHtml(it.badge)}</span>` : ""}
+        ${it.note ? `<span class="supporter-note">${escapeHtml(it.note)}</span>` : ""}
+      </div>
+    `).join("");
+    wall.innerHTML = `
+      <div class="supporters-head">
+        <span class="supporters-title">☕ 热咖啡赞赏鸣谢</span>
+        <button class="tip-inline-btn" type="button" data-open-tip="supporters-wall" aria-haspopup="dialog" aria-controls="tip-modal">我也请一杯 →</button>
+      </div>
+      <div class="supporters-list">${chipsHtml}</div>
+      ${data.hint ? `<div class="supporters-hint">${escapeHtml(data.hint)}</div>` : ""}
+    `;
+    wall.hidden = false;
+  } catch { /* ignore */ }
 }
 
 async function pollLive(force = false) {
@@ -2929,6 +2962,7 @@ async function init() {
       populateAdmin();
       ensureShoesCatalog();
       mountHomeShoesPreview($("home-shoes-preview"));
+      loadAndRenderSupporters();
     });
 
     state.countdownTimer = setInterval(updateCountdown, 1000);

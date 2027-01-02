@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" /></noscript>
-  <link rel="stylesheet" href="./styles.css?v=20270102q" />
+  <link rel="stylesheet" href="./styles.css?v=20270102r" />
   <style>
     @media (max-width: 900px) {
       .mobile-bottom-nav {
@@ -911,7 +911,7 @@
     <div class="qr-modal-body">
       <div class="qr-modal-kicker">自愿支持 · 明早继续陪看</div>
       <h3 id="tip-modal-title">请站长喝杯热咖啡 ☕</h3>
-      <p class="qr-modal-sub">一人盯赛整理不易，2–5 元买杯热饮就好。<br />明早 05:45 继续同步箱根当日换人与实时战况。</p>
+      <p class="qr-modal-sub">一人盯赛整理不易，2–5 元买杯热饮就好。<br />明早 05:45 继续同步 1/3 复路换人与终局战况；备注「昵称/主队」可列入页面鸣谢栏。</p>
       <div class="tip-tabs" role="tablist" aria-label="选择支持方式">
         <button class="tip-tab active is-wechat" type="button" role="tab" aria-selected="true" data-tip-channel="wechat">微信支付</button>
         <button class="tip-tab" type="button" role="tab" aria-selected="false" data-tip-channel="alipay">支付宝</button>
@@ -995,7 +995,7 @@
           <span class="creator-badge">观赛交流</span>
           <h2><strong>@Zev带你看比赛</strong> 整理维护</h2>
         </div>
-        <p>1/1 07:00 同步新年驿传当日换人 · 1/2 早 05:45 发箱根当日换人</p>
+        <p>往路已完赛 · 明早 05:45 同步 1/3 复路当日换人与 6–10 区实时追踪</p>
       </div>
       <div class="creator-actions">
         <button id="open-group-qr-btn" class="creator-btn primary" type="button" aria-haspopup="dialog" aria-controls="group-qr-modal">
@@ -1013,6 +1013,7 @@
         <span id="creator-copy-toast" class="creator-copy-toast" role="status" aria-live="polite"></span>
       </div>
     </div>
+    <div id="supporters-wall" class="supporters-wall" hidden aria-label="热咖啡赞赏鸣谢栏"></div>
   </section>
 
   <footer class="footer">
@@ -1036,6 +1037,6 @@
     <p id="snap-modal-caption" class="snap-modal-caption"></p>
   </div>
 
-  <script type="module" src="./app.js?v=20270102q"></script>
+  <script type="module" src="./app.js?v=20270102r"></script>
 </body>
 </html>

@@ -28,6 +28,9 @@
 /data/entries.json
   Cache-Control: public, max-age=60, stale-while-revalidate=300
 
+/data/supporters.json
+  Cache-Control: public, max-age=60, stale-while-revalidate=300
+
 /data/athletes.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
