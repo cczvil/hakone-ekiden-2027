@@ -719,6 +719,7 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
   const metaEl = $("live-lb-meta");
   const expandBtn = $("live-lb-expand-btn");
   const awardsEl = $("live-lb-awards");
+  const legPanelEl = $("live-lb-leg-panel");
   const bodyEl = $("live-lb-body");
   const pinnedEl = $("live-lb-pinned");
   const starsEl = $("live-lb-stars");
@@ -729,11 +730,12 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
     if (metaEl) metaEl.textContent = "赛前待机";
     if (expandBtn) expandBtn.hidden = true;
     if (awardsEl) { awardsEl.hidden = true; awardsEl.innerHTML = ""; }
+    if (legPanelEl) { legPanelEl.hidden = true; legPanelEl.innerHTML = ""; }
     if (pinnedEl) { pinnedEl.hidden = true; pinnedEl.innerHTML = ""; }
     if (legendEl) { legendEl.hidden = true; legendEl.innerHTML = ""; }
     renderHakoneLegStars(starsEl, starLegNum, [], false);
     if (bodyEl) {
-      bodyEl.innerHTML = `<div class="live-lb-prerace"><strong>2027-01-02 07:00 CST 开跑后自动展示实时排名</strong><br />默认显示前 10 名（可展开全部 21 校），地图同步标注「实时前 3 名 + 2 所热门校（如青学、驹泽）+ 你的主队」；若热门校或主队掉出前 10，会自动置底钉住。</div>`;
+      bodyEl.innerHTML = `<div class="live-lb-prerace"><strong>2027-01-02 07:00 CST 开跑后自动展示实时排名</strong><br />默认显示前 10 名（可展开全部 21 校），地图同步标注「实时前 3 名 + 2 所热门校（如早稻田、青学、国学院）+ 你的主队」；若热门校或主队掉出前 10，会自动置底钉住。</div>`;
     }
     return;
   }
@@ -767,17 +769,81 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
     expandBtn.textContent = state.liveLbExpanded ? "收起至前 10 ▴" : `展开全部 ${totalCount} 校 ▾`;
   }
   const awards = state.liveStatus?.legAwards || [];
+  const legResults = state.liveStatus?.legResults || {};
+  const renderSelectedLegPanel = () => {
+    if (!legPanelEl) return;
+    const selLeg = state.selectedResultLeg ? String(state.selectedResultLeg) : "";
+    const rows = selLeg ? (legResults[selLeg] || []) : [];
+    if (!rows.length) {
+      legPanelEl.hidden = true;
+      legPanelEl.innerHTML = "";
+      return;
+    }
+    legPanelEl.hidden = false;
+    legPanelEl.innerHTML = `
+      <div class="live-leg-panel-head">
+        <strong>第 ${escapeHtml(selLeg)} 区区间成绩（全 ${rows.length} 校）</strong>
+        <button type="button" class="live-leg-panel-close" data-close-leg-panel aria-label="收起区间成绩">收起 ▴</button>
+      </div>
+      <div class="live-leg-panel-list">
+        ${rows.map((r) => {
+          const t = state.teamMap.get(r.teamId);
+          const col = t?.tasuki?.primary || "#64748B";
+          const txtCol = t?.tasuki?.textOnColor || "#FFF";
+          const isBest = r.rank === 1;
+          const isMine = Boolean(state.myTeamId && r.teamId === state.myTeamId);
+          const ath = r.runner ? findAthlete(r.teamId, r.runner) : null;
+          const runnerNode = ath
+            ? `<button class="athlete-link" data-open-athlete-team="${escapeHtml(r.teamId)}" data-open-athlete-name="${escapeHtml(ath.name)}" type="button">${escapeHtml(r.runner)}</button>`
+            : escapeHtml(r.runner || "—");
+          return `<div class="live-leg-row ${isBest ? "is-best" : ""} ${isMine ? "is-myteam" : ""}">
+            <span class="live-lb-rank tnum" style="background:${escapeHtml(col)};color:${escapeHtml(txtCol)}">${r.rank}</span>
+            <span class="live-leg-team">${escapeHtml(r.shortName || r.teamId)}</span>
+            <span class="live-leg-runner">${runnerNode}</span>
+            <span class="live-leg-time tnum">${escapeHtml(r.time)}</span>
+            <span class="live-leg-gap tnum">${escapeHtml(r.gap || "")}</span>
+          </div>`;
+        }).join("")}
+      </div>
+    `;
+    legPanelEl.querySelector("[data-close-leg-panel]")?.addEventListener("click", () => {
+      state.selectedResultLeg = null;
+      awardsEl?.querySelectorAll("[data-result-leg]").forEach((b) => b.classList.remove("active"));
+      renderSelectedLegPanel();
+    });
+    wireAthleteLinks(legPanelEl);
+  };
   if (awardsEl) {
     if (awards.length) {
       awardsEl.hidden = false;
-      awardsEl.innerHTML = `<span class="live-lb-awards-label">区间赏</span>` + awards.map((a) =>
-        `<span class="live-lb-award-chip"><strong>${a.leg}区</strong> ${escapeHtml(a.shortName)}·${escapeHtml(a.runner)} <span class="tnum">${escapeHtml(a.time)}</span></span>`
-      ).join("");
+      awardsEl.innerHTML = `<span class="live-lb-awards-label">各区成绩</span>` + awards.map((a) => {
+        const hasFull = Boolean(legResults[String(a.leg)]?.length);
+        const active = state.selectedResultLeg === a.leg;
+        if (!hasFull) {
+          return `<span class="live-lb-award-chip"><strong>${a.leg}区</strong> ${escapeHtml(a.shortName)}·${escapeHtml(a.runner)} <span class="tnum">${escapeHtml(a.time)}</span></span>`;
+        }
+        return `<button class="live-lb-award-chip is-clickable ${active ? "active" : ""}" data-result-leg="${a.leg}" type="button" aria-expanded="${String(active)}"><strong>${a.leg}区</strong> ${escapeHtml(a.shortName)}·${escapeHtml(a.runner)} <span class="tnum">${escapeHtml(a.time)}</span> <span class="chip-caret" aria-hidden="true">${active ? "▴" : "▾"}</span></button>`;
+      }).join("");
+      awardsEl.querySelectorAll("[data-result-leg]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const n = Number(btn.dataset.resultLeg);
+          state.selectedResultLeg = state.selectedResultLeg === n ? null : n;
+          awardsEl.querySelectorAll("[data-result-leg]").forEach((b) => {
+            const act = Number(b.dataset.resultLeg) === state.selectedResultLeg;
+            b.classList.toggle("active", act);
+            b.setAttribute("aria-expanded", String(act));
+            const c = b.querySelector(".chip-caret");
+            if (c) c.textContent = act ? "▴" : "▾";
+          });
+          renderSelectedLegPanel();
+        });
+      });
     } else {
       awardsEl.hidden = true;
       awardsEl.innerHTML = "";
     }
   }
+  renderSelectedLegPanel();
   const visible = state.liveLbExpanded ? fullStandings : fullStandings.slice(0, 10);
   if (bodyEl) {
     bodyEl.innerHTML = `<div class="live-lb-grid">${visible.map((it) => renderLiveLbRowHtml(it, spotlightIds)).join("")}</div>`;
