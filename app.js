@@ -527,6 +527,7 @@ function currentRunnerState() {
       day: ld, km, timeCst: displayTimeCst,
       calibratedTimeCst: state.liveStatus.timeCst || displayTimeCst,
       checkpoint: state.liveStatus.checkpoint || "",
+      source: state.liveStatus.source || "",
       diffMin: Math.round(diffMin),
       paceMinPerKm,
       raceMode: state.liveStatus.mode,
@@ -710,6 +711,21 @@ function renderLiveSnapCard(cur) {
   card.onclick = () => openSnapModal(snap);
 }
 
+function formatCleanLiveCheckpoint(rawCheckpoint, legName) {
+  const cleaned = String(rawCheckpoint || "")
+    .replace(/（21校实时GPS）/g, "")
+    .replace(/（全21校完赛）/g, "")
+    .replace(/（榜单：([^）]+)）/g, " · $1")
+    .replace(/（(\d+(?:\.\d+)?km)）/g, " $1")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return legName || "";
+  if (legName && !cleaned.startsWith(legName) && !/^\d+区/.test(cleaned)) {
+    return `${legName} · ${cleaned}`;
+  }
+  return cleaned;
+}
+
 function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners) {
   const wrap = $("live-leaderboard");
   if (!wrap) return;
@@ -754,12 +770,13 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
   }
 
   const totalCount = fullStandings.length;
-  const cpLabel = cur.checkpoint ? `${cur.checkpoint} · ` : "";
+  const legName = leg ? leg.name : "";
+  const cpShort = formatCleanLiveCheckpoint(cur.checkpoint, legName);
   if (metaEl) {
     if (cur.raceMode === "finished") {
-      metaEl.textContent = `${cur.day === "inbound" ? "综合终局" : "往路终局"} · ${cur.calibratedTimeCst} CST · 共 ${totalCount} 校`;
+      metaEl.textContent = `${cur.day === "inbound" ? "综合终局" : "往路终局"} · ${cur.calibratedTimeCst} · ${totalCount}校`;
     } else {
-      metaEl.textContent = `${cpLabel}${cur.calibratedTimeCst} CST · 共 ${totalCount} 校${leg ? ` · ${leg.name}` : ""}`;
+      metaEl.textContent = `${cpShort}${cur.calibratedTimeCst ? ` · ${cur.calibratedTimeCst}` : ""}`;
     }
   }
   const canExpand = totalCount > 10;
@@ -808,7 +825,12 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
     `;
     legPanelEl.querySelector("[data-close-leg-panel]")?.addEventListener("click", () => {
       state.selectedResultLeg = null;
-      awardsEl?.querySelectorAll("[data-result-leg]").forEach((b) => b.classList.remove("active"));
+      awardsEl?.querySelectorAll("[data-result-leg]").forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-expanded", "false");
+        const c = b.querySelector(".chip-caret");
+        if (c) c.textContent = "▾";
+      });
       renderSelectedLegPanel();
     });
     wireAthleteLinks(legPanelEl);
@@ -819,10 +841,11 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
       awardsEl.innerHTML = `<span class="live-lb-awards-label">各区成绩</span>` + awards.map((a) => {
         const hasFull = Boolean(legResults[String(a.leg)]?.length);
         const active = state.selectedResultLeg === a.leg;
+        const tip = `${a.leg}区区间赏：${a.shortName} ${a.runner} ${a.time}`;
         if (!hasFull) {
-          return `<span class="live-lb-award-chip"><strong>${a.leg}区</strong> ${escapeHtml(a.shortName)}·${escapeHtml(a.runner)} <span class="tnum">${escapeHtml(a.time)}</span></span>`;
+          return `<span class="live-lb-award-chip" title="${escapeHtml(tip)}"><strong>${a.leg}区</strong> ${escapeHtml(a.shortName)} <span class="tnum">${escapeHtml(a.time)}</span></span>`;
         }
-        return `<button class="live-lb-award-chip is-clickable ${active ? "active" : ""}" data-result-leg="${a.leg}" type="button" aria-expanded="${String(active)}"><strong>${a.leg}区</strong> ${escapeHtml(a.shortName)}·${escapeHtml(a.runner)} <span class="tnum">${escapeHtml(a.time)}</span> <span class="chip-caret" aria-hidden="true">${active ? "▴" : "▾"}</span></button>`;
+        return `<button class="live-lb-award-chip is-clickable ${active ? "active" : ""}" data-result-leg="${a.leg}" type="button" aria-expanded="${String(active)}" title="${escapeHtml(tip)}"><strong>${a.leg}区</strong> ${escapeHtml(a.shortName)} <span class="tnum">${escapeHtml(a.time)}</span> <span class="chip-caret" aria-hidden="true">${active ? "▴" : "▾"}</span></button>`;
       }).join("");
       awardsEl.querySelectorAll("[data-result-leg]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -846,8 +869,17 @@ function renderLiveLeaderboard(cur, leg, fullStandings, spotlightIds, mapRunners
   renderSelectedLegPanel();
   const visible = state.liveLbExpanded ? fullStandings : fullStandings.slice(0, 10);
   if (bodyEl) {
-    bodyEl.innerHTML = `<div class="live-lb-grid">${visible.map((it) => renderLiveLbRowHtml(it, spotlightIds)).join("")}</div>`;
+    const bottomCollapse = state.liveLbExpanded && canExpand
+      ? `<button type="button" class="live-lb-collapse-bottom" data-collapse-live-lb>收起至前 10 ▴</button>`
+      : "";
+    bodyEl.innerHTML = `<div class="live-lb-grid">${visible.map((it) => renderLiveLbRowHtml(it, spotlightIds)).join("")}</div>${bottomCollapse}`;
     bodyEl.querySelectorAll("[data-open-team]").forEach((b) => b.addEventListener("click", () => openTeamDrawer(b.dataset.openTeam)));
+    bodyEl.querySelector("[data-collapse-live-lb]")?.addEventListener("click", () => {
+      state.liveLbExpanded = false;
+      state._lastTickerDomMs = 0;
+      updateRunnersAndTicker({ fast: false });
+      $("live-leaderboard")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
     wireAthleteLinks(bodyEl);
   }
   const pinnedItems = !state.liveLbExpanded
@@ -1158,14 +1190,16 @@ function updateRunnersAndTicker(opts = {}) {
     if (showLiveStrip) {
       if (cur.raceMode === "live") {
         if (cur.isAutoGun) {
-          liveText.textContent = "实时追踪中 · 07:00 鸣枪起跑（区间内按配速推演，非实时 GPS；过中继所后自动校准官方排名）";
+          liveText.textContent = "07:00 起跑 · 区间内按配速推演，过中继所校准";
+        } else if (cur.source === "ntv_live_gps") {
+          liveText.textContent = `实时GPS · ${cur.calibratedTimeCst} 同步 · 秒差为估算，过中继所校准`;
         } else {
-          liveText.textContent = `实时追踪中 · 经${cur.checkpoint ? ` ${cur.checkpoint}` : "官方定点"}校准（${cur.calibratedTimeCst} CST）· 区间内按配速推演，非实时 GPS`;
+          liveText.textContent = `官方定点 · ${cur.calibratedTimeCst} 校准 · 区间内按配速推演`;
         }
       } else if (cur.raceMode === "finished") {
-        liveText.textContent = `${cur.day === "inbound" ? "第103回箱根驿传已完赛" : "往路已完赛"} · ${finishTitle}：${leadTeamLabel}${top3[0]?.time ? `（${top3[0].time}）` : ""}`;
+        liveText.textContent = `${cur.day === "inbound" ? "已完赛" : "往路已完赛"} · ${finishTitle}：${leadTeamLabel}${top3[0]?.time ? `（${top3[0].time}）` : ""}`;
       } else {
-        liveText.textContent = "赛前待机 · 2027-01-02 07:00 CST 起跑后自动追踪（区间内按配速推演，中继所按官方计时校准）";
+        liveText.textContent = "赛前待机 · 2027-01-02 07:00 起跑后自动追踪";
       }
     }
   }
