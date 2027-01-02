@@ -1803,9 +1803,85 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
 .sup-rank-top {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
 }
+.uniform-svg.uniform-xs {
+  width: 21px;
+  height: 26px;
+  flex-shrink: 0;
+  display: block;
+}
+.mco-row-top .uniform-svg.uniform-xs {
+  width: 15px;
+  height: 19px;
+}
+.sup-ath-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 22%;
+  flex-shrink: 0;
+  border: 1.5px solid #D97706;
+  background: #F1F5F9;
+  display: block;
+}
+.sup-ath-avatar-fallback {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+.mco-ath-avatar {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 22%;
+  flex-shrink: 0;
+  border: 1px solid rgba(253, 230, 138, 0.6);
+  background: #1E293B;
+  display: block;
+}
+.mco-ath-avatar-fallback {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 900;
+  color: #FFFFFF;
+}
+.mco-list.is-expanded {
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+.mco-more-btn {
+  appearance: none;
+  margin-top: 6px;
+  width: 100%;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+  color: #E2E8F0;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mco-more-btn:hover { background: rgba(255, 255, 255, 0.14); }
 .sup-rank-medal {
   font-size: 13px;
   font-weight: 900;
@@ -1912,6 +1988,10 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   white-space: nowrap;
   flex: 1;
   min-width: 0;
+}
+@media (max-width: 460px) {
+  .sup-runner-tag { display: none; }
+  .sup-runner-link { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 }
 .sup-add-bar {
   display: flex;
@@ -2546,95 +2626,129 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   border-color: #FDE68A;
   color: #0B0D12;
 }
-.tp-star-card {
+.tp-star-cutout-wrap {
   position: absolute;
-  top: 46px;
-  right: 16px;
-  width: 106px;
-  border-radius: 12px;
-  overflow: hidden;
-  z-index: 4;
+  right: 2px;
+  bottom: 0;
+  width: 182px;
+  height: 224px;
+  z-index: 3;
+  pointer-events: none;
   display: flex;
-  flex-direction: column;
-  background: #0E1118;
-  border: 1.5px solid var(--tp-accent, rgba(255, 255, 255, 0.45));
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  align-items: flex-end;
+  justify-content: center;
 }
-.team-poster-card.is-champ .tp-star-card {
-  border-color: #FDE68A;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.62), 0 0 18px rgba(245, 198, 92, 0.34);
+.tp-star-aura {
+  position: absolute;
+  inset: 22px 10px 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, var(--tp-accent, #F59E0B) 0%, transparent 68%);
+  opacity: 0.3;
+  filter: blur(18px);
+  z-index: 0;
 }
-.tp-star-photo {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  object-position: center 50%;
+.team-poster-card.is-champ .tp-star-aura {
+  background: radial-gradient(circle at 50% 42%, rgba(253, 230, 138, 0.9) 0%, rgba(245, 158, 11, 0.35) 38%, transparent 70%);
+  opacity: 0.42;
+}
+.tp-star-cutout {
+  position: relative;
+  z-index: 1;
+  max-width: 176px;
+  max-height: 204px;
+  width: auto;
+  height: 196px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.62));
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 99%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 99%);
   display: block;
-  flex-shrink: 0;
-  background: #141821;
+}
+.tp-star-cutout.is-fallback {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 42px;
+  border: 2px solid var(--tp-accent, #FDE68A);
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .tp-star-monogram {
-  width: 100%;
-  aspect-ratio: 1 / 1;
+  position: relative;
+  z-index: 1;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  margin-bottom: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 32px;
   font-weight: 900;
-  flex-shrink: 0;
+  border: 2px solid var(--tp-accent, #FDE68A);
 }
-.tp-star-meta {
-  padding: 5px 5px 6px;
-  background: #0E1118;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  text-align: center;
-}
-.tp-star-tag {
-  font-size: 8.5px;
+.tp-star-caption {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 162px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(11, 13, 18, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.03em;
-  color: #FDE68A;
+  color: #FFFFFF;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.tp-star-name {
-  font-size: 11px;
+.team-poster-card.is-champ .tp-star-caption {
+  border-color: rgba(253, 230, 138, 0.55);
+}
+.tp-star-cap-tag {
+  color: #FDE68A;
   font-weight: 800;
+  flex-shrink: 0;
+}
+.tp-star-cap-name {
   color: #FFFFFF;
-  line-height: 1.15;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .tp-watermark-rank {
   position: absolute;
   right: 14px;
-  bottom: 4px;
-  z-index: 3;
+  top: 40px;
+  z-index: 2;
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Arial Narrow", sans-serif;
-  font-size: 80px;
+  font-size: 92px;
   font-weight: 900;
   font-style: italic;
   line-height: 0.82;
   letter-spacing: -0.06em;
-  color: rgba(255, 255, 255, 0.13);
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.11);
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.24);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   user-select: none;
 }
 .team-poster-card.is-champ .tp-watermark-rank {
-  color: rgba(245, 198, 92, 0.17);
-  -webkit-text-stroke: 1.5px rgba(253, 230, 138, 0.48);
+  color: rgba(245, 198, 92, 0.14);
+  -webkit-text-stroke: 1.5px rgba(253, 230, 138, 0.42);
 }
 .tp-hero-content {
   position: relative;
-  z-index: 4;
-  max-width: calc(100% - 114px);
+  z-index: 5;
+  max-width: 62%;
 }
 .tp-kicker {
   display: inline-flex;
@@ -4034,6 +4148,60 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   border-color: var(--pine);
   color: var(--pine);
   background: #F1F8F4;
+}
+.tip-modal-body {
+  padding: 18px 20px 18px;
+}
+.tip-kicker-muted {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #64748B;
+  opacity: 0.72;
+  margin-bottom: 3px;
+}
+.tip-modal-heading {
+  margin: 0 0 10px !important;
+  font-family: var(--font-serif);
+  font-size: 19.5px !important;
+  font-weight: 900;
+  color: #161823;
+  line-height: 1.25;
+}
+.tip-heat-pill {
+  margin: 0 auto 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
+  border: 1.5px solid rgba(217, 119, 6, 0.45);
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.1);
+}
+.tip-heat-main {
+  font-size: 15px;
+  font-weight: 900;
+  color: #B45309;
+  letter-spacing: 0.01em;
+}
+.tip-heat-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #92400E;
+  opacity: 0.82;
+}
+.tip-sub-muted {
+  margin: 0;
+  font-size: 11px;
+  color: #475569;
+  opacity: 0.68;
+  line-height: 1.4;
+}
+.tip-hint-subtle {
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  color: #64748B;
+  opacity: 0.62;
+  line-height: 1.4;
 }
 .tip-tabs {
   display: inline-flex;

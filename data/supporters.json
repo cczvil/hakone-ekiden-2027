@@ -1,26 +1,26 @@
 {
   "updatedAt": "2027-01-02",
-  "hint": "请喝热咖啡支持（1 元 = +1 热度）并备注「昵称 + 支持的学校」，即可登上主队应援热度榜",
+  "hint": "免费每人每日可为心仪大学/选手各点 +1；请喝热咖啡支持（1 元 = +10 热度）并备注「昵称 + 支持的学校」，即可登上应援热度榜",
   "items": [
     {
       "name": "@落日余晖",
       "teamId": "aoyama",
       "teamShort": "青学大",
-      "heat": 100,
+      "heat": 1000,
       "tier": "gold"
     },
     {
       "name": "@参照邬",
       "teamId": "waseda",
       "teamShort": "早稻田",
-      "heat": 88,
+      "heat": 880,
       "tier": "gold"
     },
     {
       "name": "@Rin",
       "teamId": "komazawa",
       "teamShort": "驹泽大",
-      "heat": 30,
+      "heat": 300,
       "tier": "gold"
     },
     {
