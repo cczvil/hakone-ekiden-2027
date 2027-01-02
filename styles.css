@@ -2109,13 +2109,126 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
   height: 6px;
   border-radius: 999px;
   background: rgba(120, 53, 15, 0.08);
-  overflow: hidden;
+  overflow: visible;
+  position: relative;
 }
 .sup-bar-fill {
   height: 100%;
   border-radius: 999px;
   transition: width 0.4s ease;
+  position: relative;
 }
+.sup-bar-moto {
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-60%) scaleX(-1);
+  font-size: 13px;
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+.sup-rank-row {
+  position: relative;
+}
+.sup-add-bar-ath {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) auto;
+  gap: 6px;
+}
+.sup-moto-hint {
+  font-size: 10.5px;
+  color: #92400E;
+  opacity: 0.78;
+  margin: -3px 0 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.sup-club-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #FFFFFF;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@keyframes motoZipRight {
+  0% { left: -6px; opacity: 0; transform: translateY(-58%) scaleX(-1) scale(0.85); }
+  12% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: calc(100% - 10px); opacity: 0; transform: translateY(-58%) scaleX(-1) scale(1.08); }
+}
+.cheer-moto-zip {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 20;
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: none;
+  animation: motoZipRight 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+@keyframes memePopUp {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.92); }
+  16% { opacity: 1; transform: translate(-50%, -6px) scale(1); }
+  78% { opacity: 1; transform: translate(-50%, -22px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -36px) scale(0.96); }
+}
+.cheer-meme-pop {
+  position: fixed;
+  z-index: 260;
+  max-width: min(300px, calc(100vw - 24px));
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #161823;
+  color: #FDE68A;
+  border: 1px solid rgba(253, 230, 138, 0.55);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  animation: memePopUp 2.1s ease-out forwards;
+}
+.tip-trust-bar {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.tip-trust-ok {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #0F766E;
+}
+.tip-trust-link {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #475569;
+  opacity: 0.8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.tip-trust-link:hover { color: #B45309; opacity: 1; }
 .sup-others {
   display: flex;
   flex-wrap: wrap;
@@ -2654,15 +2767,15 @@ button.live-star-chip:hover { border-color: var(--border-strong); background: #F
 .tp-star-cutout {
   position: relative;
   z-index: 1;
-  max-width: 176px;
-  max-height: 204px;
+  max-width: 170px;
+  max-height: 186px;
   width: auto;
-  height: 196px;
+  height: 178px;
   object-fit: contain;
   object-position: center bottom;
-  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.62));
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 99%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 99%);
+  filter: contrast(1.04) drop-shadow(0 8px 20px rgba(0, 0, 0, 0.62));
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 99%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 74%, transparent 99%);
   display: block;
 }
 .tp-star-cutout.is-fallback {

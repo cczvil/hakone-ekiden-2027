@@ -23,6 +23,7 @@ const VALID_TEAM_IDS = new Set([
   "nittai",
   "hosei",
   "kanto-gakusei",
+  "newyear",
 ]);
 
 const CORS_HEADERS = {

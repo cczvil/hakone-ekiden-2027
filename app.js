@@ -2024,6 +2024,7 @@ function openAthleteModal(teamId, name) {
     if (!btn || btn.disabled) return;
     btn.disabled = true;
     const targetId = `${teamId}::${ath.name}`;
+    triggerCheerMotoFx(btn, "athlete", targetId, teamId, ath.name);
     const res = await submitCheer("athlete", targetId, ath.name, teamId);
     const updatedHeat = getAthleteHeat(targetId);
     btn.classList.add("is-cheered");
@@ -2487,6 +2488,10 @@ function setupTipModal() {
   });
   $("tip-modal-close")?.addEventListener("click", closeTipModal);
   $("tip-modal-backdrop")?.addEventListener("click", closeTipModal);
+  $("tip-open-group-btn")?.addEventListener("click", () => {
+    closeTipModal();
+    openGroupQrModal();
+  });
   document.querySelectorAll("[data-tip-channel]").forEach((btn) => {
     btn.addEventListener("click", () => setTipChannel(btn.dataset.tipChannel));
   });
@@ -3012,7 +3017,7 @@ function renderTeamPosterCard(teamId, forcedAthleteName = "") {
   }
   const starAth = starPick.athlete;
   const cutoutSrc = starAth?.photo
-    ? starAth.photo.replace("/athletes/", "/athletes-cutout/").replace(/\.(jpe?g|png)$/i, ".webp")
+    ? `${starAth.photo.replace("/athletes/", "/athletes-cutout/").replace(/\.(jpe?g|png)$/i, ".webp")}?v=20270102y`
     : "";
   const starPhotoHtml = starAth
     ? (starAth.photo
@@ -3187,18 +3192,34 @@ const CHEER_API = location.hostname === "live.zwtravel.lol"
   : "./api/cheer";
 
 const CURATED_ATHLETES = [
+  // 第103回箱根驿传 焦点与区间赏（18位）
   { targetId: "waseda::工藤慎作", teamId: "waseda", label: "工藤慎作", tag: "5区区间赏" },
   { targetId: "waseda::铃木琉胤", teamId: "waseda", label: "铃木琉胤", tag: "2区区间赏" },
-  { targetId: "chuo::本间飒", teamId: "chuo", label: "本间飒", tag: "3区区间赏" },
+  { targetId: "chuo::本间飒", teamId: "chuo", label: "本间飒", tag: "3区三连赏" },
   { targetId: "soka::山口翔辉", teamId: "soka", label: "山口翔辉", tag: "4区区间赏" },
   { targetId: "josai::桥本健市", teamId: "josai", label: "桥本健市", tag: "1区区间赏" },
-  { targetId: "aoyama::小河原阳琉", teamId: "aoyama", label: "小河原阳琉", tag: "青学3区" },
+  { targetId: "toyo::林柚杏", teamId: "toyo", label: "林柚杏", tag: "5区带伤完赛❤️" },
+  { targetId: "aoyama::榅山一飒", teamId: "aoyama", label: "榅山一飒", tag: "青学1区#2" },
+  { targetId: "aoyama::小河原阳琉", teamId: "aoyama", label: "小河原阳琉", tag: "青学3区#3" },
   { targetId: "aoyama::饭田翔大", teamId: "aoyama", label: "饭田翔大", tag: "青学2区" },
-  { targetId: "kokugakuin::高石树", teamId: "kokugakuin", label: "高石树", tag: "国学院5区" },
+  { targetId: "kokugakuin::高石树", teamId: "kokugakuin", label: "高石树", tag: "国学院5区#2" },
+  { targetId: "kokugakuin::辻原辉", teamId: "kokugakuin", label: "辻原辉", tag: "国学院3区" },
+  { targetId: "chuo::冈田开成", teamId: "chuo", label: "冈田开成", tag: "中央4区#3" },
+  { targetId: "chuo::长谷川大翔", teamId: "chuo", label: "长谷川大翔", tag: "中央5区#4" },
+  { targetId: "juntendo::吉冈大翔", teamId: "juntendo", label: "吉冈大翔", tag: "顺天堂2区" },
+  { targetId: "juntendo::小林侑世", teamId: "juntendo", label: "小林侑世", tag: "顺天堂5区#3" },
   { targetId: "teikyo::楠冈由浩", teamId: "teikyo", label: "楠冈由浩", tag: "帝京2区" },
   { targetId: "komazawa::安原海晴", teamId: "komazawa", label: "安原海晴", tag: "驹泽5区" },
-  { targetId: "juntendo::吉冈大翔", teamId: "juntendo", label: "吉冈大翔", tag: "顺天堂2区" },
   { targetId: "toyo::松井海斗", teamId: "toyo", label: "松井海斗", tag: "东洋1区" },
+  // 2027 新年驿传 明星校友（8位，高清头像）
+  { targetId: "newyear::黑田朝日", teamId: "newyear", label: "黑田朝日", tag: "新年5区赏 · 禁摩梗王", isNewYear: true, clubLabel: "GMO", clubColor: "#0066CC", photo: "./assets/ny-alumni/kuroda-asahi.jpg" },
+  { targetId: "newyear::太田苍生", teamId: "newyear", label: "太田苍生", tag: "25届青学 · 新年1区", isNewYear: true, clubLabel: "GMO", clubColor: "#0066CC", photo: "./assets/ny-alumni/ota-aoi.jpg" },
+  { targetId: "newyear::伊藤苍唯", teamId: "newyear", label: "伊藤苍唯", tag: "新年3区新纪录", isNewYear: true, clubLabel: "富士通", clubColor: "#C2185B", photo: "./assets/ny-alumni/ito-aoi.jpg" },
+  { targetId: "newyear::平林清澄", teamId: "newyear", label: "平林清澄", tag: "25届国学院 · 新年2区", isNewYear: true, clubLabel: "Logisteed", clubColor: "#E65100", photo: "./assets/ny-alumni/hirabayashi-kiyoto.jpg" },
+  { targetId: "newyear::山川拓马", teamId: "newyear", label: "山川拓马", tag: "26届驹泽 · 丰田5区", isNewYear: true, clubLabel: "丰田", clubColor: "#DC1428", photo: "./assets/ny-alumni/yamakawa-takuma.jpg" },
+  { targetId: "newyear::山口智规", teamId: "newyear", label: "山口智规", tag: "26届早大 · SG5区", isNewYear: true, clubLabel: "SG控股", clubColor: "#007C91", photo: "./assets/ny-alumni/yamaguchi-tomonori.jpg" },
+  { targetId: "newyear::盐出翔太", teamId: "newyear", label: "盐出翔太", tag: "26届青学 · 旭化成", isNewYear: true, clubLabel: "旭化成", clubColor: "#0B4F8A", photo: "./assets/ny-alumni/shiode-shota.jpg" },
+  { targetId: "newyear::青木瑠郁", teamId: "newyear", label: "青木瑠郁", tag: "26届国学院 · 住友", isNewYear: true, clubLabel: "住友电工", clubColor: "#0055A4", photo: "./assets/ny-alumni/aoki-rui.jpg" },
 ];
 
 let _supportersExpanded = false;
@@ -3206,17 +3227,86 @@ let _mapCheerCollapsed = window.innerWidth <= 640;
 let _mapCheerExpandedList = false;
 let _cheerTab = "team";
 let _mapCheerTab = "team";
+let _cheerAthPickTeam = "waseda";
 let _cheerStaticData = { hint: "", items: [] };
 let _cheerLiveCounts = { teams: {}, athletes: [], ok: false };
 let _cheerToastText = "";
 let _cheerToastTimer = null;
 
 function findAthletePhotoUrl(teamId, label) {
+  const curated = CURATED_ATHLETES.find((c) => c.targetId === `${teamId}::${label}` || (c.teamId === teamId && c.label === label));
+  if (curated?.photo) return curated.photo;
+  if (teamId === "newyear") return "";
   const list = state.athletes?.teams?.[teamId] || [];
   const norm = (s) => String(s || "").replace(/[\s　]+/g, "");
   const t = norm(label);
   const hit = list.find((a) => a.name === label || a.jpName === label || norm(a.name) === t || norm(a.jpName) === t);
   return hit?.photo || "";
+}
+
+const GENERIC_MOTO_MEMES = [
+  "🏍️ 拧满油门冲上箱根山！+1",
+  "💨 别查了，纯粹靠脚力超车 +1",
+  "🔥 绶带已稳稳交接！冲冲冲 +1",
+  "⛰️ 爬坡模式已启动，全速前进 +1",
+];
+
+function getCheerMemeText(kind, targetId, teamId, label) {
+  const id = String(targetId || "");
+  if (id.includes("黑田朝日") || (kind === "team" && teamId === "aoyama")) {
+    return "🏍️ 黑田式拧油门！箱根5区禁摩警告 +1";
+  }
+  if (id.includes("工藤慎作") || (kind === "team" && teamId === "waseda")) {
+    return "👓 山之名侦探推眼镜加速！查查骑摩托没 +1";
+  }
+  if (id.includes("林柚杏") || (kind === "team" && teamId === "toyo")) {
+    return "❤️ 铁绀魂！带伤把绶带送到芦之湖 +1";
+  }
+  if (id.includes("本间飒") || (kind === "team" && teamId === "chuo")) {
+    return "🔥 3区三连区间赏！C手势起飞 +1";
+  }
+  if (id.includes("太田苍生")) {
+    return "⚡ 新年再起跑！黑田同款摩托借我骑骑 +1";
+  }
+  if (teamId === "komazawa") {
+    return "💜 复路大反攻引擎启动！+1";
+  }
+  const pick = GENERIC_MOTO_MEMES[Math.floor(Math.random() * GENERIC_MOTO_MEMES.length)];
+  return `${label ? `${label} · ` : ""}${pick}`;
+}
+
+function triggerCheerMotoFx(anchorEl, kind, targetId, teamId, label) {
+  try {
+    // Wait one tick so optimistic renderCheerBoards() completes before attaching zipping moto inside the new DOM track
+    setTimeout(() => {
+      try {
+        const selector = `[data-cheer-id="${CSS.escape(targetId)}"], [data-mco-cheer-id="${CSS.escape(targetId)}"]`;
+        const matches = document.querySelectorAll(selector);
+        const targets = matches.length ? matches : (anchorEl ? [anchorEl] : []);
+        for (const el of targets) {
+          const track = el.closest(".sup-rank-row, .mco-row")?.querySelector(".sup-bar-track, .mco-bar");
+          if (track) {
+            const zip = document.createElement("span");
+            zip.className = "cheer-moto-zip";
+            zip.textContent = "🏍️";
+            zip.setAttribute("aria-hidden", "true");
+            track.appendChild(zip);
+            setTimeout(() => zip.remove(), 950);
+          }
+        }
+      } catch { /* ignore */ }
+    }, 20);
+    const rect = anchorEl?.getBoundingClientRect?.();
+    const pop = document.createElement("div");
+    pop.className = "cheer-meme-pop";
+    pop.textContent = getCheerMemeText(kind, targetId, teamId, label);
+    const left = rect ? Math.min(window.innerWidth - 155, Math.max(155, rect.left + rect.width / 2)) : window.innerWidth / 2;
+    const top = rect ? Math.max(56, rect.top - 10) : window.innerHeight * 0.45;
+    pop.style.left = `${left}px`;
+    pop.style.top = `${top}px`;
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 2200);
+  } catch { /* ignore */ }
 }
 
 function getCheerCstDate() {
@@ -3266,35 +3356,42 @@ function buildUnifiedTeamRows() {
   }
   const standings = Array.isArray(state.liveStatus?.standings) ? state.liveStatus.standings : [];
   const rankMap = new Map(standings.map((s) => [s.teamId, Number(s.rank) || 99]));
-  const top10Ids = standings.slice(0, 10).map((s) => s.teamId).filter((id) => state.teamMap.has(id));
-  const hotExtras = ["komazawa", "toyo"].filter((id) => state.teamMap.has(id));
+  const awardsMap = new Map();
+  for (const aw of (state.liveStatus?.legAwards || [])) {
+    if (!aw?.teamId) continue;
+    const list = awardsMap.get(aw.teamId) || [];
+    list.push(aw.leg);
+    awardsMap.set(aw.teamId, list);
+  }
   const allTeamIds = new Set([
+    ...state.teams.map((t) => t.id),
     ...coffeeMap.keys(),
-    ...Object.keys(_cheerLiveCounts.teams || {}),
-    ...top10Ids,
-    ...hotExtras,
   ]);
   const rows = [];
   for (const tid of allTeamIds) {
     const tm = state.teamMap.get(tid);
-    if (!tm && !coffeeMap.has(tid)) continue;
-    const cf = coffeeMap.get(tid) || { coffeeHeat: 0, handles: [], teamShort: tm?.shortName || tid };
+    if (!tm) continue;
+    const cf = coffeeMap.get(tid) || { coffeeHeat: 0, handles: [], teamShort: tm.shortName };
     const freeVotes = Number(_cheerLiveCounts.teams?.[tid]) || 0;
-    const totalHeat = cf.coffeeHeat + freeVotes;
     const raceRank = rankMap.get(tid) || 99;
+    const awardLegs = awardsMap.get(tid) || [];
+    const raceBase = (raceRank <= 10 ? (11 - raceRank) * 10 : 0) + awardLegs.length * 20;
+    const totalHeat = raceBase + cf.coffeeHeat + freeVotes;
     rows.push({
       teamId: tid,
-      teamShort: tm?.shortName || cf.teamShort || tid,
-      color: tm?.tasuki?.primary || "#D97706",
-      fg: tm?.tasuki?.textOnColor || "#FFFFFF",
+      teamShort: tm.shortName || cf.teamShort || tid,
+      color: tm.tasuki?.primary || "#D97706",
+      fg: tm.tasuki?.textOnColor || "#FFFFFF",
       handleText: cf.handles.join(" / "),
+      awardLegs,
+      raceBase,
       coffeeHeat: cf.coffeeHeat,
       freeVotes,
       totalHeat,
       raceRank,
     });
   }
-  rows.sort((a, b) => b.totalHeat - a.totalHeat || b.coffeeHeat - a.coffeeHeat || a.raceRank - b.raceRank);
+  rows.sort((a, b) => b.totalHeat - a.totalHeat || a.raceRank - b.raceRank);
   return rows;
 }
 
@@ -3414,14 +3511,17 @@ function renderCheerBoards() {
     let extraBarHtml = "";
 
     if (_cheerTab === "team") {
-      const limit = _supportersExpanded ? teamRows.length : 5;
+      const limit = _supportersExpanded ? teamRows.length : 6;
       const visible = teamRows.slice(0, limit);
       const rows = visible.map((it, idx) => {
         const tm = state.teamMap.get(it.teamId);
         const iconHtml = tm ? renderUniformSvg(tm, { size: "xs", showTasuki: false }) : "";
         const pct = it.totalHeat > 0 ? Math.max(12, Math.round((it.totalHeat / maxTeamHeat) * 100)) : 4;
         const cheered = hasCheeredToday("team", it.teamId);
-        const subLabel = it.handleText || (it.freeVotes ? `${it.freeVotes} 次打Call` : (it.raceRank < 99 ? `往路第${it.raceRank}` : ""));
+        const awardTxt = it.awardLegs?.length ? `${it.awardLegs.join("/")}区赏` : "";
+        const rankTxt = it.raceRank < 99 ? `往路第${it.raceRank}` : "";
+        const subParts = [it.handleText, [rankTxt, awardTxt].filter(Boolean).join("·")].filter(Boolean);
+        const subLabel = subParts[0] || "";
         return `
           <div class="sup-rank-row ${idx === 0 && it.totalHeat > 0 ? "is-top1" : ""}">
             <div class="sup-rank-top">
@@ -3433,13 +3533,13 @@ function renderCheerBoards() {
               <button type="button" class="sup-cheer-btn ${cheered ? "is-cheered" : ""}" data-cheer-kind="team" data-cheer-id="${escapeHtml(it.teamId)}" data-cheer-team="${escapeHtml(it.teamId)}" data-cheer-label="${escapeHtml(it.teamShort)}" ${cheered ? "disabled" : ""}>${cheered ? "✓ 已顶" : "🔥 +1"}</button>
             </div>
             <div class="sup-bar-track" aria-hidden="true">
-              <div class="sup-bar-fill" style="width:${pct}%;background:${escapeHtml(it.color)}"></div>
+              <div class="sup-bar-fill" style="width:${pct}%;background:${escapeHtml(it.color)}">${idx === 0 && it.totalHeat > 0 ? `<span class="sup-bar-moto">🏍️</span>` : ""}</div>
             </div>
           </div>
         `;
       }).join("");
-      const moreBtn = teamRows.length > 5
-        ? `<button type="button" class="supporters-more-btn" data-toggle-supporters>${_supportersExpanded ? "收起 ▴" : `展开前 ${teamRows.length} 热门校 ▾`}</button>`
+      const moreBtn = teamRows.length > 6
+        ? `<button type="button" class="supporters-more-btn" data-toggle-supporters>${_supportersExpanded ? "收起 ▴" : `展开全部 ${teamRows.length} 校 ▾`}</button>`
         : "";
       listHtml = rows + moreBtn;
 
@@ -3454,28 +3554,36 @@ function renderCheerBoards() {
       const limit = _supportersExpanded ? athRows.length : 6;
       const visible = athRows.slice(0, limit);
       const rows = visible.map((it, idx) => {
-        const tm = state.teamMap.get(it.teamId);
-        const col = tm?.tasuki?.primary || "#334155";
+        const isNY = Boolean(it.isNewYear || it.teamId === "newyear");
+        const tm = !isNY ? state.teamMap.get(it.teamId) : null;
+        const col = it.clubColor || tm?.tasuki?.primary || "#334155";
         const fg = tm?.tasuki?.textOnColor || "#FFFFFF";
+        const pillText = it.clubLabel || tm?.shortName || it.teamId;
         const photoUrl = findAthletePhotoUrl(it.teamId, it.label);
         const avatarHtml = photoUrl
           ? `<img class="sup-ath-avatar" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(it.label)}" style="border-color:${escapeHtml(col)}" loading="lazy" />`
           : `<span class="sup-ath-avatar-fallback" style="background:${escapeHtml(col)}">${escapeHtml(String(it.label || "").slice(0, 1))}</span>`;
         const pct = it.votes > 0 ? Math.max(12, Math.round((it.votes / maxAthHeat) * 100)) : 4;
         const cheered = hasCheeredToday("athlete", it.targetId);
+        const nameHtml = isNY
+          ? `<span class="sup-runner-link" style="cursor:default;text-decoration:none">${escapeHtml(it.label)}</span>`
+          : `<button type="button" class="sup-runner-link" data-open-cheer-ath-team="${escapeHtml(it.teamId)}" data-open-cheer-ath-name="${escapeHtml(it.label)}">${escapeHtml(it.label)}</button>`;
+        const badgeHtml = isNY
+          ? `<span class="sup-club-pill" style="background:${escapeHtml(col)}">${escapeHtml(pillText)}</span>`
+          : `<span class="supporter-team-pill" style="background:${escapeHtml(col)};color:${escapeHtml(fg)}">${escapeHtml(pillText)}</span>`;
         return `
           <div class="sup-rank-row ${idx === 0 && it.votes > 0 ? "is-top1" : ""}">
             <div class="sup-rank-top">
               <span class="sup-rank-medal">${it.votes > 0 ? medalOf(idx) : "·"}</span>
               ${avatarHtml}
-              <button type="button" class="sup-runner-link" data-open-cheer-ath-team="${escapeHtml(it.teamId)}" data-open-cheer-ath-name="${escapeHtml(it.label)}">${escapeHtml(it.label)}</button>
-              <span class="supporter-team-pill" style="background:${escapeHtml(col)};color:${escapeHtml(fg)}">${escapeHtml(tm?.shortName || it.teamId)}</span>
+              ${nameHtml}
+              ${badgeHtml}
               <span class="sup-runner-tag">${escapeHtml(it.tag || "")}</span>
               <span class="sup-rank-heat ${_cheerPulseKey === `athlete:${it.targetId}` ? "is-pulsing" : ""}">${it.votes} 热度</span>
               <button type="button" class="sup-cheer-btn ${cheered ? "is-cheered" : ""}" data-cheer-kind="athlete" data-cheer-id="${escapeHtml(it.targetId)}" data-cheer-team="${escapeHtml(it.teamId)}" data-cheer-label="${escapeHtml(it.label)}" ${cheered ? "disabled" : ""}>${cheered ? "✓ 已顶" : "🔥 +1"}</button>
             </div>
             <div class="sup-bar-track" aria-hidden="true">
-              <div class="sup-bar-fill" style="width:${pct}%;background:${escapeHtml(col)}"></div>
+              <div class="sup-bar-fill" style="width:${pct}%;background:${escapeHtml(col)}">${idx === 0 && it.votes > 0 ? `<span class="sup-bar-moto">🏍️</span>` : ""}</div>
             </div>
           </div>
         `;
@@ -3484,6 +3592,19 @@ function renderCheerBoards() {
         ? `<button type="button" class="supporters-more-btn" data-toggle-supporters>${_supportersExpanded ? "收起 ▴" : `展开全部 ${athRows.length} 位明星选手 ▾`}</button>`
         : "";
       listHtml = rows + moreBtn;
+
+      const pickTeamOpts = [...state.teams].map((t) => `<option value="${escapeHtml(t.id)}" ${t.id === _cheerAthPickTeam ? "selected" : ""}>${escapeHtml(t.shortName)}</option>`).join("");
+      const pickList = state.athletes?.teams?.[_cheerAthPickTeam] || [];
+      const pickAthOpts = pickList.length
+        ? pickList.map((a) => `<option value="${escapeHtml(a.name)}">${escapeHtml(`${a.role === "starter" && a.leg ? `${a.leg}区 ` : ""}${a.name}`)}</option>`).join("")
+        : `<option value="">加载名单中…</option>`;
+      extraBarHtml = `
+        <div class="sup-add-bar sup-add-bar-ath">
+          <select id="sup-ath-team-select" aria-label="选择大学">${pickTeamOpts}</select>
+          <select id="sup-ath-name-select" aria-label="选择任意参赛选手">${pickAthOpts}</select>
+          <button type="button" id="sup-ath-submit" class="sup-add-submit">🔥 顶TA</button>
+        </div>
+      `;
     }
 
     const othersHtml = others.length && _cheerTab === "team"
@@ -3498,6 +3619,7 @@ function renderCheerBoards() {
         </div>
         <button class="tip-inline-btn" type="button" data-open-tip="supporters-wall" aria-haspopup="dialog" aria-controls="tip-modal">☕ 热咖啡助力 →</button>
       </div>
+      <div class="sup-moto-hint"><span>点 +1 召唤箱根山小摩托 🏍️ · 每日每校/每人免费 +1</span></div>
       <div class="sup-rank-list">${listHtml}</div>
       ${extraBarHtml}
       ${_cheerToastText ? `<div class="sup-toast" role="status">${escapeHtml(_cheerToastText)}</div>` : ""}
@@ -3518,6 +3640,7 @@ function renderCheerBoards() {
     wall.querySelectorAll("[data-cheer-kind]").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.disabled) return;
+        triggerCheerMotoFx(btn, btn.dataset.cheerKind, btn.dataset.cheerId, btn.dataset.cheerTeam, btn.dataset.cheerLabel);
         submitCheer(btn.dataset.cheerKind, btn.dataset.cheerId, btn.dataset.cheerLabel, btn.dataset.cheerTeam);
       });
     });
@@ -3526,11 +3649,26 @@ function renderCheerBoards() {
         openAthleteModal(btn.dataset.openCheerAthTeam, btn.dataset.openCheerAthName);
       });
     });
-    wall.querySelector("#sup-team-submit")?.addEventListener("click", () => {
+    wall.querySelector("#sup-team-submit")?.addEventListener("click", (e) => {
       const sel = wall.querySelector("#sup-team-select");
       const tid = sel?.value;
       const tm = state.teamMap.get(tid);
-      if (tid && tm) submitCheer("team", tid, tm.shortName, tid);
+      if (tid && tm) {
+        triggerCheerMotoFx(e.currentTarget, "team", tid, tid, tm.shortName);
+        submitCheer("team", tid, tm.shortName, tid);
+      }
+    });
+    wall.querySelector("#sup-ath-team-select")?.addEventListener("change", (e) => {
+      _cheerAthPickTeam = e.target.value;
+      renderCheerBoards();
+    });
+    wall.querySelector("#sup-ath-submit")?.addEventListener("click", (e) => {
+      const nameSel = wall.querySelector("#sup-ath-name-select");
+      const nm = nameSel?.value;
+      if (!nm) return;
+      const targetId = `${_cheerAthPickTeam}::${nm}`;
+      triggerCheerMotoFx(e.currentTarget, "athlete", targetId, _cheerAthPickTeam, nm);
+      submitCheer("athlete", targetId, nm, _cheerAthPickTeam);
     });
     wall.hidden = false;
   }
@@ -3547,10 +3685,10 @@ function renderCheerBoards() {
   }
 
   if (overlay) {
-    const ovLimit = _mapCheerExpandedList ? 10 : 3;
+    const ovLimit = _mapCheerExpandedList ? (_mapCheerTab === "team" ? teamRows.length : athRows.length) : 3;
     const topTeams = teamRows.slice(0, ovLimit);
     const topAths = athRows.slice(0, ovLimit);
-    const totalAvail = _mapCheerTab === "team" ? Math.min(10, teamRows.length) : Math.min(10, athRows.length);
+    const totalAvail = _mapCheerTab === "team" ? teamRows.length : athRows.length;
     if (!topTeams.length && !topAths.length) {
       overlay.hidden = true;
     } else {
@@ -3585,7 +3723,8 @@ function renderCheerBoards() {
           const maxH = Math.max(1, topAths[0]?.votes || 1);
           rowsHtml = topAths.map((it, idx) => {
             const tm = state.teamMap.get(it.teamId);
-            const col = tm?.tasuki?.primary || "#F59E0B";
+            const col = it.clubColor || tm?.tasuki?.primary || "#F59E0B";
+            const subLabel = it.clubLabel || tm?.shortName || "";
             const photoUrl = findAthletePhotoUrl(it.teamId, it.label);
             const avatarHtml = photoUrl
               ? `<img class="mco-ath-avatar" src="${escapeHtml(photoUrl)}" alt="" loading="lazy" />`
@@ -3598,7 +3737,7 @@ function renderCheerBoards() {
                   <span class="mco-medal">${it.votes > 0 ? medalOf(idx) : "·"}</span>
                   ${avatarHtml}
                   <span class="mco-team">${escapeHtml(it.label)}</span>
-                  <span class="mco-name">${escapeHtml(tm?.shortName || "")}</span>
+                  <span class="mco-name">${escapeHtml(subLabel)}</span>
                   <span class="mco-heat ${_cheerPulseKey === `athlete:${it.targetId}` ? "is-pulsing" : ""}">${it.votes}</span>
                   <button type="button" class="mco-cheer-btn ${cheered ? "is-cheered" : ""}" data-mco-cheer-kind="athlete" data-mco-cheer-id="${escapeHtml(it.targetId)}" data-mco-cheer-team="${escapeHtml(it.teamId)}" data-mco-cheer-label="${escapeHtml(it.label)}" ${cheered ? "disabled" : ""}>${cheered ? "✓" : "🔥+1"}</button>
                 </div>
@@ -3608,7 +3747,7 @@ function renderCheerBoards() {
           }).join("");
         }
         const moreListBtn = totalAvail > 3
-          ? `<button type="button" class="mco-more-btn" data-toggle-mco-list>${_mapCheerExpandedList ? "收起前3 ▴" : `展开前 ${totalAvail} ▾`}</button>`
+          ? `<button type="button" class="mco-more-btn" data-toggle-mco-list>${_mapCheerExpandedList ? "收起前3 ▴" : (_mapCheerTab === "team" ? `展开全部 ${totalAvail} 校 ▾` : `展开全部 ${totalAvail} 位 ▾`)}</button>`
           : "";
         overlay.innerHTML = `
           <div class="mco-head-bar">
@@ -3638,6 +3777,7 @@ function renderCheerBoards() {
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
             if (btn.disabled) return;
+            triggerCheerMotoFx(btn, btn.dataset.mcoCheerKind, btn.dataset.mcoCheerId, btn.dataset.mcoCheerTeam, btn.dataset.mcoCheerLabel);
             submitCheer(btn.dataset.mcoCheerKind, btn.dataset.mcoCheerId, btn.dataset.mcoCheerLabel, btn.dataset.mcoCheerTeam);
           });
         });
