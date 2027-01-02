@@ -1,15 +1,15 @@
 {
   "edition": 103,
-  "mode": "live",
+  "mode": "finished",
   "day": "outbound",
   "leg": 5,
-  "checkpoint": "芦之湖终点（已完赛 20/21 校）",
+  "checkpoint": "芦之湖终点（全21校完赛）",
   "km": 107.5,
   "paceMinPerKm": 3.28,
-  "timestamp": "2027-01-02T12:51:25+08:00",
-  "timeCst": "12:51",
+  "timestamp": "2027-01-02T12:55:36+08:00",
+  "timeCst": "12:55",
   "source": "yomiuri_official",
-  "sourceLabel": "读卖官方终局速报 + 日テレGPS",
+  "sourceLabel": "读卖官方完赛成绩",
   "packOnly": false,
   "topTeams": [
     {
@@ -46,7 +46,7 @@
       "lastLegRank": 2
     }
   ],
-  "note": "往路冠军已产生：早稻田大学（5:29:30）！当前官方已确认 20/21 校。",
+  "note": "第103回箱根驿传往路完赛：早稻田大学（5:29:30）夺冠！第 2 名 中央大学 +1:15，第 3 名 国学院大学 +2:04。",
   "standings": [
     {
       "rank": 1,
@@ -250,29 +250,34 @@
       "rank": 19,
       "teamId": "senshu",
       "name": "专修大学",
-      "gap": "+18:41",
-      "time": "5:48:11",
+      "gap": "+18:40",
+      "time": "5:48:10",
       "runner": "安斎陸久",
       "lastLegNum": 5,
-      "lastLegTime": "1:19:38",
+      "lastLegTime": "1:19:37",
       "lastLegRank": 20
     },
     {
       "rank": 20,
       "teamId": "kanto-gakusei",
       "name": "关东学生联队",
-      "gap": "+21:55",
-      "time": "5:51:25",
+      "gap": "+21:54",
+      "time": "5:51:24",
       "runner": "島居優成",
       "lastLegNum": 5,
-      "lastLegTime": "1:17:34",
+      "lastLegTime": "1:17:33",
       "lastLegRank": 19
     },
     {
       "rank": 21,
       "teamId": "toyo",
       "name": "东洋大学",
-      "gap": "约+1:19"
+      "gap": "+23:43",
+      "time": "5:53:13",
+      "runner": "林柚杏",
+      "lastLegNum": 5,
+      "lastLegTime": "1:32:37",
+      "lastLegRank": 21
     }
   ],
   "legAwards": [
@@ -1143,16 +1148,24 @@
         "teamId": "kanto-gakusei",
         "shortName": "学生联队",
         "runner": "島居優成",
-        "time": "1:17:34",
-        "gap": "+7:10"
+        "time": "1:17:33",
+        "gap": "+7:09"
       },
       {
         "rank": 20,
         "teamId": "senshu",
         "shortName": "专修大",
         "runner": "安斎陸久",
-        "time": "1:19:38",
-        "gap": "+9:14"
+        "time": "1:19:37",
+        "gap": "+9:13"
+      },
+      {
+        "rank": 21,
+        "teamId": "toyo",
+        "shortName": "东洋大",
+        "runner": "林柚杏",
+        "time": "1:32:37",
+        "gap": "+22:13"
       }
     ]
   },
@@ -1167,7 +1180,7 @@
     "runner": "工藤慎作",
     "legNum": 5,
     "legTime": "1:10:24",
-    "confirmedCount": 20,
+    "confirmedCount": 21,
     "totalTeams": 21,
     "retiredTeams": [],
     "runnerUp": "中央大学",
