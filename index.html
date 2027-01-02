@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Noto+Serif+SC:wght@700&display=swap" /></noscript>
-  <link rel="stylesheet" href="./styles.css?v=20270102s" />
+  <link rel="stylesheet" href="./styles.css?v=20270102t" />
   <style>
     @media (max-width: 900px) {
       .mobile-bottom-nav {
@@ -336,6 +336,7 @@
                   <span class="legend-sep" aria-hidden="true">·</span>
                   <strong id="legend-elev-now" class="legend-now tnum">5m</strong>
                 </div>
+                <div id="map-cheer-overlay" class="map-cheer-overlay" hidden aria-label="主队应援热度榜"></div>
               </div>
 
               <!-- 引擎 B：内置和风手绘 SVG 地图（离线/无 WebGL 自动降级兜底） -->
@@ -1034,19 +1035,15 @@
     </div>
   </footer>
 
-  <!-- 主队战报纪念卡弹窗（可切 21 校、支持纯净无域名截图版） -->
+  <!-- 主队战报纪念卡弹窗（可切 21 校） -->
   <div id="team-poster-backdrop" class="drawer-backdrop" hidden></div>
   <div id="team-poster-modal" class="qr-modal team-poster-modal" hidden role="dialog" aria-modal="true" aria-labelledby="team-poster-title">
     <button id="team-poster-close" class="drawer-close qr-modal-close" type="button" aria-label="关闭战报卡">✕</button>
-    <h3 id="team-poster-title" class="team-poster-modal-heading">生成主队战报纪念卡</h3>
+    <h3 id="team-poster-title" class="team-poster-modal-heading">主队战报纪念卡</h3>
     <div class="team-poster-toolbar">
       <label class="team-poster-select-wrap">
         <span>切换学校</span>
         <select id="team-poster-select" aria-label="选择要生成战报卡的学校"></select>
-      </label>
-      <label class="team-poster-pure-toggle">
-        <input id="team-poster-pure-chk" type="checkbox" />
-        <span>无域名纯净版（发小红书）</span>
       </label>
     </div>
     <div id="team-poster-card" class="team-poster-card"></div>
@@ -1061,6 +1058,6 @@
     <p id="snap-modal-caption" class="snap-modal-caption"></p>
   </div>
 
-  <script type="module" src="./app.js?v=20270102s"></script>
+  <script type="module" src="./app.js?v=20270102t"></script>
 </body>
 </html>

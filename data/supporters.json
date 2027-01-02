@@ -1,35 +1,31 @@
 {
   "updatedAt": "2027-01-02",
-  "hint": "打赏备注「昵称 + 支持的学校」或私信 @Zev带你看比赛，即可登上主队应援榜",
+  "hint": "请喝热咖啡支持（1 元 = +1 热度）并备注「昵称 + 支持的学校」，即可登上主队应援热度榜",
   "items": [
     {
       "name": "@落日余晖",
       "teamId": "aoyama",
       "teamShort": "青学大",
-      "amount": 100,
-      "badge": "¥100",
+      "heat": 100,
       "tier": "gold"
     },
     {
       "name": "@参照邬",
       "teamId": "waseda",
       "teamShort": "早稻田",
-      "amount": 88,
-      "badge": "¥88",
+      "heat": 88,
       "tier": "gold"
     },
     {
       "name": "@Rin",
       "teamId": "komazawa",
       "teamShort": "驹泽大",
-      "amount": 30,
-      "badge": "¥30",
+      "heat": 30,
       "tier": "gold"
     },
     {
       "name": "多位往路伴看跑友",
-      "badge": "热咖啡支持",
-      "note": "感谢每一位同好",
+      "note": "感谢每一位热咖啡支持同好",
       "tier": "normal"
     }
   ]

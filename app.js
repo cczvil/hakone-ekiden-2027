@@ -2875,7 +2875,6 @@ function renderTeamPosterCard(teamId) {
   if (!t) return;
   const primary = t.tasuki?.primary || "#6E1423";
   const txtCol = t.tasuki?.textOnColor || "#FFFFFF";
-  const pureMode = Boolean($("team-poster-pure-chk")?.checked);
   const ls = state.liveStatus || {};
   const standings = Array.isArray(ls.standings) ? ls.standings : [];
   const row = standings.find((s) => s.teamId === t.id) || null;
@@ -2904,7 +2903,7 @@ function renderTeamPosterCard(teamId) {
     </div>`;
   }).filter(Boolean).join("");
 
-  const footerRight = pureMode ? "<strong>@Zev带你看比赛</strong>" : "<strong>@Zev带你看比赛</strong> · hakone.zwtravel.lol";
+  const footerRight = "<strong>@Zev带你看比赛</strong>";
   card.innerHTML = `
     <div class="tp-hero" style="background:linear-gradient(135deg, ${escapeHtml(primary)} 0%, #161823 115%);color:${escapeHtml(txtCol)}">
       <div class="tp-kicker">第 103 回箱根驿传 2027 · ${escapeHtml(phaseLabel)}官方战报</div>
@@ -2957,14 +2956,15 @@ function setupTeamPosterModal() {
   $("team-poster-close")?.addEventListener("click", closeTeamPosterModal);
   $("team-poster-backdrop")?.addEventListener("click", closeTeamPosterModal);
   $("team-poster-select")?.addEventListener("change", (e) => renderTeamPosterCard(e.target.value));
-  $("team-poster-pure-chk")?.addEventListener("change", () => renderTeamPosterCard($("team-poster-select")?.value));
 }
 
 let _supportersExpanded = false;
+let _mapCheerCollapsed = window.innerWidth <= 640;
 async function loadAndRenderSupporters() {
   const wall = $("supporters-wall");
   const mini = $("live-lb-supporters-mini");
-  if (!wall && !mini) return;
+  const overlay = $("map-cheer-overlay");
+  if (!wall && !mini && !overlay) return;
   try {
     const r = await fetch(`./data/supporters.json?t=${Math.floor(Date.now() / 60000)}`);
     if (!r.ok) return;
@@ -2973,38 +2973,52 @@ async function loadAndRenderSupporters() {
     if (!rawItems.length) {
       if (wall) wall.hidden = true;
       if (mini) mini.hidden = true;
+      if (overlay) overlay.hidden = true;
       return;
     }
-    const items = [...rawItems].sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
+    const getHeat = (it) => Number(it.heat ?? it.amount) || 0;
+    const ranked = rawItems.filter((it) => it.teamShort && getHeat(it) > 0).sort((a, b) => getHeat(b) - getHeat(a));
+    const others = rawItems.filter((it) => !(it.teamShort && getHeat(it) > 0));
+    const maxHeat = Math.max(1, getHeat(ranked[0] || {}));
+    const medalOf = (idx) => (idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : String(idx + 1))));
+
     const renderWall = () => {
       if (!wall) return;
-      const limit = _supportersExpanded ? items.length : 6;
-      const visible = items.slice(0, limit);
-      const chipsHtml = visible.map((it) => {
+      const limit = _supportersExpanded ? ranked.length : 6;
+      const visible = ranked.slice(0, limit);
+      const rowsHtml = visible.map((it, idx) => {
         const tm = it.teamId ? state.teamMap.get(it.teamId) : null;
-        const pillBg = tm?.tasuki?.primary || "#D97706";
-        const pillFg = tm?.tasuki?.textOnColor || "#FFFFFF";
-        const teamPill = it.teamShort
-          ? `<span class="supporter-team-pill" style="background:${escapeHtml(pillBg)};color:${escapeHtml(pillFg)}">${escapeHtml(it.teamShort)}</span>`
-          : "";
+        const col = tm?.tasuki?.primary || "#D97706";
+        const fg = tm?.tasuki?.textOnColor || "#FFFFFF";
+        const heat = getHeat(it);
+        const pct = Math.max(16, Math.round((heat / maxHeat) * 100));
         return `
-          <div class="supporter-chip ${it.tier === "gold" ? "is-gold" : ""}">
-            ${teamPill}
-            <span class="supporter-name">${escapeHtml(it.name || "热心跑友")}</span>
-            ${it.badge ? `<span class="supporter-badge">${escapeHtml(it.badge)}</span>` : ""}
-            ${it.note ? `<span class="supporter-note">${escapeHtml(it.note)}</span>` : ""}
+          <div class="sup-rank-row ${idx === 0 ? "is-top1" : ""}">
+            <div class="sup-rank-top">
+              <span class="sup-rank-medal">${medalOf(idx)}</span>
+              <span class="supporter-team-pill" style="background:${escapeHtml(col)};color:${escapeHtml(fg)}">${escapeHtml(it.teamShort)}</span>
+              <span class="sup-rank-handle">${escapeHtml(it.name || "热心跑友")}</span>
+              <span class="sup-rank-heat">${heat} 热度</span>
+            </div>
+            <div class="sup-bar-track" aria-hidden="true">
+              <div class="sup-bar-fill" style="width:${pct}%;background:${escapeHtml(col)}"></div>
+            </div>
           </div>
         `;
       }).join("");
-      const moreBtn = items.length > 6
-        ? `<button type="button" class="supporters-more-btn" data-toggle-supporters>${_supportersExpanded ? "收起 ▴" : `展开全部 ${items.length} 位 ▾`}</button>`
+      const othersHtml = others.length
+        ? `<div class="sup-others">${others.map((it) => `<div class="supporter-chip"><span class="supporter-name">${escapeHtml(it.name || "热心跑友")}</span>${it.note ? `<span class="supporter-note">${escapeHtml(it.note)}</span>` : ""}</div>`).join("")}</div>`
+        : "";
+      const moreBtn = ranked.length > 6
+        ? `<button type="button" class="supporters-more-btn" data-toggle-supporters>${_supportersExpanded ? "收起 ▴" : `展开全部 ${ranked.length} 所 ▾`}</button>`
         : "";
       wall.innerHTML = `
         <div class="supporters-head">
-          <span class="supporters-title">☕ 热咖啡赞赏与主队应援榜</span>
+          <span class="supporters-title">🔥 主队应援热度榜</span>
           <button class="tip-inline-btn" type="button" data-open-tip="supporters-wall" aria-haspopup="dialog" aria-controls="tip-modal">顶我的主队 →</button>
         </div>
-        <div class="supporters-list">${chipsHtml}${moreBtn}</div>
+        <div class="sup-rank-list">${rowsHtml}${moreBtn}</div>
+        ${othersHtml}
         ${data.hint ? `<div class="supporters-hint">${escapeHtml(data.hint)}</div>` : ""}
       `;
       wall.querySelector("[data-toggle-supporters]")?.addEventListener("click", () => {
@@ -3016,17 +3030,61 @@ async function loadAndRenderSupporters() {
     renderWall();
 
     if (mini) {
-      const topTeams = items.filter((it) => it.teamShort && it.badge).slice(0, 3);
+      const topTeams = ranked.slice(0, 3);
       if (topTeams.length) {
         const miniHtml = topTeams.map((it) => {
           const tm = it.teamId ? state.teamMap.get(it.teamId) : null;
           const dotColor = tm?.tasuki?.primary || "#D97706";
-          return `<span class="lb-sup-item"><span class="lb-sup-dot" style="background:${escapeHtml(dotColor)}"></span>${escapeHtml(it.teamShort)} ${escapeHtml(it.badge)}</span>`;
+          return `<span class="lb-sup-item"><span class="lb-sup-dot" style="background:${escapeHtml(dotColor)}"></span>${escapeHtml(it.teamShort)} ${getHeat(it)}</span>`;
         }).join(" · ");
-        mini.innerHTML = `<span class="lb-sup-items"><span>应援榜：</span>${miniHtml}</span><button type="button" class="lb-sup-cta" data-open-tip="lb-supporters" aria-haspopup="dialog" aria-controls="tip-modal">顶主队 →</button>`;
+        mini.innerHTML = `<span class="lb-sup-items"><span>🔥 应援热度：</span>${miniHtml}</span><button type="button" class="lb-sup-cta" data-open-tip="lb-supporters" aria-haspopup="dialog" aria-controls="tip-modal">顶主队 →</button>`;
         mini.hidden = false;
       } else {
         mini.hidden = true;
+      }
+    }
+
+    if (overlay) {
+      const top3 = ranked.slice(0, 3);
+      if (!top3.length) {
+        overlay.hidden = true;
+      } else {
+        const renderOverlay = () => {
+          overlay.classList.toggle("is-collapsed", _mapCheerCollapsed);
+          if (_mapCheerCollapsed) {
+            const t1 = top3[0];
+            overlay.innerHTML = `<button type="button" class="mco-head" data-toggle-mco aria-expanded="false"><span>🔥 应援榜 TOP1 ${escapeHtml(t1.teamShort)} ${getHeat(t1)}</span><span aria-hidden="true">▾</span></button>`;
+          } else {
+            const rows = top3.map((it, idx) => {
+              const tm = it.teamId ? state.teamMap.get(it.teamId) : null;
+              const col = tm?.tasuki?.primary || "#F59E0B";
+              const heat = getHeat(it);
+              const pct = Math.max(18, Math.round((heat / maxHeat) * 100));
+              return `
+                <div class="mco-row">
+                  <div class="mco-row-top">
+                    <span class="mco-medal">${medalOf(idx)}</span>
+                    <span class="mco-team">${escapeHtml(it.teamShort)}</span>
+                    <span class="mco-name">${escapeHtml(it.name || "")}</span>
+                    <span class="mco-heat">${heat}</span>
+                  </div>
+                  <div class="mco-bar"><div class="mco-bar-fill" style="width:${pct}%;background:${escapeHtml(col)}"></div></div>
+                </div>
+              `;
+            }).join("");
+            overlay.innerHTML = `
+              <button type="button" class="mco-head" data-toggle-mco aria-expanded="true"><span>🔥 复路应援热度榜</span><span aria-hidden="true">▴</span></button>
+              <div class="mco-list">${rows}</div>
+              <button type="button" class="mco-cta" data-open-tip="map-cheer" aria-haspopup="dialog" aria-controls="tip-modal">☕ 顶我的主队 →</button>
+            `;
+          }
+          overlay.querySelector("[data-toggle-mco]")?.addEventListener("click", () => {
+            _mapCheerCollapsed = !_mapCheerCollapsed;
+            renderOverlay();
+          });
+          overlay.hidden = false;
+        };
+        renderOverlay();
       }
     }
   } catch { /* ignore */ }
